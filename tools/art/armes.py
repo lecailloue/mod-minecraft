@@ -440,8 +440,10 @@ def uruk_mace():
     return img
 
 
+# elven_sword n'est plus dans la liste : sa texture est fournie par
+# l'utilisateur, le generateur ne doit pas l'ecraser. La recette reste
+# au-dessus si on veut la reprendre un jour.
 ARMES = {
-    "elven_sword": elven_sword,
     "elven_dagger": elven_dagger,
     "elven_spear": elven_spear,
     "dwarven_sword": dwarven_sword,
@@ -470,7 +472,7 @@ def main():
         fin = reduire(ARMES[nom]())
         fin.save(os.path.abspath(os.path.join(SORTIE, nom + ".png")))
         faites.append((nom, fin))
-        if nom == "elven_sword":
+        if False:
             # la variante qui brille, tiree de la meme geometrie
             bleu = fin.copy()
             bp = bleu.load()

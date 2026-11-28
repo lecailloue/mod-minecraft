@@ -138,13 +138,19 @@ def chaine(depart, liens, poser):
 
 # Longueur et direction de chaque maillon. La lame reste droite sur les
 # trois quarts de sa longueur : seule la pointe se releve.
-LIENS_LAME = [(5.5, 0.0), (5.0, 0.0), (4.5, 0.0), (4.0, 0.0),
-              (3.6, 22.5), (3.2, 22.5)]
+# Le jeu n'accepte que 0, 22,5 ou 45 degres par boite. Pour obtenir une
+# vraie courbe et non un baton casse, on multiplie les maillons courts en
+# alternant plat et pli : la pente moyenne monte peu a peu, et le fort
+# recouvrement avale les angles. Concentrer tous les degres sur une seule
+# jonction donnait un coude, pas un arrondi.
+LIENS_LAME = [(2.6, 0.0), (2.6, 0.0), (2.6, 22.5), (2.6, 0.0),
+              (2.6, 22.5), (2.6, 0.0), (2.6, 22.5), (2.6, 22.5),
+              (2.5, 22.5), (2.4, 22.5)]
 # Le manche repart en arriere (180 = vers -X) en descendant : il
 # prolonge l'arc de la lame au lieu de le contrarier. S'il remontait,
 # l'arme formait un U au lieu d'une seule courbe.
-LIENS_MANCHE = [(2.0, 180.0), (2.0, 180.0), (1.9, 180.0),
-                (1.9, 202.5), (1.9, 202.5), (1.9, 202.5)]
+LIENS_MANCHE = [(2.0, 180.0), (2.0, 180.0), (2.0, 202.5),
+                (2.0, 202.5), (2.0, 202.5), (1.9, 202.5)]
 
 
 def largeur_lame(t):
@@ -164,7 +170,7 @@ def lame(depart):
     def poser(centre, lg, rot, t, rang):
         w, e = largeur_lame(t), epaisseur_lame(t)
         cx, cy = centre
-        L = lg * 1.20   # fort recouvrement : les pliures se voient moins
+        L = lg * 1.38   # fort recouvrement : les pliures se voient moins
         # quatre bandes : l'arete du dos, la gorge creusee, le plat,
         # puis le biseau. La gorge est plus mince en epaisseur, donc elle
         # se creuse vraiment au lieu d'etre peinte.
