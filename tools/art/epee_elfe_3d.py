@@ -136,10 +136,11 @@ def chaine(depart, liens, poser):
     return x, y
 
 
-# longueur et direction de chaque maillon de la lame
-LIENS_LAME = [(7.5, 0.0), (7.0, 22.5), (6.5, 22.5), (5.0, 45.0), (3.5, 45.0)]
+# Longueur et direction de chaque maillon. La lame reste droite sur les
+# trois quarts de sa longueur : seule la pointe se releve.
+LIENS_LAME = [(9.0, 0.0), (8.0, 0.0), (6.5, 0.0), (5.0, 22.5), (3.5, 22.5)]
 # le manche repart en arriere et se releve : 180 = vers -X
-LIENS_MANCHE = [(3.4, 180.0), (3.4, 180.0), (3.2, 157.5), (3.2, 157.5)]
+LIENS_MANCHE = [(3.4, 180.0), (3.4, 180.0), (3.2, 180.0), (3.2, 157.5)]
 
 
 def largeur_lame(t):
