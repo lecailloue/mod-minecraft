@@ -70,14 +70,9 @@ public class TownScreen extends Screen {
     /** le plan de la ville : au bloc pres, dessine a part pour cette fenetre */
     private void plan(GuiGraphics g) {
         int span = Math.max(96, Towns.radius(key) * 2 + 60);
-        // la vue d'ensemble sert de fond, pour les abords qu'on n'a pas encore foules
-        ResourceLocation map = MapScreen.ensureTexture();
-        if (map != null) {
-            double u = (wx - span / 2.0 + MapData.HALF) / MapData.SIZE * MapScreen.TEX;
-            double v = (wz - span / 2.0 + MapData.HALF) / MapData.SIZE * MapScreen.TEX;
-            int uw = Math.max(1, (int) Math.round(span / (double) MapData.SIZE * MapScreen.TEX));
-            g.blit(map, x0 + MAP_X, y0 + MAP_Y, MAP_W, MAP_H, (float) u, (float) v, uw, uw, MapScreen.TEX, MapScreen.TEX);
-        }
+        // le meme fond que la carte du menu M : parchemin, ou relief si elle est devoilee
+        MapScreen.ensureTexture();
+        MapScreen.fond(g, x0 + MAP_X, y0 + MAP_Y, MAP_W, MAP_H, wx - span / 2.0, wz - span / 2.0, span);
         com.mojang.blaze3d.systems.RenderSystem.enableBlend();
         ResourceLocation fin = MapScreen.plan(wx, wz, span, PLAN);
         if (fin != null) g.blit(fin, x0 + MAP_X, y0 + MAP_Y, MAP_W, MAP_H, 0F, 0F, PLAN, PLAN, PLAN, PLAN);

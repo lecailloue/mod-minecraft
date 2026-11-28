@@ -55,7 +55,8 @@ public final class MapMemory {
     private static final int MAGIC4 = 0x524F4134;       // seize couleurs par chunk
     private static final int MAGIC16 = 0x524F4136;      // une couleur par bloc
 
-    private static final int LOOK = 4;      // on releve jusqu'a 4 chunks autour du joueur
+    private static final int LOOK = 12;     // on releve jusqu'a 12 chunks autour du joueur
+    private static final int BUDGET = 20;   // mais jamais plus de 20 chunks d'un coup
     private static final int REFRESH = 1;   // et on repasse sur les plus proches seulement
 
     public static void init(IEventBus bus) { bus.addListener(MapMemory::tick); }
@@ -101,18 +102,38 @@ public final class MapMemory {
         town(mc);
 
         ChunkPos here = new ChunkPos(mc.player.blockPosition());
-        // un anneau par passage : on balaie tout le voisinage en quelques secondes
-        int ring = sweep++ % (LOOK + 1);
-        for (int dx = -ring; dx <= ring; dx++) {
-            for (int dz = -ring; dz <= ring; dz++) {
-                if (Math.max(Math.abs(dx), Math.abs(dz)) != ring) continue;
-                int cx = here.x + dx, cz = here.z + dz;
-                long key = ChunkPos.asLong(cx, cz);
-                boolean close = Math.max(Math.abs(dx), Math.abs(dz)) <= REFRESH;
-                if (SEEN.containsKey(key) && !close) continue;      // deja vu et loin : on laisse
-                scan(mc.level, cx, cz, key);
-            }
+        if (here.x != ancreX || here.z != ancreZ) {      // on a change de chunk : on repart du centre
+            ancreX = here.x;
+            ancreZ = here.z;
+            sweep = 0;
         }
+        // on avance dans la spirale par petites bouchees : jamais de a-coup
+        int[][] ordre = spirale();
+        int fait = 0;
+        while (fait < BUDGET && sweep < ordre.length) {
+            int[] o = ordre[sweep++];
+            int cx = here.x + o[0], cz = here.z + o[1];
+            long key = ChunkPos.asLong(cx, cz);
+            boolean proche = Math.max(Math.abs(o[0]), Math.abs(o[1])) <= REFRESH;
+            if (SEEN.containsKey(key) && !proche) continue;         // deja vu et loin : on laisse
+            scan(mc.level, cx, cz, key);
+            fait++;
+        }
+        if (sweep >= ordre.length) sweep = 0;            // on recommence un tour
+    }
+
+    private static int[][] ordreSpirale;
+    private static int ancreX = Integer.MIN_VALUE, ancreZ;
+
+    /** les chunks du voisinage, du plus proche au plus lointain */
+    private static int[][] spirale() {
+        if (ordreSpirale != null) return ordreSpirale;
+        java.util.List<int[]> l = new java.util.ArrayList<>();
+        for (int dx = -LOOK; dx <= LOOK; dx++)
+            for (int dz = -LOOK; dz <= LOOK; dz++) l.add(new int[]{dx, dz});
+        l.sort(java.util.Comparator.comparingInt(o -> o[0] * o[0] + o[1] * o[1]));
+        ordreSpirale = l.toArray(new int[0][]);
+        return ordreSpirale;
     }
 
     /** a quelle distance on reconnait un lieu qui n'est pas une ville */

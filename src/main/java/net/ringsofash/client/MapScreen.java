@@ -122,6 +122,28 @@ public class MapScreen extends Screen {
     private static final ResourceLocation PARCHEMIN = ResourceLocation.fromNamespaceAndPath(RingsOfAsh.MODID, "textures/gui/parchemin.png");
     private static final float PARCH = 1024F, PARCH_M = 56F, PARCH_W = 911F;   // le monde occupe l'interieur du cadre
 
+    /** le relief en couleurs, trace hors du jeu (tools/map/relief.py) : ce que montre /anneaux map */
+    private static final ResourceLocation RELIEF = ResourceLocation.fromNamespaceAndPath(RingsOfAsh.MODID, "textures/gui/relief.png");
+    private static final int RELIEF_TEX = 2048;
+
+    /**
+     * Le fond de la carte, sous ce que le joueur a releve : le vieux plan a l'encre, ou
+     * le relief en couleurs quand la carte a ete devoilee.
+     */
+    static void fond(GuiGraphics g, int px, int py, int pw, int ph, double wx, double wz, double span) {
+        if (MapMemory.revealed()) {
+            float u = (float) ((wx + MapData.HALF) / MapData.SIZE) * RELIEF_TEX;
+            float v = (float) ((wz + MapData.HALF) / MapData.SIZE) * RELIEF_TEX;
+            int w = Math.max(1, (int) Math.round(span / MapData.SIZE * RELIEF_TEX));
+            g.blit(RELIEF, px, py, pw, ph, u, v, w, w, RELIEF_TEX, RELIEF_TEX);
+        } else {
+            float u = PARCH_M + (float) ((wx + MapData.HALF) / MapData.SIZE) * PARCH_W;
+            float v = PARCH_M + (float) ((wz + MapData.HALF) / MapData.SIZE) * PARCH_W;
+            int w = Math.max(1, Math.round((float) (span / MapData.SIZE) * PARCH_W));
+            g.blit(PARCHEMIN, px, py, pw, ph, u, v, w, w, (int) PARCH, (int) PARCH);
+        }
+    }
+
     private static NativeImage image;
     private static DynamicTexture dynamic;
 
@@ -131,36 +153,11 @@ public class MapScreen extends Screen {
      */
     private static void build() {
         image = new NativeImage(TEX, TEX, false);
-        if (MapMemory.revealed()) generated(); else image.fillRect(0, 0, TEX, TEX, 0);
+        image.fillRect(0, 0, TEX, TEX, 0);          // le fond est une texture a part, dessous
         for (Map.Entry<Long, int[]> e : MapMemory.all()) paint(e.getKey(), e.getValue());
         texture = ResourceLocation.fromNamespaceAndPath(RingsOfAsh.MODID, "hautemarche_map");
         dynamic = new DynamicTexture(image);
         Minecraft.getInstance().getTextureManager().register(texture, dynamic);
-    }
-
-    /** /anneaux map : ce que le joueur n'a pas vu est comble par le relief du generateur */
-    private static void generated() {
-        double step = MapData.SIZE / (double) TEX;
-        for (int py = 0; py < TEX; py++) {
-            for (int px = 0; px < TEX; px++) {
-                int x = (int) (px * step - MapData.HALF), z = (int) (py * step - MapData.HALF);
-                int h = MapData.height(x, z);
-                // les zones peintes par-dessus la grille : sans elles, la foret doree reste verte
-                int b = net.ringsofash.world.Zones.biomeFor(MapData.biome(x, z), x, z);
-                int rgb = COLORS[Math.max(0, Math.min(COLORS.length - 1, b))];
-                float shade;
-                if (h >= MapData.SEA) {
-                    int dx = MapData.height(x + 6, z) - MapData.height(x - 6, z), dz = MapData.height(x, z + 6) - MapData.height(x, z - 6);
-                    shade = Math.max(0.55f, Math.min(1.35f, 0.95f + (dx + dz) * 0.012f));
-                } else {
-                    shade = 0.6f + 0.4f * Math.max(0, Math.min(1, (h + 20) / 80f));
-                }
-                int r = Math.min(255, (int) (((rgb >> 16) & 255) * shade));
-                int gg = Math.min(255, (int) (((rgb >> 8) & 255) * shade));
-                int bl = Math.min(255, (int) ((rgb & 255) * shade));
-                image.setPixelRGBA(px, py, 0xFF000000 | bl << 16 | gg << 8 | r);
-            }
-        }
     }
 
     /** la texture de la carte, construite si besoin : la fenetre de ville s'en sert aussi */
@@ -575,11 +572,8 @@ public class MapScreen extends Screen {
         g.fill(x0 - 2, y0 - 2, x0 + size + 2, y0 + size + 2, Ui.BRONZE_D);
         g.fill(x0 - 1, y0 - 1, x0 + size + 1, y0 + size + 1, Ui.GOLD);
 
-        // le parchemin d'abord : il tient lieu de terres inconnues
-        float pu = PARCH_M + (float) ((cx - span() / 2 + MapData.HALF) / MapData.SIZE) * PARCH_W;
-        float pv = PARCH_M + (float) ((cz - span() / 2 + MapData.HALF) / MapData.SIZE) * PARCH_W;
-        int pw = Math.max(1, Math.round((float) (span() / MapData.SIZE) * PARCH_W));
-        g.blit(PARCHEMIN, x0, y0, size, size, pu, pv, pw, pw, (int) PARCH, (int) PARCH);
+        // le fond d'abord : parchemin, ou relief si la carte a ete devoilee
+        fond(g, x0, y0, size, size, cx - span() / 2, cz - span() / 2, span());
 
         com.mojang.blaze3d.systems.RenderSystem.enableBlend();
         // la vue d'ensemble d'abord, puis le detail par-dessus la ou on l'a releve

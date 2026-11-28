@@ -83,7 +83,13 @@ public final class BlockTint {
         int col = 0;
         try {
             BlockState s = block.defaultBlockState();
-            TextureAtlasSprite sprite = Minecraft.getInstance().getBlockRenderer().getBlockModel(s).getParticleIcon();
+            // la face du dessus, et non l'icone de particule : celle d'un bloc d'herbe
+            // est de la terre, ce qui rendait toutes les prairies marron
+            var modele = Minecraft.getInstance().getBlockRenderer().getBlockModel(s);
+            var alea = net.minecraft.util.RandomSource.create(42L);
+            var faces = modele.getQuads(s, net.minecraft.core.Direction.UP, alea);
+            if (faces.isEmpty()) faces = modele.getQuads(s, null, alea);
+            TextureAtlasSprite sprite = faces.isEmpty() ? modele.getParticleIcon() : faces.get(0).getSprite();
             ResourceLocation tex = sprite.contents().name();
             ResourceLocation file = ResourceLocation.fromNamespaceAndPath(tex.getNamespace(), "textures/" + tex.getPath() + ".png");
             var res = Minecraft.getInstance().getResourceManager().getResource(file);
