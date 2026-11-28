@@ -161,13 +161,17 @@ def lame(depart):
         w, e = largeur_lame(t), epaisseur_lame(t)
         cx, cy = centre
         L = lg * 1.06
-        # trois etages : dos sombre, corps clair, biseau vif. C'est ce
-        # contraste qui fait lire la lame de profil dans l'inventaire.
-        boite((cx, cy + w * 0.40, 0.0), (L, w * 0.20, e),
-              faces("acier_dos", "acier_dos", "acier_gorge",
+        # quatre bandes : l'arete du dos, la gorge creusee, le plat,
+        # puis le biseau. La gorge est plus mince en epaisseur, donc elle
+        # se creuse vraiment au lieu d'etre peinte.
+        boite((cx, cy + w * 0.41, 0.0), (L, w * 0.18, e),
+              faces("acier_clair", "acier_dos", "acier_gorge",
+                    bouts="acier_clair"), angle=rot)
+        boite((cx, cy + w * 0.15, 0.0), (L, w * 0.34, e * 0.70),
+              faces("acier_gorge", "acier_dos", "acier",
                     bouts="acier_gorge"), angle=rot)
-        boite((cx, cy + w * 0.05, 0.0), (L, w * 0.50, e),
-              faces("acier_clair", "acier_gorge", "acier",
+        boite((cx, cy - w * 0.11, 0.0), (L, w * 0.18, e),
+              faces("acier_clair", "acier", "acier",
                     bouts="acier_clair"), angle=rot)
         boite((cx, cy - w * 0.35, 0.0), (L, w * 0.30, e * 0.45),
               faces("acier_fil", "acier_clair", "acier_fil",
@@ -176,11 +180,14 @@ def lame(depart):
 
 
 def garde(x0):
-    """la collerette d'or qui embrasse le talon, effilee vers la lame"""
-    for (xa, xb, dy, dz, c) in ((-3.4, -1.6, 7.6, 2.5, "or"),
-                                (-1.6, 0.2, 5.8, 2.1, "or_clair"),
-                                (0.2, 1.8, 4.0, 1.6, "or"),
-                                (1.8, 3.0, 2.6, 1.2, "or_sombre")):
+    """la collerette d'or : elle epouse le talon et file sur la lame,
+    a peine plus large qu'elle. Ce n'est pas une croisiere."""
+    for (xa, xb, dy, dz, c) in ((-3.0, -1.6, 3.2, 2.4, "or"),
+                                (-1.6, -0.2, 4.6, 2.7, "or_clair"),
+                                (-0.2, 1.4, 5.8, 2.7, "or"),
+                                (1.4, 3.4, 4.2, 1.9, "or_clair"),
+                                (3.4, 5.2, 2.8, 1.8, "or"),
+                                (5.2, 6.6, 1.5, 1.7, "or_sombre")):
         boite((x0 + (xa + xb) / 2, 0.0, 0.0), (xb - xa, dy, dz),
               faces(c, "or_clair", "or_sombre", bouts=c))
 
@@ -188,25 +195,22 @@ def garde(x0):
 def manche(depart):
     def poser(centre, lg, rot, t):
         cx, cy = centre
-        boite((cx, cy, 0.0), (lg * 1.06, 2.6, 2.2),
+        boite((cx, cy, 0.0), (lg * 1.06, 2.2, 1.9),
               faces("ivoire_clair", "ivoire_clair", "ivoire_sombre",
-                    bouts="ivoire"), angle=rot)
-        # deux feuilles d'or par maillon
-        for k in (-1, 1):
-            a = math.radians(rot)
-            dx, dy = math.cos(a) * lg * 0.26 * k, math.sin(a) * lg * 0.26 * k
-            boite((cx + dx, cy + dy, 0.0), (lg * 0.20, 2.9, 2.5),
-                  toutes("or"), angle=rot)
+                    bouts="ivoire_clair"), angle=rot)
+        # une seule feuille d'or par maillon : l'ivoire doit rester visible
+        boite((cx, cy, 0.0), (0.45, 2.5, 2.2), toutes("or"), angle=rot)
     return chaine(depart, LIENS_MANCHE, poser)
 
 
 def pommeau(bout):
+    """une feuille evasee, pas un bloc : elle s'ouvre puis se referme"""
     x, y = bout
-    boite((x - 0.6, y + 0.5, 0.0), (2.4, 3.6, 2.9),
-          faces("or", "or_clair", "or_sombre", bouts="or_clair"),
-          angle=-22.5)
-    boite((x - 2.2, y + 0.9, 0.0), (1.3, 2.3, 1.9),
-          toutes("or_sombre"), angle=-22.5)
+    for (dx, dy, lg, h, e, c) in ((-0.5, 0.2, 1.5, 2.6, 2.2, "or"),
+                                  (-1.7, 0.6, 1.3, 3.5, 2.8, "or_clair"),
+                                  (-2.8, 0.9, 1.0, 2.2, 1.8, "or_sombre")):
+        boite((x + dx, y + dy, 0.0), (lg, h, e),
+              faces(c, "or_clair", "or_sombre", bouts=c), angle=-22.5)
 
 
 def centrer():
