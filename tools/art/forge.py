@@ -37,10 +37,10 @@ ELFE = Pal(
             (128, 148, 170, 255), (74, 92, 114, 255)),
     or_clair=(246, 224, 152, 255), ferrure=(214, 176, 86, 255),
     or_sombre=(150, 114, 44, 255),
-    cuir_clair=(146, 44, 60, 255), cuir=(112, 28, 42, 255),
-    cuir_sombre=(60, 12, 22, 255),
-    bois_clair=(206, 196, 174, 255), bois=(172, 160, 136, 255),
-    bois_sombre=(124, 112, 92, 255),
+    cuir_clair=(198, 176, 140, 255), cuir=(160, 138, 104, 255),
+    cuir_sombre=(104, 88, 66, 255),
+    bois_clair=(198, 176, 140, 255), bois=(158, 136, 102, 255),
+    bois_sombre=(102, 86, 64, 255),
 )
 
 # acier nain : sombre, bleui a la forge ; laiton chaud, bois de noyer
@@ -266,6 +266,38 @@ def _plat(c):
     return lambda s, t: c
 
 
+def contour(px, pts, couleur, ep=0.55):
+    """cerne un polygone d'un trait sombre : a 64 pixels, c'est le contour
+    qui fait lire la forme, pas le degrade"""
+    n = len(pts)
+    r = max(1, int(ep * U))
+    for i in range(n):
+        x0, y0 = pts[i]
+        x1, y1 = pts[(i + 1) % n]
+        lg = ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5
+        pas = max(2, int(lg * U * 2))
+        for k in range(pas + 1):
+            x, y = x0 + (x1 - x0) * k / pas, y0 + (y1 - y0) * k / pas
+            cx, cy = int(x * U), int(y * U)
+            for j in range(-r, r + 1):
+                for i2 in range(-r, r + 1):
+                    if i2 * i2 + j * j > r * r:
+                        continue
+                    ix, iy = cx + i2, cy + j
+                    if 0 <= ix < N and 0 <= iy < N:
+                        px[ix, iy] = couleur
+
+
+def forme_plate(px, x, y, dx, dy, pts, fond, bord=None, ep=0.55):
+    """un polygone local en aplat, eventuellement cerne"""
+    nx, ny = -dy, dx
+    monde = [(x + dx * a + nx * b, y + dy * a + ny * b) for a, b in pts]
+    poly(px, monde, [fond])
+    if bord is not None:
+        contour(px, monde, bord, ep)
+    return monde
+
+
 # --------------------------------------------------------- pommeaux
 def pommeau_feuille(px, pal, x, y, dx, dy, r=2.4):
     """elfes : une feuille effilee"""
@@ -352,90 +384,110 @@ def garde_tordue(px, pal, x, y, dx, dy, demi=4.6):
 
 # --------------------------------------------------------- poignees
 def poignee_elfe(px, pal, a, b, demi=1.8, chevrons=5):
-    """sinueuse, ceinte de feuilles d'or"""
+    """elfes : bois clair poli, sinueux, cercle de fines feuilles d'or"""
     (ax, ay), (bx, by) = a, b
     dx, dy = bx - ax, by - ay
     n = (dx * dx + dy * dy) ** 0.5 or 1.0
     nx, ny = -dy / n, dx / n
     c = [(ax, ay),
-         (ax + dx / 3 + nx * 1.6, ay + dy / 3 + ny * 1.6),
-         (ax + 2 * dx / 3 - nx * 1.6, ay + 2 * dy / 3 - ny * 1.6),
+         (ax + dx / 3 + nx * 1.4, ay + dy / 3 + ny * 1.4),
+         (ax + 2 * dx / 3 - nx * 1.4, ay + 2 * dy / 3 - ny * 1.4),
          (bx, by)]
-    trait(px, c, lambda t: demi + 0.35 * t, cuir(pal))
+    trait(px, c, lambda t: demi + 0.35 * t, bois(pal))
     for k in range(chevrons):
-        t = 0.10 + k * (0.80 / max(1, chevrons - 1))
+        t = 0.12 + k * (0.76 / max(1, chevrons - 1))
         x, y = bez(c, t)
         tx, ty = tangente(c, t)
         bloc(px, x, y, -ty * 0.86 + tx * 0.50, tx * 0.86 + ty * 0.50,
-             demi + 0.9, 0.42, metal(pal))
+             demi + 0.8, 0.34, metal(pal))
     return c
 
 
 def poignee_naine(px, pal, a, b, demi=2.5):
-    """courte et epaisse, prise entre deux viroles de laiton"""
+    """nains : cuir sombre croise, une seule virole sous la garde"""
     c = droite(a, b)
     trait(px, c, demi, cuir(pal))
-    for t in (0.04, 0.96):
-        x, y = bez(c, t)
-        dx, dy = tangente(c, t)
-        bloc(px, x, y, dx, dy, 1.0, demi + 0.6, metal(pal))
-    for t in (0.36, 0.64):
-        x, y = bez(c, t)
-        dx, dy = tangente(c, t)
-        bloc(px, x, y, -dy, dx, demi + 0.2, 0.30, _plat(pal.cuir_sombre))
+    # le croisillon du laçage
+    for sens in (1, -1):
+        t, k = 0.12, 0
+        while t < 0.90:
+            x, y = bez(c, t)
+            dx, dy = tangente(c, t)
+            bloc(px, x, y, -dy * 0.80 + dx * 0.60 * sens,
+                 dx * 0.80 + dy * 0.60 * sens, demi + 0.2, 0.30,
+                 _plat(pal.cuir_sombre))
+            t += 0.17
+            k += 1
+    x, y = bez(c, 0.97)
+    dx, dy = tangente(c, 0.97)
+    bloc(px, x, y, dx, dy, 1.2, demi + 0.5, metal(pal))
     return c
 
 
 def poignee_homme(px, pal, a, b, demi=1.7):
-    """une cordelette enroulee : la spirale doit se voir"""
+    """hommes : une cordelette enroulee, viroles de fer aux deux bouts"""
     c = droite(a, b)
     trait(px, c, demi, cuir(pal))
-    t, k = 0.05, 0
-    while t < 0.96:
+    t, k = 0.10, 0
+    while t < 0.90:
         x, y = bez(c, t)
         dx, dy = tangente(c, t)
         teinte = pal.cuir_clair if k % 2 == 0 else pal.cuir_sombre
         bloc(px, x, y, -dy * 0.90 + dx * 0.44, dx * 0.90 + dy * 0.44,
-             demi + 0.6, 0.50, _plat(teinte))
+             demi + 0.5, 0.50, _plat(teinte))
         t += 0.090
         k += 1
+    for t in (0.03, 0.97):
+        x, y = bez(c, t)
+        dx, dy = tangente(c, t)
+        bloc(px, x, y, dx, dy, 0.9, demi + 0.5, metal(pal))
     return c
 
 
 def poignee_uruk(px, pal, a, b, demi=2.1):
-    """des lanieres de cuir cru, inegales, nouees a la va-vite"""
+    """uruks : des lanieres de cuir cru inegales, nouees a la va-vite"""
     c = droite(a, b)
     trait(px, c, demi, cuir(pal))
-    t = 0.08
-    for i, w in enumerate((1.0, 0.5, 1.3, 0.6, 1.1)):
+    t = 0.07
+    for i, w in enumerate((1.5, 0.8, 1.7, 0.9, 1.6)):
         x, y = bez(c, t)
         dx, dy = tangente(c, t)
         teinte = pal.cuir_sombre if i % 2 == 0 else pal.cuir_clair
         bloc(px, x, y, -dy * 0.82 + dx * 0.57, dx * 0.82 + dy * 0.57,
              demi + 1.0, w, _plat(teinte))
-        t += 0.175
+        t += 0.19
     return c
 
 
 # --------------------------------------------------------- hampes
-def hampe_elfe(px, pal, a, b, demi=1.5):
+def hampe_elfe(px, pal, a, b, demi=1.3, anneaux=()):
+    """elfes : une hampe fine et nue, qui s'affine vers le talon"""
     c = droite(a, b)
-    trait(px, c, demi, bois(pal))
-    for t in (0.16, 0.40, 0.64, 0.88):
+    trait(px, c, lambda t: demi * (0.62 + 0.38 * t), bois(pal))
+    for t in anneaux:
         x, y = bez(c, t)
         dx, dy = tangente(c, t)
-        bloc(px, x, y, -dy * 0.80 + dx * 0.60, dx * 0.80 + dy * 0.60,
-             demi + 0.7, 0.34, metal(pal))
+        bloc(px, x, y, -dy, dx, demi + 0.5, 0.32, metal(pal))
     return c
 
 
 def hampe_naine(px, pal, a, b, demi=2.3):
+    """nains : bois epais, gaine de cuir au milieu, une virole sous le fer"""
     c = droite(a, b)
     trait(px, c, demi, bois(pal))
-    for t in (0.12, 0.50, 0.88):
+    t, k = 0.10, 0
+    while t < 0.62:
         x, y = bez(c, t)
         dx, dy = tangente(c, t)
-        bloc(px, x, y, dx, dy, 1.8, demi + 0.7, metal(pal))
+        teinte = pal.cuir_clair if k % 2 == 0 else pal.cuir_sombre
+        bloc(px, x, y, -dy * 0.86 + dx * 0.50, dx * 0.86 + dy * 0.50,
+             demi + 0.4, 0.60, _plat(teinte))
+        t += 0.064
+        k += 1
+    for t, lg in ((0.02, 1.4), (0.96, 1.6)):
+        x, y = bez(c, t)
+        dx, dy = tangente(c, t)
+        bloc(px, x, y, dx, dy, lg, demi + 0.6, metal(pal))
     return c
 
 
@@ -443,7 +495,7 @@ def hampe_homme(px, pal, a, b, demi=1.7):
     c = droite(a, b)
     trait(px, c, demi, bois(pal))
     t, k = 0.04, 0
-    while t < 0.36:
+    while t < 0.34:
         x, y = bez(c, t)
         dx, dy = tangente(c, t)
         teinte = pal.cuir_clair if k % 2 == 0 else pal.cuir
@@ -451,8 +503,8 @@ def hampe_homme(px, pal, a, b, demi=1.7):
              demi + 0.5, 0.50, _plat(teinte))
         t += 0.052
         k += 1
-    x, y = bez(c, 0.90)
-    dx, dy = tangente(c, 0.90)
+    x, y = bez(c, 0.92)
+    dx, dy = tangente(c, 0.92)
     bloc(px, x, y, dx, dy, 1.1, demi + 0.5, metal(pal))
     return c
 

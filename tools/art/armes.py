@@ -24,7 +24,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from forge import (ELFE, NAIN, HOMME, ORQUE, ROUILLE, S, U, N, pw,      # noqa
                    neuf, reduire, bez, tangente, droite, trait, bloc, poly,
-                   forme, disque, lame_double, lame_simple, cuir, bois, metal,
+                   forme, forme_plate, contour, disque, lame_double, lame_simple, cuir, bois, metal,
                    rampe_fer, rampe_metal,
                    pommeau_feuille, pommeau_bloc, pommeau_roue, pommeau_pointe,
                    garde_feuille, garde_bloc, garde_croix, garde_tordue,
@@ -74,7 +74,7 @@ def ebrecher(px, trous):
 def elven_sword():
     img, px = neuf()
     p = ELFE
-    poignee_elfe(px, p, (8, 56), (23, 42), demi=1.9, chevrons=6)
+    poignee_elfe(px, p, (8, 56), (23, 42), demi=1.9, chevrons=4)
     d, _ = axe((8, 56), (23, 42))
     pommeau_feuille(px, p, 8, 56, -d[0], -d[1], r=2.6)
     garde_feuille(px, p, 24.0, 41.0, d[0], d[1], env=5.8)
@@ -94,7 +94,7 @@ def elven_sword():
 def elven_dagger():
     img, px = neuf()
     p = ELFE
-    poignee_elfe(px, p, (18, 48), (29, 38), demi=1.6, chevrons=4)
+    poignee_elfe(px, p, (18, 48), (29, 38), demi=1.6, chevrons=3)
     d, _ = axe((18, 48), (29, 38))
     pommeau_feuille(px, p, 18, 48, -d[0], -d[1], r=2.1)
     garde_feuille(px, p, 30.0, 37.0, d[0], d[1], env=3.9)
@@ -114,22 +114,24 @@ def elven_dagger():
 def elven_spear():
     img, px = neuf()
     p = ELFE
-    hampe_elfe(px, p, (5, 59), (39, 25), demi=1.5)
-    d, nr = axe((5, 59), (39, 25))
-    # douille en calice
-    forme(px, 40.5, 23.5, d[0], d[1],
-          [(-2.4, -2.4), (2.6, -1.4), (2.6, 1.4), (-2.4, 2.4)],
+    # une hampe nue, fine, qui s'affine jusqu'au talon
+    hampe_elfe(px, p, (4, 60), (37, 27), demi=1.5)
+    d, nr = axe((4, 60), (37, 27))
+    # une douille etroite, a peine plus large que la hampe
+    forme(px, 38.2, 25.8, d[0], d[1],
+          [(-2.2, -1.7), (2.6, -1.1), (2.6, 1.1), (-2.2, 1.7)],
           rampe_metal(p))
-    fer = droite((42.5, 21.5), (58.5, 5.5))
+    # la lame : longue, courbe, un seul tranchant, pointe qui se releve
+    lame = [(39.5, 24.5), (47.0, 20.0), (55.5, 16.0), (59.5, 3.0)]
 
     def large(t):
-        if t < 0.28:
-            return 0.9 + (t / 0.28) * 2.5
-        return max(0.5, 3.4 * pw(1.0 - (t - 0.28) / 0.72, 0.62))
+        if t < 0.22:
+            return 1.0 + (t / 0.22) * 1.7
+        if t < 0.55:
+            return 2.7
+        return max(0.75, 2.7 * pw(1.0 - (t - 0.55) / 0.45, 0.42))
 
-    trait(px, fer, large, lame_double(p))
-    # nervure d'or au coeur de la feuille
-    trait(px, fer, lambda t: 0.55 if 0.14 < t < 0.68 else 0.0, metal(p))
+    trait(px, lame, large, lame_simple(p))
     return img
 
 
@@ -137,18 +139,25 @@ def elven_spear():
 def dwarven_sword():
     img, px = neuf()
     p = NAIN
-    poignee_naine(px, p, (12, 52), (22.5, 41.5), demi=2.4)
-    d, _ = axe((12, 52), (22.5, 41.5))
-    pommeau_bloc(px, p, 10.8, 53.2, -d[0], -d[1], r=3.0)
-    garde_bloc(px, p, 24.0, 40.0, d[0], d[1], demi=5.8, epais=1.7)
-    lame = droite((25.6, 38.4), (53.0, 11.0))
+    poignee_naine(px, p, (13, 51), (23, 41), demi=2.4)
+    d, _ = axe((13, 51), (23, 41))
+    pommeau_bloc(px, p, 11.8, 52.2, -d[0], -d[1], r=3.1)
+    # garde lourde, a quillons tombants vers la lame
+    forme(px, 24.6, 39.4, d[0], d[1],
+          [(-2.0, -5.0), (0.4, -6.8), (2.8, -6.0), (2.8, 6.0), (0.4, 6.8),
+           (-2.0, 5.0)], rampe_metal(p))
+    for sens in (-1, 1):
+        forme(px, 24.6, 39.4, d[0], d[1],
+              [(-0.6, sens * 2.0), (2.2, sens * 2.6), (2.2, sens * 1.2),
+               (-0.6, sens * 0.8)], [p.or_sombre])
+    lame = droite((27.0, 37.0), (52.5, 11.5))
 
     def large(t):
         if t < 0.05:
-            return 3.0 + (t / 0.05) * 1.3
-        if t < 0.82:
-            return 4.3
-        return max(0.5, 4.3 * pw(1.0 - (t - 0.82) / 0.18, 1.0))
+            return 3.0 + (t / 0.05) * 1.4
+        if t < 0.78:
+            return 4.4 - (t - 0.05) / 0.73 * 0.5
+        return max(0.5, 3.9 * pw(1.0 - (t - 0.78) / 0.22, 1.0))
 
     trait(px, lame, large, lame_double(p))
     return img
@@ -157,58 +166,82 @@ def dwarven_sword():
 def dwarven_hammer():
     img, px = neuf()
     p = NAIN
-    hampe_naine(px, p, (8, 56), (40, 24), demi=2.3)
-    d, nr = axe((8, 56), (40, 24))
-    c = (43.0, 21.0)
-    forme(px, c[0], c[1], d[0], d[1],
-          [(-5.0, -6.6), (4.6, -6.6), (4.6, 6.6), (-5.0, 6.6)],
-          rampe_fer(p), lum=d)
-    forme(px, c[0], c[1], d[0], d[1],
-          [(2.8, -6.7), (4.6, -6.7), (4.6, 6.7), (2.8, 6.7)],
-          rampe_metal(p), lum=nr)
-    forme(px, c[0], c[1], d[0], d[1],
-          [(-5.0, -3.4), (-5.0, 3.4), (-9.2, 0.0)],
-          rampe_fer(p), lum=(-d[0], -d[1]))
+    hampe_naine(px, p, (9, 55), (38, 26), demi=2.4)
+    d, nr = axe((9, 55), (38, 26))
+    cx, cy = 42.0, 22.0
+    # tete a epaulement : col etroit, face large. Aplats cernes : a cette
+    # taille c'est le contour qui fait lire la forme, pas le degrade.
+    forme_plate(px, cx, cy, d[0], d[1],
+                [(-6.5, -4.2), (0.8, -4.2), (0.8, -8.0), (6.0, -8.0),
+                 (6.0, 8.0), (0.8, 8.0), (0.8, 4.2), (-6.5, 4.2)],
+                p.moyen, p.dos)
+    # la face, plus claire, et son filet de laiton
+    forme_plate(px, cx, cy, d[0], d[1],
+                [(3.4, -7.4), (5.4, -7.4), (5.4, 7.4), (3.4, 7.4)],
+                p.clair)
+    forme_plate(px, cx, cy, d[0], d[1],
+                [(1.6, -7.4), (2.6, -7.4), (2.6, 7.4), (1.6, 7.4)],
+                p.ferrure)
+    forme_plate(px, cx, cy, d[0], d[1],
+                [(-6.5, -3.0), (-6.5, 3.0), (-10.6, 0.0)],
+                p.gorge, p.dos)
     return img
 
 
 def dwarven_axe():
     img, px = neuf()
     p = NAIN
-    hampe_naine(px, p, (8, 56), (40, 24), demi=2.3)
-    d, nr = axe((8, 56), (40, 24))
-    c = (41.0, 23.0)
-    vers = (-nr[0], -nr[1])
-    # hache barbue : coin franc, tranchant presque droit, barbe en retrait
-    forme(px, c[0], c[1], d[0], d[1],
-          [(3.5, -2.5), (5.8, -6.5), (9.0, -17.5), (-11.0, -12.5),
-           (-5.0, -9.0), (-4.0, -3.0)], rampe_fer(p), lum=vers)
-    forme(px, c[0], c[1], d[0], d[1],
-          [(9.0, -17.5), (-11.0, -12.5), (-10.6, -10.9), (8.4, -15.7)],
-          [p.clair, p.fil], lum=vers)
-    forme(px, c[0], c[1], d[0], d[1],
-          [(-3.2, -2.8), (3.2, -2.8), (3.2, 2.8), (-3.2, 2.8)],
-          rampe_metal(p), lum=vers)
+    hampe_naine(px, p, (9, 55), (39, 25), demi=2.4)
+    d, nr = axe((9, 55), (39, 25))
+    cx, cy = 40.5, 23.5
+    # grand fer barbu : epaulement net, long tranchant droit, barbe en retrait
+    forme_plate(px, cx, cy, d[0], d[1],
+                [(4.6, -2.8), (8.0, -9.0), (10.0, -19.0), (-11.5, -16.0),
+                 (-6.5, -9.5), (-4.6, -2.8)],
+                p.moyen, p.dos)
+    # le biseau puis le fil, en deux aplats le long du tranchant
+    forme_plate(px, cx, cy, d[0], d[1],
+                [(9.6, -17.0), (-11.0, -14.1), (-11.5, -16.0), (10.0, -19.0)],
+                p.clair)
+    forme_plate(px, cx, cy, d[0], d[1],
+                [(9.85, -18.2), (-11.3, -15.2), (-11.5, -16.0),
+                 (10.0, -19.0)], p.fil)
+    # filet de laiton incruste en retrait du tranchant
+    forme_plate(px, cx, cy, d[0], d[1],
+                [(8.6, -12.6), (-9.8, -10.0), (-10.1, -11.3), (8.8, -14.0)],
+                p.ferrure)
+    forme_plate(px, cx, cy, d[0], d[1],
+                [(-4.0, -3.2), (4.0, -3.2), (4.0, 3.2), (-4.0, 3.2)],
+                p.ferrure, p.or_sombre, ep=0.4)
     return img
 
 
 def dwarven_war_pick():
     img, px = neuf()
     p = NAIN
-    hampe_naine(px, p, (8, 56), (39, 25), demi=2.2)
-    d, nr = axe((8, 56), (39, 25))
-    c = (42.0, 22.0)
-    vers = (-nr[0], -nr[1])
-    forme(px, c[0], c[1], d[0], d[1],
-          [(-2.6, -3.6), (2.6, -8.6), (7.4, -11.8), (13.0, -16.4),
-           (12.4, -12.2), (8.2, -7.0), (4.0, -2.4), (1.6, 0.4)],
-          rampe_fer(p), lum=vers)
-    forme(px, c[0], c[1], d[0], d[1],
-          [(-3.6, 2.6), (3.6, 2.6), (4.0, 4.4), (4.0, 8.2), (-4.0, 8.2),
-           (-4.0, 4.4)], rampe_fer(p), lum=nr)
-    forme(px, c[0], c[1], d[0], d[1],
-          [(-3.4, -2.6), (3.4, -2.6), (3.4, 2.6), (-3.4, 2.6)],
-          rampe_metal(p))
+    hampe_naine(px, p, (9, 55), (38, 26), demi=2.3)
+    d, nr = axe((9, 55), (38, 26))
+    cx, cy = 41.0, 23.0
+    # un bec epais a facette, qui se recourbe vers l'avant
+    forme_plate(px, cx, cy, d[0], d[1],
+                [(-3.0, -3.8), (2.4, -9.2), (7.0, -12.6), (13.4, -18.4),
+                 (12.4, -13.4), (8.4, -7.6), (4.4, -2.6), (1.8, 0.6)],
+                p.moyen, p.dos)
+    forme_plate(px, cx, cy, d[0], d[1],
+                [(-1.6, -4.8), (2.8, -9.6), (7.4, -13.0), (12.6, -17.6),
+                 (12.2, -15.4), (6.6, -11.4), (1.8, -6.6), (-2.2, -3.0)],
+                p.clair)
+    # le marteau a l'oppose
+    forme_plate(px, cx, cy, d[0], d[1],
+                [(-3.8, 2.8), (3.8, 2.8), (4.4, 4.8), (4.4, 9.4),
+                 (-4.4, 9.4), (-4.4, 4.8)],
+                p.moyen, p.dos)
+    forme_plate(px, cx, cy, d[0], d[1],
+                [(-3.8, 7.6), (3.8, 7.6), (3.8, 8.8), (-3.8, 8.8)],
+                p.clair)
+    forme_plate(px, cx, cy, d[0], d[1],
+                [(-3.6, -2.8), (3.6, -2.8), (3.6, 2.8), (-3.6, 2.8)],
+                p.ferrure, p.or_sombre, ep=0.4)
     return img
 
 
