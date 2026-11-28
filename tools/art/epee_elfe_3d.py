@@ -149,11 +149,11 @@ def lame():
         e = epaisseur_lame(tm)
         # le corps de la lame, avec le dos sombre en haut
         boite((xm, ym + w * 0.14, 0.0), (lg, w * 0.72, e),
-              faces("acier", "acier_dos", "acier_gorge",
+              faces("acier_clair", "acier_dos", "acier_gorge",
                     bouts="acier_clair"), angle=q)
         # le biseau, plus mince, et son fil clair en dessous
         boite((xm, ym - w * 0.30, 0.0), (lg, w * 0.28, e * 0.42),
-              faces("acier_clair", "acier", "acier_fil",
+              faces("acier_fil", "acier_clair", "acier_fil",
                     bouts="acier_fil"), angle=q)
 
 
@@ -186,11 +186,11 @@ def manche():
             ang -= 360
         q = arrondi(ang)
         boite((xm, ym, 0.0), (lg, 2.5, 2.1),
-              faces("ivoire", "ivoire_clair", "ivoire_sombre",
+              faces("ivoire_clair", "ivoire_clair", "ivoire_sombre",
                     bouts="ivoire"), angle=q)
         # une feuille d'or une marche sur deux
         if i % 2 == 0:
-            boite((xm, ym, 0.0), (lg * 0.42, 2.9, 2.5),
+            boite((xm, ym, 0.0), (lg * 0.30, 2.9, 2.5),
                   toutes("or"), angle=q)
 
 
@@ -216,26 +216,29 @@ def centrer():
     return bas, haut
 
 
+# Le modele est couche vers +X ; on reprend les valeurs de item/handheld
+# en ajoutant 45 degres sur Z, puisque la lame d'un sprite part en
+# diagonale alors que la notre part a l'horizontale.
 AFFICHAGE = {
-    "gui": {"rotation": [0, 0, 135], "translation": [0, 0, 0],
-            "scale": [0.52, 0.52, 0.52]},
-    "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0],
-               "scale": [0.4, 0.4, 0.4]},
-    "fixed": {"rotation": [0, 180, 135], "translation": [0, 0, 0],
+    "gui": {"rotation": [0, 0, 45], "translation": [0, 0, 0],
+            "scale": [0.44, 0.44, 0.44]},
+    "ground": {"rotation": [0, 0, 45], "translation": [0, 2, 0],
+               "scale": [0.36, 0.36, 0.36]},
+    "fixed": {"rotation": [0, 180, 45], "translation": [0, 0, 0],
               "scale": [0.5, 0.5, 0.5]},
-    "thirdperson_righthand": {"rotation": [0, -90, 35],
-                              "translation": [0, 5.0, -1.0],
+    "thirdperson_righthand": {"rotation": [0, -90, 100],
+                              "translation": [0, 4.5, 0.5],
                               "scale": [0.62, 0.62, 0.62]},
-    "thirdperson_lefthand": {"rotation": [0, 90, -35],
-                             "translation": [0, 5.0, -1.0],
+    "thirdperson_lefthand": {"rotation": [0, 90, -100],
+                             "translation": [0, 4.5, 0.5],
                              "scale": [0.62, 0.62, 0.62]},
-    "firstperson_righthand": {"rotation": [0, -90, 25],
-                              "translation": [0, 4.0, 0.0],
+    "firstperson_righthand": {"rotation": [0, -90, 70],
+                              "translation": [1.1, 3.4, 1.1],
                               "scale": [0.58, 0.58, 0.58]},
-    "firstperson_lefthand": {"rotation": [0, 90, -25],
-                             "translation": [0, 4.0, 0.0],
+    "firstperson_lefthand": {"rotation": [0, 90, -70],
+                             "translation": [1.1, 3.4, 1.1],
                              "scale": [0.58, 0.58, 0.58]},
-    "head": {"rotation": [0, 180, 0], "translation": [0, 13, 7],
+    "head": {"rotation": [0, 180, 45], "translation": [0, 13, 7],
              "scale": [0.6, 0.6, 0.6]},
 }
 
