@@ -115,13 +115,21 @@ public final class MapMemory {
         }
     }
 
-    /** on retient la ville ou l'on vient d'entrer : c'est ce qui donne son nom sur la carte */
+    /** a quelle distance on reconnait un lieu qui n'est pas une ville */
+    private static final int APPROCHE = 90;
+
+    /**
+     * On retient le lieu ou l'on vient de mettre les pieds : c'est ce qui lui donne son
+     * nom sur la carte. Une ville se reconnait des qu'on entre dans son enceinte, un
+     * autre lieu quand on s'en approche a une centaine de blocs.
+     */
     private static void town(Minecraft mc) {
         if (mc.player == null) return;
         int x = mc.player.getBlockX(), z = mc.player.getBlockZ();
         for (var e : MapData.places().entrySet()) {
+            if (VISITED.contains(e.getKey())) continue;
             int r = net.ringsofash.world.Towns.radius(e.getKey());
-            if (r <= 0 || VISITED.contains(e.getKey())) continue;
+            if (r <= 0) r = APPROCHE;
             long dx = x - e.getValue()[0], dz = z - e.getValue()[1];
             if (dx * dx + dz * dz <= (long) r * r) { VISITED.add(e.getKey()); dirty = true; }
         }
@@ -180,9 +188,13 @@ public final class MapMemory {
     /** un nom de fichier par monde : la sauvegarde locale, ou l'adresse du serveur */
     private static String worldKey(Minecraft mc) {
         String name;
-        if (mc.hasSingleplayerServer() && mc.getSingleplayerServer() != null)
-            name = mc.getSingleplayerServer().getWorldData().getLevelName();
-        else if (mc.getCurrentServer() != null) name = mc.getCurrentServer().ip;
+        if (mc.hasSingleplayerServer() && mc.getSingleplayerServer() != null) {
+            var serveur = mc.getSingleplayerServer();
+            // le nom seul ne suffit pas : deux mondes peuvent s'appeler pareil.
+            // On y joint la graine, qui change a chaque monde recree.
+            long graine = serveur.getWorldData().worldGenOptions().seed();
+            name = serveur.getWorldData().getLevelName() + "_" + Long.toHexString(graine);
+        } else if (mc.getCurrentServer() != null) name = mc.getCurrentServer().ip;
         else name = "inconnu";
         StringBuilder sb = new StringBuilder();
         for (char c : name.toCharArray()) sb.append(Character.isLetterOrDigit(c) ? Character.toLowerCase(c) : '_');

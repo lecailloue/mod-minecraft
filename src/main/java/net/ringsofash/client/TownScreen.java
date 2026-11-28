@@ -33,6 +33,8 @@ public class TownScreen extends Screen {
     private static final int BAR_X = 13, BAR_Y = 144, BAR_W = 150, BAR_H = 9;
     /** le remplissage laisse voir les graduations de la barre */
     private static final int FILL = 0xB4C9A04A;
+    /** cote de la texture du plan : assez grand pour tenir un bloc par pixel */
+    private static final int PLAN = 640;
 
     private final String key;
     private final int wx, wz;
@@ -65,15 +67,21 @@ public class TownScreen extends Screen {
         bar(g);
     }
 
-    /** le plan de la ville, dans son cadre : ce qu'on en a deja decouvert */
+    /** le plan de la ville : au bloc pres, dessine a part pour cette fenetre */
     private void plan(GuiGraphics g) {
+        int span = Math.max(96, Towns.radius(key) * 2 + 60);
+        // la vue d'ensemble sert de fond, pour les abords qu'on n'a pas encore foules
         ResourceLocation map = MapScreen.ensureTexture();
-        if (map == null) return;
-        int span = Math.max(80, Towns.radius(key) * 2 + 60);
-        double u = (wx - span / 2.0 + MapData.HALF) / MapData.SIZE * MapScreen.TEX;
-        double v = (wz - span / 2.0 + MapData.HALF) / MapData.SIZE * MapScreen.TEX;
-        int uw = Math.max(1, (int) Math.round(span / (double) MapData.SIZE * MapScreen.TEX));
-        g.blit(map, x0 + MAP_X, y0 + MAP_Y, MAP_W, MAP_H, (float) u, (float) v, uw, uw, MapScreen.TEX, MapScreen.TEX);
+        if (map != null) {
+            double u = (wx - span / 2.0 + MapData.HALF) / MapData.SIZE * MapScreen.TEX;
+            double v = (wz - span / 2.0 + MapData.HALF) / MapData.SIZE * MapScreen.TEX;
+            int uw = Math.max(1, (int) Math.round(span / (double) MapData.SIZE * MapScreen.TEX));
+            g.blit(map, x0 + MAP_X, y0 + MAP_Y, MAP_W, MAP_H, (float) u, (float) v, uw, uw, MapScreen.TEX, MapScreen.TEX);
+        }
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        ResourceLocation fin = MapScreen.plan(wx, wz, span, PLAN);
+        if (fin != null) g.blit(fin, x0 + MAP_X, y0 + MAP_Y, MAP_W, MAP_H, 0F, 0F, PLAN, PLAN, PLAN, PLAN);
+        com.mojang.blaze3d.systems.RenderSystem.disableBlend();
         Ui.icon(g, Ui.I_PIN, x0 + MAP_X + MAP_W / 2, y0 + MAP_Y + MAP_H / 2 - 4, 0xFFFFD070);
     }
 

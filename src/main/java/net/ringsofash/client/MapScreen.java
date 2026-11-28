@@ -228,6 +228,61 @@ public class MapScreen extends Screen {
     private static long zoomQuand;
 
     /**
+     * Dessine un carre du monde au bloc pres dans une texture a part, pour la fenetre
+     * de ville. Rend null si rien n'a encore ete releve la.
+     */
+    public static ResourceLocation plan(int centreX, int centreZ, int span, int taille) {
+        if (planImage == null || planTaille != taille) {
+            if (planId != null) Minecraft.getInstance().getTextureManager().release(planId);
+            planImage = new NativeImage(taille, taille, false);
+            planId = ResourceLocation.fromNamespaceAndPath(RingsOfAsh.MODID, "hautemarche_plan");
+            planTexture = new DynamicTexture(planImage);
+            Minecraft.getInstance().getTextureManager().register(planId, planTexture);
+            planTaille = taille;
+            planCle = Long.MIN_VALUE;
+        }
+        long cle = ((long) centreX << 40) ^ ((long) centreZ << 16) ^ span;
+        if (cle == planCle) return planId;
+        planCle = cle;
+
+        planImage.fillRect(0, 0, taille, taille, 0);
+        double step = span / (double) taille;
+        double x0w = centreX - span / 2.0, z0w = centreZ - span / 2.0;
+        int cxa = Math.floorDiv((int) Math.floor(x0w), 16), cxb = Math.floorDiv((int) Math.floor(x0w + span), 16);
+        int cza = Math.floorDiv((int) Math.floor(z0w), 16), czb = Math.floorDiv((int) Math.floor(z0w + span), 16);
+        int n = MapMemory.CELLS, c = MapMemory.CELL;
+        boolean rien = true;
+        for (int ccz = cza; ccz <= czb; ccz++) {
+            for (int ccx = cxa; ccx <= cxb; ccx++) {
+                int[] cells = MapMemory.color(net.minecraft.world.level.ChunkPos.asLong(ccx, ccz));
+                if (cells == null) continue;
+                rien = false;
+                int wx0 = ccx << 4, wz0 = ccz << 4;
+                int px0 = Math.max(0, (int) Math.ceil((wx0 - x0w) / step));
+                int px1 = Math.min(taille, (int) Math.ceil((wx0 + 16 - x0w) / step));
+                int py0 = Math.max(0, (int) Math.ceil((wz0 - z0w) / step));
+                int py1 = Math.min(taille, (int) Math.ceil((wz0 + 16 - z0w) / step));
+                for (int py = py0; py < py1; py++) {
+                    int j = Math.max(0, Math.min(n - 1, ((int) Math.floor(z0w + py * step) - wz0) / c));
+                    for (int px = px0; px < px1; px++) {
+                        int i = Math.max(0, Math.min(n - 1, ((int) Math.floor(x0w + px * step) - wx0) / c));
+                        int col = cells[j * n + i];
+                        if (col != 0) planImage.setPixelRGBA(px, py, abgr(col));
+                    }
+                }
+            }
+        }
+        planTexture.upload();
+        return rien ? null : planId;
+    }
+
+    private static NativeImage planImage;
+    private static DynamicTexture planTexture;
+    private static ResourceLocation planId;
+    private static int planTaille;
+    private static long planCle = Long.MIN_VALUE;
+
+    /**
      * Redessine la loupe, chunk par chunk et non pixel par pixel : un seul acces a la
      * memoire de carte pour seize blocs de cote, au lieu d'un par pixel. Ce qui n'a pas
      * ete releve reste transparent — la vue d'ensemble et le parchemin sont dessous.
@@ -538,8 +593,8 @@ public class MapScreen extends Screen {
         g.enableScissor(x0, y0, x0 + size, y0 + size);
         Map.Entry<String, int[]> hover = Ui.in(mx, my, x0, y0, size, size) ? placeAt(mx, my) : null;
         for (Map.Entry<String, int[]> e : MapData.places().entrySet()) {
-            // une ville ne se nomme qu'une fois qu'on y a mis les pieds
-            if (Towns.radius(e.getKey()) > 0 && !MapMemory.visited(e.getKey())) continue;
+            // aucun lieu ne se nomme avant qu'on y soit alle
+            if (!MapMemory.visited(e.getKey())) continue;
             int px = (int) toScreenX(e.getValue()[0]), py = (int) toScreenY(e.getValue()[1]);
             if (px < x0 - 40 || px > x0 + size + 40 || py < y0 - 10 || py > y0 + size + 10) continue;
             boolean h = e == hover;
