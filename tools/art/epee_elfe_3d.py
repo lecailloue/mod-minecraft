@@ -125,12 +125,12 @@ def chaine(depart, liens, poser):
     x, y = depart
     total = sum(lg for lg, _ in liens)
     parcouru = 0.0
-    for lg, direction in liens:
+    for rang, (lg, direction) in enumerate(liens):
         a = math.radians(direction)
         dx, dy = math.cos(a) * lg, math.sin(a) * lg
         rot = direction if -90 <= direction <= 90 else direction - 180
         poser((x + dx / 2, y + dy / 2), lg, rot,
-              (parcouru + lg / 2) / total)
+              (parcouru + lg / 2) / total, rang)
         x, y = x + dx, y + dy
         parcouru += lg
     return x, y
@@ -139,25 +139,28 @@ def chaine(depart, liens, poser):
 # Longueur et direction de chaque maillon. La lame reste droite sur les
 # trois quarts de sa longueur : seule la pointe se releve.
 LIENS_LAME = [(7.5, 0.0), (6.5, 0.0), (5.5, 0.0), (4.5, 22.5), (3.0, 22.5)]
-# le manche repart en arriere et se releve : 180 = vers -X
-LIENS_MANCHE = [(3.0, 180.0), (3.0, 180.0), (2.8, 180.0), (2.8, 157.5)]
+# Le manche repart en arriere (180 = vers -X) en descendant : il
+# prolonge l'arc de la lame au lieu de le contrarier. S'il remontait,
+# l'arme formait un U au lieu d'une seule courbe.
+LIENS_MANCHE = [(2.0, 180.0), (2.0, 180.0), (1.9, 180.0),
+                (1.9, 202.5), (1.9, 202.5), (1.9, 202.5)]
 
 
 def largeur_lame(t):
     if t < 0.10:
-        return 3.8 + (t / 0.10) * 1.2
+        return 2.5 + (t / 0.10) * 0.7
     if t < 0.60:
-        return 5.0
+        return 3.2
     reste = max(0.0, 1.0 - (t - 0.60) / 0.40)
-    return max(0.8, 5.0 * reste ** 0.42)
+    return max(0.6, 3.2 * reste ** 0.42)
 
 
 def epaisseur_lame(t):
-    return max(0.45, 1.4 * (1.0 - 0.60 * t))
+    return max(0.40, 1.1 * (1.0 - 0.58 * t))
 
 
 def lame(depart):
-    def poser(centre, lg, rot, t):
+    def poser(centre, lg, rot, t, rang):
         w, e = largeur_lame(t), epaisseur_lame(t)
         cx, cy = centre
         L = lg * 1.06
@@ -182,35 +185,36 @@ def lame(depart):
 def garde(x0):
     """la collerette d'or : elle epouse le talon et file sur la lame,
     a peine plus large qu'elle. Ce n'est pas une croisiere."""
-    for (xa, xb, dy, dz, c) in ((-3.0, -1.6, 3.2, 2.4, "or"),
-                                (-1.6, -0.2, 4.6, 2.7, "or_clair"),
-                                (-0.2, 1.4, 5.8, 2.7, "or"),
-                                (1.4, 3.4, 4.2, 1.9, "or_clair"),
-                                (3.4, 5.2, 2.8, 1.8, "or"),
-                                (5.2, 6.6, 1.5, 1.7, "or_sombre")):
+    for (xa, xb, dy, dz, c) in ((-3.0, -1.6, 2.6, 2.2, "or"),
+                                (-1.6, -0.2, 3.4, 2.4, "or_clair"),
+                                (-0.2, 1.4, 4.0, 2.4, "or"),
+                                (1.4, 3.4, 3.0, 1.8, "or_clair"),
+                                (3.4, 5.2, 2.1, 1.7, "or"),
+                                (5.2, 6.6, 1.2, 1.6, "or_sombre")):
         boite((x0 + (xa + xb) / 2, 0.0, 0.0), (xb - xa, dy, dz),
               faces(c, "or_clair", "or_sombre", bouts=c))
 
 
 def manche(depart):
-    def poser(centre, lg, rot, t):
+    def poser(centre, lg, rot, t, rang):
         cx, cy = centre
-        boite((cx, cy, 0.0), (lg * 1.06, 2.2, 1.9),
+        boite((cx, cy, 0.0), (lg * 1.10, 2.2, 1.9),
               faces("ivoire_clair", "ivoire_clair", "ivoire_sombre",
                     bouts="ivoire_clair"), angle=rot)
-        # une seule feuille d'or par maillon : l'ivoire doit rester visible
-        boite((cx, cy, 0.0), (0.45, 2.5, 2.2), toutes("or"), angle=rot)
+        # une feuille d'or un maillon sur deux : l'ivoire doit rester visible
+        if rang % 2 == 0:
+            boite((cx, cy, 0.0), (0.45, 2.5, 2.2), toutes("or"), angle=rot)
     return chaine(depart, LIENS_MANCHE, poser)
 
 
 def pommeau(bout):
     """une feuille evasee, pas un bloc : elle s'ouvre puis se referme"""
     x, y = bout
-    for (dx, dy, lg, h, e, c) in ((-0.5, 0.2, 1.5, 2.6, 2.2, "or"),
-                                  (-1.7, 0.6, 1.3, 3.5, 2.8, "or_clair"),
-                                  (-2.8, 0.9, 1.0, 2.2, 1.8, "or_sombre")):
+    for (dx, dy, lg, h, e, c) in ((-0.5, -0.2, 1.5, 2.6, 2.2, "or"),
+                                  (-1.7, -0.6, 1.3, 3.5, 2.8, "or_clair"),
+                                  (-2.8, -0.9, 1.0, 2.2, 1.8, "or_sombre")):
         boite((x + dx, y + dy, 0.0), (lg, h, e),
-              faces(c, "or_clair", "or_sombre", bouts=c), angle=-22.5)
+              faces(c, "or_clair", "or_sombre", bouts=c), angle=22.5)
 
 
 def centrer():

@@ -107,11 +107,11 @@ def main():
             RACINE, "models", "item", nom + ".json")))
         chemin = modele["textures"]["0"].split(":")[1]
         tex = Image.open(os.path.join(RACINE, "textures", chemin + ".png"))
-        vues = [("de profil", 0, 0), ("trois quarts", 32, 14),
-                ("de dessus", 0, 82), ("de biais", 62, 26)]
+        vues = [("de profil", 0, 0, 9.0), ("trois quarts", 32, 14, 9.0),
+                ("de dessus", 0, 82, 9.0), ("monture de pres", 20, 12, 22.0)]
         planche = Image.new("RGBA", (420 * 2, 420 * 2))
-        for i, (titre, la, ta) in enumerate(vues):
-            v = rendu(modele, tex, la, ta)
+        for i, (titre, la, ta, z) in enumerate(vues):
+            v = rendu(modele, tex, la, ta, zoom=z)
             ImageDraw.Draw(v).text((8, 8), titre, fill=(210, 210, 210, 255))
             planche.paste(v, ((i % 2) * 420, (i // 2) * 420))
         sortie = "/tmp/apercu_%s.png" % nom
