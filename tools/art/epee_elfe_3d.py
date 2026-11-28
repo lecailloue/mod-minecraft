@@ -138,7 +138,8 @@ def chaine(depart, liens, poser):
 
 # Longueur et direction de chaque maillon. La lame reste droite sur les
 # trois quarts de sa longueur : seule la pointe se releve.
-LIENS_LAME = [(7.5, 0.0), (6.5, 0.0), (5.5, 0.0), (4.5, 22.5), (3.0, 22.5)]
+LIENS_LAME = [(5.5, 0.0), (5.0, 0.0), (4.5, 0.0), (4.0, 0.0),
+              (3.6, 22.5), (3.2, 22.5)]
 # Le manche repart en arriere (180 = vers -X) en descendant : il
 # prolonge l'arc de la lame au lieu de le contrarier. S'il remontait,
 # l'arme formait un U au lieu d'une seule courbe.
@@ -163,7 +164,7 @@ def lame(depart):
     def poser(centre, lg, rot, t, rang):
         w, e = largeur_lame(t), epaisseur_lame(t)
         cx, cy = centre
-        L = lg * 1.06
+        L = lg * 1.20   # fort recouvrement : les pliures se voient moins
         # quatre bandes : l'arete du dos, la gorge creusee, le plat,
         # puis le biseau. La gorge est plus mince en epaisseur, donc elle
         # se creuse vraiment au lieu d'etre peinte.
@@ -185,12 +186,13 @@ def lame(depart):
 def garde(x0):
     """la collerette d'or : elle epouse le talon et file sur la lame,
     a peine plus large qu'elle. Ce n'est pas une croisiere."""
-    for (xa, xb, dy, dz, c) in ((-3.0, -1.6, 2.6, 2.2, "or"),
-                                (-1.6, -0.2, 3.4, 2.4, "or_clair"),
-                                (-0.2, 1.4, 4.0, 2.4, "or"),
-                                (1.4, 3.4, 3.0, 1.8, "or_clair"),
-                                (3.4, 5.2, 2.1, 1.7, "or"),
-                                (5.2, 6.6, 1.2, 1.6, "or_sombre")):
+    # Les etages se chevauchent, et la langue reste plus epaisse que la
+    # lame : sinon elle disparait dedans et ne laisse que des taches d'or.
+    for (xa, xb, dy, dz, c) in ((-3.0, -1.5, 2.6, 2.2, "or"),
+                                (-1.7, 0.0, 3.4, 2.5, "or_clair"),
+                                (-0.2, 1.8, 4.0, 2.5, "or"),
+                                (1.6, 3.6, 3.5, 2.1, "or_clair"),
+                                (3.4, 5.0, 2.9, 1.9, "or_sombre")):
         boite((x0 + (xa + xb) / 2, 0.0, 0.0), (xb - xa, dy, dz),
               faces(c, "or_clair", "or_sombre", bouts=c))
 
@@ -198,12 +200,12 @@ def garde(x0):
 def manche(depart):
     def poser(centre, lg, rot, t, rang):
         cx, cy = centre
-        boite((cx, cy, 0.0), (lg * 1.10, 2.2, 1.9),
+        boite((cx, cy, 0.0), (lg * 1.26, 2.2, 1.9),
               faces("ivoire_clair", "ivoire_clair", "ivoire_sombre",
                     bouts="ivoire_clair"), angle=rot)
         # une feuille d'or un maillon sur deux : l'ivoire doit rester visible
         if rang % 2 == 0:
-            boite((cx, cy, 0.0), (0.45, 2.5, 2.2), toutes("or"), angle=rot)
+            boite((cx, cy, 0.0), (0.45, 2.35, 2.05), toutes("or"), angle=rot)
     return chaine(depart, LIENS_MANCHE, poser)
 
 
