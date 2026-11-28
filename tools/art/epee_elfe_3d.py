@@ -116,94 +116,96 @@ def faces(flanc, haut, bas, bouts=None):
 
 
 # ------------------------------------------------------------- l'arme
-def courbe_lame(t):
-    """la ligne moyenne de la lame : droite au talon, relevee en pointe"""
-    return 25.0 * t, 10.0 * t ** 2.5
+# Une chaine de maillons poses bout a bout. Chaque maillon prend un des
+# angles permis, et on avance du maillon precedent : les bouts se
+# rejoignent exactement, donc pas d'escalier sur le tranchant. Poser des
+# boites sur une courbe continue, puis arrondir leur angle, laissait au
+# contraire une encoche a chaque jonction.
+def chaine(depart, liens, poser):
+    x, y = depart
+    total = sum(lg for lg, _ in liens)
+    parcouru = 0.0
+    for lg, direction in liens:
+        a = math.radians(direction)
+        dx, dy = math.cos(a) * lg, math.sin(a) * lg
+        rot = direction if -90 <= direction <= 90 else direction - 180
+        poser((x + dx / 2, y + dy / 2), lg, rot,
+              (parcouru + lg / 2) / total)
+        x, y = x + dx, y + dy
+        parcouru += lg
+    return x, y
+
+
+# longueur et direction de chaque maillon de la lame
+LIENS_LAME = [(6.5, 0.0), (6.0, 22.5), (5.5, 22.5), (4.5, 45.0), (3.2, 45.0)]
+# le manche repart en arriere et se releve : 180 = vers -X
+LIENS_MANCHE = [(4.6, 180.0), (4.6, 180.0), (4.4, 157.5), (4.4, 157.5)]
 
 
 def largeur_lame(t):
-    if t < 0.08:
-        return 3.3 + (t / 0.08) * 1.1
-    if t < 0.62:
+    if t < 0.10:
+        return 3.4 + (t / 0.10) * 1.0
+    if t < 0.60:
         return 4.4
-    reste = max(0.0, 1.0 - (t - 0.62) / 0.38)
-    return max(0.6, 4.4 * reste ** 0.45)
+    reste = max(0.0, 1.0 - (t - 0.60) / 0.40)
+    return max(0.7, 4.4 * reste ** 0.42)
 
 
 def epaisseur_lame(t):
-    return max(0.45, 1.3 * (1.0 - 0.62 * t))
+    return max(0.45, 1.4 * (1.0 - 0.60 * t))
 
 
-def lame():
-    n = 14
-    for i in range(n):
-        t0, t1 = i / n, (i + 1) / n
-        tm = (t0 + t1) / 2
-        x0, y0 = courbe_lame(t0)
-        x1, y1 = courbe_lame(t1)
-        xm, ym = courbe_lame(tm)
-        lg = math.hypot(x1 - x0, y1 - y0) * 1.22      # un peu de recouvrement
-        ang = math.degrees(math.atan2(y1 - y0, x1 - x0))
-        q = arrondi(ang)
-        w = largeur_lame(tm)
-        e = epaisseur_lame(tm)
-        # le corps de la lame, avec le dos sombre en haut
-        # trois etages : le dos sombre, le corps clair, le biseau vif.
-        # C'est ce contraste qui fait lire la lame de profil dans l'inventaire.
-        boite((xm, ym + w * 0.40, 0.0), (lg, w * 0.20, e),
+def lame(depart):
+    def poser(centre, lg, rot, t):
+        w, e = largeur_lame(t), epaisseur_lame(t)
+        cx, cy = centre
+        L = lg * 1.06
+        # trois etages : dos sombre, corps clair, biseau vif. C'est ce
+        # contraste qui fait lire la lame de profil dans l'inventaire.
+        boite((cx, cy + w * 0.40, 0.0), (L, w * 0.20, e),
               faces("acier_dos", "acier_dos", "acier_gorge",
-                    bouts="acier_gorge"), angle=q)
-        boite((xm, ym + w * 0.05, 0.0), (lg, w * 0.50, e),
+                    bouts="acier_gorge"), angle=rot)
+        boite((cx, cy + w * 0.05, 0.0), (L, w * 0.50, e),
               faces("acier_clair", "acier_gorge", "acier",
-                    bouts="acier_clair"), angle=q)
-        boite((xm, ym - w * 0.35, 0.0), (lg, w * 0.30, e * 0.45),
+                    bouts="acier_clair"), angle=rot)
+        boite((cx, cy - w * 0.35, 0.0), (L, w * 0.30, e * 0.45),
               faces("acier_fil", "acier_clair", "acier_fil",
-                    bouts="acier_fil"), angle=q)
+                    bouts="acier_fil"), angle=rot)
+    return chaine(depart, LIENS_LAME, poser)
 
 
-def garde():
+def garde(x0):
     """la collerette d'or qui embrasse le talon, effilee vers la lame"""
-    for (xa, xb, dy, dz, c) in ((-3.2, -1.4, 7.4, 2.4, "or"),
-                                (-1.4, 0.4, 5.6, 2.0, "or_clair"),
-                                (0.4, 2.0, 3.8, 1.5, "or"),
-                                (2.0, 3.2, 2.4, 1.1, "or_sombre")):
-        boite(((xa + xb) / 2, 0.0, 0.0), (xb - xa, dy, dz),
+    for (xa, xb, dy, dz, c) in ((-3.4, -1.6, 7.6, 2.5, "or"),
+                                (-1.6, 0.2, 5.8, 2.1, "or_clair"),
+                                (0.2, 1.8, 4.0, 1.6, "or"),
+                                (1.8, 3.0, 2.6, 1.2, "or_sombre")):
+        boite((x0 + (xa + xb) / 2, 0.0, 0.0), (xb - xa, dy, dz),
               faces(c, "or_clair", "or_sombre", bouts=c))
 
 
-def courbe_manche(s):
-    """le manche part du talon vers l'arriere en se relevant doucement"""
-    return -3.4 - 13.5 * s, 2.2 * s ** 1.7
-
-
-def manche():
-    n = 9
-    for i in range(n):
-        s0, s1 = i / n, (i + 1) / n
-        sm = (s0 + s1) / 2
-        x0, y0 = courbe_manche(s0)
-        x1, y1 = courbe_manche(s1)
-        xm, ym = courbe_manche(sm)
-        lg = math.hypot(x1 - x0, y1 - y0) * 1.25
-        ang = math.degrees(math.atan2(y1 - y0, x1 - x0)) + 180.0
-        if ang > 180:
-            ang -= 360
-        q = arrondi(ang)
-        boite((xm, ym, 0.0), (lg, 2.5, 2.1),
+def manche(depart):
+    def poser(centre, lg, rot, t):
+        cx, cy = centre
+        boite((cx, cy, 0.0), (lg * 1.06, 2.6, 2.2),
               faces("ivoire_clair", "ivoire_clair", "ivoire_sombre",
-                    bouts="ivoire"), angle=q)
-        # une feuille d'or une marche sur deux
-        if i % 2 == 0:
-            boite((xm, ym, 0.0), (lg * 0.22, 2.8, 2.4),
-                  toutes("or"), angle=q)
+                    bouts="ivoire"), angle=rot)
+        # deux feuilles d'or par maillon
+        for k in (-1, 1):
+            a = math.radians(rot)
+            dx, dy = math.cos(a) * lg * 0.26 * k, math.sin(a) * lg * 0.26 * k
+            boite((cx + dx, cy + dy, 0.0), (lg * 0.20, 2.9, 2.5),
+                  toutes("or"), angle=rot)
+    return chaine(depart, LIENS_MANCHE, poser)
 
 
-def pommeau():
-    x, y = courbe_manche(1.0)
-    boite((x - 0.9, y + 0.2, 0.0), (2.2, 3.4, 2.8),
-          faces("or", "or_clair", "or_sombre", bouts="or_clair"))
-    boite((x - 2.4, y + 0.4, 0.0), (1.2, 2.2, 1.8),
-          toutes("or_sombre"))
+def pommeau(bout):
+    x, y = bout
+    boite((x - 0.6, y + 0.5, 0.0), (2.4, 3.6, 2.9),
+          faces("or", "or_clair", "or_sombre", bouts="or_clair"),
+          angle=-22.5)
+    boite((x - 2.2, y + 0.9, 0.0), (1.3, 2.3, 1.9),
+          toutes("or_sombre"), angle=-22.5)
 
 
 def centrer():
@@ -236,12 +238,12 @@ AFFICHAGE = {
     "thirdperson_lefthand": {"rotation": [0, 90, 80],
                              "translation": [0, 4.5, 0.5],
                              "scale": [0.70, 0.70, 0.70]},
-    "firstperson_righthand": {"rotation": [0, -90, 70],
-                              "translation": [1.1, 3.2, 1.1],
-                              "scale": [0.36, 0.36, 0.36]},
-    "firstperson_lefthand": {"rotation": [0, 90, -70],
-                             "translation": [1.1, 3.2, 1.1],
-                             "scale": [0.36, 0.36, 0.36]},
+    "firstperson_righthand": {"rotation": [0, -90, 55],
+                              "translation": [2.6, 3.2, 1.1],
+                              "scale": [0.38, 0.38, 0.38]},
+    "firstperson_lefthand": {"rotation": [0, 90, -55],
+                             "translation": [2.6, 3.2, 1.1],
+                             "scale": [0.38, 0.38, 0.38]},
     "head": {"rotation": [0, 180, 45], "translation": [0, 13, 7],
              "scale": [0.6, 0.6, 0.6]},
 }
@@ -253,10 +255,9 @@ def main():
     nuancier(os.path.join(tex, "elven_sword_3d.png"))
     nuancier(os.path.join(tex, "elven_sword_3d_glow.png"), remplace=BLEU)
 
-    lame()
-    garde()
-    manche()
-    pommeau()
+    lame((0.0, 0.0))
+    garde(0.0)
+    pommeau(manche((-3.4, 0.0)))
     bas, haut = centrer()
     print("encombrement avant recadrage : %s -> %s, %d boites"
           % ([round(v, 1) for v in bas], [round(v, 1) for v in haut],
