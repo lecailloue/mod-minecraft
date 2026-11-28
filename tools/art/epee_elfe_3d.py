@@ -30,10 +30,10 @@ RACINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
 # l'ordre fixe la place dans la texture : 4 cases par ligne, 4x4 pixels
 COULEURS = [
     ("acier_fil", (247, 251, 255)),
-    ("acier_clair", (214, 226, 238)),
-    ("acier", (176, 192, 210)),
-    ("acier_gorge", (126, 146, 170)),
-    ("acier_dos", (88, 106, 130)),
+    ("acier_clair", (228, 238, 248)),
+    ("acier", (194, 208, 224)),
+    ("acier_gorge", (146, 166, 190)),
+    ("acier_dos", (104, 122, 148)),
     ("or_clair", (246, 224, 152)),
     ("or", (214, 176, 86)),
     ("or_sombre", (150, 114, 44)),
@@ -137,18 +137,18 @@ def chaine(depart, liens, poser):
 
 
 # longueur et direction de chaque maillon de la lame
-LIENS_LAME = [(6.5, 0.0), (6.0, 22.5), (5.5, 22.5), (4.5, 45.0), (3.2, 45.0)]
+LIENS_LAME = [(7.5, 0.0), (7.0, 22.5), (6.5, 22.5), (5.0, 45.0), (3.5, 45.0)]
 # le manche repart en arriere et se releve : 180 = vers -X
-LIENS_MANCHE = [(4.6, 180.0), (4.6, 180.0), (4.4, 157.5), (4.4, 157.5)]
+LIENS_MANCHE = [(3.4, 180.0), (3.4, 180.0), (3.2, 157.5), (3.2, 157.5)]
 
 
 def largeur_lame(t):
     if t < 0.10:
-        return 3.4 + (t / 0.10) * 1.0
+        return 3.8 + (t / 0.10) * 1.2
     if t < 0.60:
-        return 4.4
+        return 5.0
     reste = max(0.0, 1.0 - (t - 0.60) / 0.40)
-    return max(0.7, 4.4 * reste ** 0.42)
+    return max(0.8, 5.0 * reste ** 0.42)
 
 
 def epaisseur_lame(t):
@@ -227,7 +227,7 @@ def centrer():
 # diagonale alors que la notre part a l'horizontale.
 AFFICHAGE = {
     "gui": {"rotation": [0, 0, 45], "translation": [0, 0, 0],
-            "scale": [0.40, 0.40, 0.40]},
+            "scale": [0.44, 0.44, 0.44]},
     "ground": {"rotation": [0, 0, 45], "translation": [0, 2, 0],
                "scale": [0.36, 0.36, 0.36]},
     "fixed": {"rotation": [0, 180, 45], "translation": [0, 0, 0],
@@ -238,12 +238,12 @@ AFFICHAGE = {
     "thirdperson_lefthand": {"rotation": [0, 90, 80],
                              "translation": [0, 4.5, 0.5],
                              "scale": [0.70, 0.70, 0.70]},
-    "firstperson_righthand": {"rotation": [0, -90, 55],
-                              "translation": [2.6, 3.2, 1.1],
-                              "scale": [0.38, 0.38, 0.38]},
-    "firstperson_lefthand": {"rotation": [0, 90, -55],
-                             "translation": [2.6, 3.2, 1.1],
-                             "scale": [0.38, 0.38, 0.38]},
+    "firstperson_righthand": {"rotation": [0, -90, 70],
+                              "translation": [1.1, 3.2, 1.1],
+                              "scale": [0.40, 0.40, 0.40]},
+    "firstperson_lefthand": {"rotation": [0, 90, -70],
+                             "translation": [1.1, 3.2, 1.1],
+                             "scale": [0.40, 0.40, 0.40]},
     "head": {"rotation": [0, 180, 45], "translation": [0, 13, 7],
              "scale": [0.6, 0.6, 0.6]},
 }
