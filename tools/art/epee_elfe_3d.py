@@ -230,29 +230,36 @@ def centrer():
     return bas, haut
 
 
-# Le modele est couche vers +X ; on reprend les valeurs de item/handheld
-# en ajoutant 45 degres sur Z, puisque la lame d'un sprite part en
-# diagonale alors que la notre part a l'horizontale.
+# Le modele est couche vers +X. Le jeu applique les rotations dans
+# l'ordre Z puis Y puis X applique au vecteur, autrement dit Rz(Ry(Rx(v))).
+# Pour un vecteur deja sur +X, Rx ne fait rien et Ry decide seul de
+# l'elevation : recopier les angles de item/handheld, prevus pour un
+# sprite en diagonale, ne marche pas. On resout donc a l'envers, a partir
+# de la direction que la lame doit prendre une fois en main.
+#
+#   Ry(b) puis Rz(g) sur (1,0,0) donne (cos b cos g, cos b sin g, -sin b)
+#
+# En main droite on vise la meme direction que l'epee vanilla.
 AFFICHAGE = {
     "gui": {"rotation": [0, 0, 45], "translation": [0, 0, 0],
             "scale": [0.46, 0.46, 0.46]},
     "ground": {"rotation": [0, 0, 45], "translation": [0, 2, 0],
                "scale": [0.36, 0.36, 0.36]},
-    "fixed": {"rotation": [0, 180, 45], "translation": [0, 0, 0],
+    "fixed": {"rotation": [0, 180, -135], "translation": [0, 0, 0],
               "scale": [0.5, 0.5, 0.5]},
-    "thirdperson_righthand": {"rotation": [0, -90, -80],
-                              "translation": [0, 4.5, 0.5],
-                              "scale": [0.76, 0.76, 0.76]},
-    "thirdperson_lefthand": {"rotation": [0, 90, 80],
-                             "translation": [0, 4.5, 0.5],
-                             "scale": [0.76, 0.76, 0.76]},
-    "firstperson_righthand": {"rotation": [0, -90, 70],
+    "thirdperson_righthand": {"rotation": [0, -45, 145],
+                              "translation": [0, 4.0, 0.5],
+                              "scale": [0.60, 0.60, 0.60]},
+    "thirdperson_lefthand": {"rotation": [0, 45, -145],
+                             "translation": [0, 4.0, 0.5],
+                             "scale": [0.60, 0.60, 0.60]},
+    "firstperson_righthand": {"rotation": [0, -45, 115],
                               "translation": [1.1, 3.2, 1.1],
                               "scale": [0.44, 0.44, 0.44]},
-    "firstperson_lefthand": {"rotation": [0, 90, -70],
+    "firstperson_lefthand": {"rotation": [0, 45, -115],
                              "translation": [1.1, 3.2, 1.1],
                              "scale": [0.44, 0.44, 0.44]},
-    "head": {"rotation": [0, 180, 45], "translation": [0, 13, 7],
+    "head": {"rotation": [0, 180, -135], "translation": [0, 13, 7],
              "scale": [0.6, 0.6, 0.6]},
 }
 
