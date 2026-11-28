@@ -115,8 +115,12 @@ public class MapScreen extends Screen {
         } catch (IOException ignored) { }
     }
 
-    /** le vide : ce qu'on n'a pas encore vu */
-    private static final int BLANK = 0xFFF4F2EA;
+    /** ce qu'on n'a pas encore vu reste transparent : le parchemin se voit dessous */
+    private static final int BLANK = 0x00000000;
+
+    /** le vieux plan a l'encre, dessine a partir du vrai relief (tools/map/parchemin.py) */
+    private static final ResourceLocation PARCHEMIN = ResourceLocation.fromNamespaceAndPath(RingsOfAsh.MODID, "textures/gui/parchemin.png");
+    private static final float PARCH = 1024F, PARCH_M = 56F, PARCH_W = 911F;   // le monde occupe l'interieur du cadre
 
     private static NativeImage image;
     private static DynamicTexture dynamic;
@@ -127,7 +131,7 @@ public class MapScreen extends Screen {
      */
     private static void build() {
         image = new NativeImage(TEX, TEX, false);
-        if (MapMemory.revealed()) generated(); else image.fillRect(0, 0, TEX, TEX, abgr(BLANK));
+        if (MapMemory.revealed()) generated(); else image.fillRect(0, 0, TEX, TEX, 0);
         for (Map.Entry<Long, int[]> e : MapMemory.all()) paint(e.getKey(), e.getValue());
         texture = ResourceLocation.fromNamespaceAndPath(RingsOfAsh.MODID, "hautemarche_map");
         dynamic = new DynamicTexture(image);
@@ -204,7 +208,7 @@ public class MapScreen extends Screen {
     // ------------------------------------------------------------------ la loupe
 
     /** au-dela de ce zoom, on redessine la vue dans une texture a elle, bien plus fine */
-    private static final int DETAIL = 512;
+    private static final int DETAIL = 1024;            // a 1024 blocs de vue, un pixel vaut un bloc
     private static final double DETAIL_SPAN = 2400;
 
     private static NativeImage zoomImage;
@@ -512,6 +516,13 @@ public class MapScreen extends Screen {
         g.fill(x0 - 2, y0 - 2, x0 + size + 2, y0 + size + 2, Ui.BRONZE_D);
         g.fill(x0 - 1, y0 - 1, x0 + size + 1, y0 + size + 1, Ui.GOLD);
 
+        // le parchemin d'abord : il tient lieu de terres inconnues
+        float pu = PARCH_M + (float) ((cx - span() / 2 + MapData.HALF) / MapData.SIZE) * PARCH_W;
+        float pv = PARCH_M + (float) ((cz - span() / 2 + MapData.HALF) / MapData.SIZE) * PARCH_W;
+        int pw = Math.max(1, Math.round((float) (span() / MapData.SIZE) * PARCH_W));
+        g.blit(PARCHEMIN, x0, y0, size, size, pu, pv, pw, pw, (int) PARCH, (int) PARCH);
+
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
         ResourceLocation loupe = zoomed();
         if (loupe != null) {
             g.blit(loupe, x0, y0, size, size, 0F, 0F, DETAIL, DETAIL, DETAIL, DETAIL);
@@ -520,6 +531,7 @@ public class MapScreen extends Screen {
             int uw = Math.max(1, (int) Math.round(span() / MapData.SIZE * TEX));
             g.blit(texture, x0, y0, size, size, (float) u, (float) v, uw, uw, TEX, TEX);
         }
+        com.mojang.blaze3d.systems.RenderSystem.disableBlend();
 
         g.enableScissor(x0, y0, x0 + size, y0 + size);
         Map.Entry<String, int[]> hover = Ui.in(mx, my, x0, y0, size, size) ? placeAt(mx, my) : null;

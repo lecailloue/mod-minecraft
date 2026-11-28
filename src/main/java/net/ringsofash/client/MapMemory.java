@@ -53,6 +53,7 @@ public final class MapMemory {
     /** marque du fichier : il range quatre couleurs par chunk */
     private static final int MAGIC = 0x524F4132;        // quatre couleurs par chunk
     private static final int MAGIC4 = 0x524F4134;       // seize couleurs par chunk
+    private static final int MAGIC16 = 0x524F4136;      // une couleur par bloc
 
     private static final int LOOK = 4;      // on releve jusqu'a 4 chunks autour du joueur
     private static final int REFRESH = 3;   // et on repasse sur les 3 plus proches
@@ -66,8 +67,8 @@ public final class MapMemory {
     /** la grille de CELLS x CELLS couleurs du chunk, lue ligne par ligne */
     public static int[] color(long key) { return SEEN.get(key); }
 
-    /** cases par cote dans un chunk : 4 cases de 4 blocs */
-    public static final int CELLS = 4;
+    /** une couleur par bloc : seize cases de un bloc par cote */
+    public static final int CELLS = 16;
     public static final int CELL = 16 / CELLS;
 
     public static Iterable<Map.Entry<Long, int[]>> all() { return SEEN.entrySet(); }
@@ -138,30 +139,20 @@ public final class MapMemory {
         // une couleur par case de quatre blocs : de quoi tenir le zoom
         for (int cj = 0; cj < CELLS; cj++) {
             for (int ci = 0; ci < CELLS; ci++) {
-                long r = 0, g = 0, b = 0;
-                int n = 0, hsum = 0;
-                for (int ox = 1; ox < CELL; ox += 2) {
-                    for (int oz = 1; oz < CELL; oz += 2) {
-                        int bx = wx + ci * CELL + ox, bz = wz + cj * CELL + oz;
-                        int h = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, bx, bz);
-                        pos.set(bx, h - 1, bz);
-                        BlockState st = chunk.getBlockState(pos);
-                        if (st.isAir()) continue;
-                        int col = BlockTint.of(st, level, pos);
-                        r += (col >> 16) & 255; g += (col >> 8) & 255; b += col & 255;
-                        hsum += h;
-                        n++;
-                    }
-                }
-                if (n == 0) continue;
-                int avg = hsum / n;
-                float shade = avg >= MapData.SEA
-                        ? Math.min(1.25F, 0.88F + (avg - MapData.SEA) * 0.004F)
-                        : Math.max(0.45F, 0.95F - (MapData.SEA - avg) * 0.012F);
+                int bx = wx + ci * CELL, bz = wz + cj * CELL;
+                int alt = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, bx, bz);
+                pos.set(bx, alt - 1, bz);
+                BlockState st = chunk.getBlockState(pos);
+                if (st.isAir()) continue;
+                int col = BlockTint.of(st, level, pos);
+                // l'ombre du relief : on compare a l'altitude du bloc au nord
+                int nord = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, bx, Math.max(wz, bz - 1));
+                float shade = Math.max(0.72F, Math.min(1.22F, 1.0F + (alt - nord) * 0.06F));
+                if (alt < MapData.SEA) shade *= Math.max(0.55F, 1.0F - (MapData.SEA - alt) * 0.010F);
                 cells[cj * CELLS + ci] = 0xFF000000
-                        | (Math.min(255, (int) (r / n * shade)) << 16)
-                        | (Math.min(255, (int) (g / n * shade)) << 8)
-                        | Math.min(255, (int) (b / n * shade));
+                        | (Math.min(255, (int) (((col >> 16) & 255) * shade)) << 16)
+                        | (Math.min(255, (int) (((col >> 8) & 255) * shade)) << 8)
+                        | Math.min(255, (int) ((col & 255) * shade));
                 any = true;
             }
         }
@@ -172,12 +163,13 @@ public final class MapMemory {
 
     // ------------------------------------------------------------------ le fichier
 
-    /** un vieux releve a quatre quarts devient une grille de seize cases */
-    private static int[] spread(int[] q) {
+    /** un vieux releve grossier s'etale sur la grille fine : chaque case en remplit plusieurs */
+    private static int[] grossir(int[] vieux, int cote) {
         int[] cells = new int[CELLS * CELLS];
+        int f = CELLS / cote;
         for (int j = 0; j < CELLS; j++)
             for (int i = 0; i < CELLS; i++)
-                cells[j * CELLS + i] = q[(j >= CELLS / 2 ? 2 : 0) + (i >= CELLS / 2 ? 1 : 0)];
+                cells[j * CELLS + i] = vieux[(j / f) * cote + (i / f)];
         return cells;
     }
 
@@ -210,20 +202,28 @@ public final class MapMemory {
         if (!Files.exists(p)) { MapScreen.forget(); return; }
         try (DataInputStream in = new DataInputStream(new GZIPInputStream(Files.newInputStream(p)))) {
             int first = in.readInt();
-            if (first == MAGIC4) {                      // format courant : seize couleurs
+            if (first == MAGIC16) {                     // une couleur par bloc
                 int n = in.readInt();
                 for (int i = 0; i < n; i++) {
                     long k = in.readLong();
-                    int[] cells = new int[CELLS * CELLS];
-                    for (int c = 0; c < cells.length; c++) cells[c] = in.readInt();
+                    int[] cells = new int[256];
+                    for (int c = 0; c < 256; c++) cells[c] = in.readInt();
                     SEEN.put(k, cells);
+                }
+            } else if (first == MAGIC4) {                      // format courant : seize couleurs
+                int n = in.readInt();
+                for (int i = 0; i < n; i++) {
+                    long k = in.readLong();
+                    int[] q = new int[16];
+                    for (int c = 0; c < 16; c++) q[c] = in.readInt();
+                    SEEN.put(k, grossir(q, 4));
                 }
             } else if (first == MAGIC) {                // quatre couleurs : on les etale
                 int n = in.readInt();
                 for (int i = 0; i < n; i++) {
                     long k = in.readLong();
                     int[] q = {in.readInt(), in.readInt(), in.readInt(), in.readInt()};
-                    SEEN.put(k, spread(q));
+                    SEEN.put(k, grossir(q, 2));
                 }
             } else {                                    // une seule couleur
                 for (int i = 0; i < first; i++) {
@@ -247,7 +247,7 @@ public final class MapMemory {
     private static void write() {
         if (world == null || !dirty) return;
         try (DataOutputStream out = new DataOutputStream(new GZIPOutputStream(Files.newOutputStream(file(world))))) {
-            out.writeInt(MAGIC4);
+            out.writeInt(MAGIC16);
             out.writeInt(SEEN.size());
             for (Map.Entry<Long, int[]> e : SEEN.entrySet()) {
                 out.writeLong(e.getKey());
