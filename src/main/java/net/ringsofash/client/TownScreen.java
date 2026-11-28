@@ -69,7 +69,9 @@ public class TownScreen extends Screen {
 
     /** le plan de la ville : au bloc pres, dessine a part pour cette fenetre */
     private void plan(GuiGraphics g) {
-        int span = Math.max(96, Towns.radius(key) * 2 + 60);
+        // on cadre sur le coeur de la ville, pas sur tout son rayon protege :
+        // au-dela de ~170 blocs les maisons ne font plus qu'un pixel
+        int span = Math.min(170, Math.max(80, Towns.radius(key)));
         // le meme fond que la carte du menu M : parchemin, ou relief si elle est devoilee
         MapScreen.ensureTexture();
         MapScreen.fond(g, x0 + MAP_X, y0 + MAP_Y, MAP_W, MAP_H, wx - span / 2.0, wz - span / 2.0, span);
