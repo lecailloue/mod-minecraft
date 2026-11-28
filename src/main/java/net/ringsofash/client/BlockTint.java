@@ -37,7 +37,11 @@ public final class BlockTint {
     /** ce qui est teinte par le biome et doit l'etre a la main */
     private enum Tint { NONE, GRASS, FOLIAGE, WATER }
 
-    public static void clear() { CACHE.clear(); }
+    public static void clear() { CACHE.clear(); tintChunk = Long.MIN_VALUE; }
+
+    // la teinte du biome ne bouge guere d'un bloc a l'autre : on la retient par chunk
+    private static long tintChunk = Long.MIN_VALUE;
+    private static int tintGrass, tintFoliage, tintWater;
 
     /** la couleur de ce bloc tel qu'il se presente a cet endroit */
     public static int of(BlockState state, BlockAndTintGetter level, BlockPos pos) {
@@ -46,11 +50,20 @@ public final class BlockTint {
             MapColor mc = state.getMapColor(level, pos);
             return mc == MapColor.NONE ? 0x7F7F7F : mc.col;
         }
-        return switch (tint(state)) {
-            case GRASS -> mix(base, BiomeColors.getAverageGrassColor(level, pos));
-            case FOLIAGE -> mix(base, BiomeColors.getAverageFoliageColor(level, pos));
-            case WATER -> mix(base, BiomeColors.getAverageWaterColor(level, pos));
-            case NONE -> base;
+        Tint t = tint(state);
+        if (t == Tint.NONE) return base;
+        long chunk = (((long) (pos.getX() >> 4)) << 32) ^ (pos.getZ() >> 4);
+        if (chunk != tintChunk) {
+            tintChunk = chunk;
+            tintGrass = BiomeColors.getAverageGrassColor(level, pos);
+            tintFoliage = BiomeColors.getAverageFoliageColor(level, pos);
+            tintWater = BiomeColors.getAverageWaterColor(level, pos);
+        }
+        return switch (t) {
+            case GRASS -> mix(base, tintGrass);
+            case FOLIAGE -> mix(base, tintFoliage);
+            case WATER -> mix(base, tintWater);
+            default -> base;
         };
     }
 

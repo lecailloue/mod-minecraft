@@ -191,16 +191,25 @@ public class MapScreen extends Screen {
         if (image == null || cells == null) return;
         int wx = net.minecraft.world.level.ChunkPos.getX(key) << 4, wz = net.minecraft.world.level.ChunkPos.getZ(key) << 4;
         int n = MapMemory.CELLS, c = MapMemory.CELL;
-        for (int j = 0; j < n; j++) {
-            for (int i = 0; i < n; i++) {
-                int col = cells[j * n + i];
-                if (col == 0) continue;
-                int px0 = toPixel(wx + i * c), px1 = Math.max(px0 + 1, toPixel(wx + (i + 1) * c));
-                int py0 = toPixel(wz + j * c), py1 = Math.max(py0 + 1, toPixel(wz + (j + 1) * c));
-                int abgr = abgr(col);
-                for (int y = Math.max(0, py0); y < Math.min(TEX, py1); y++)
-                    for (int x = Math.max(0, px0); x < Math.min(TEX, px1); x++)
-                        image.setPixelRGBA(x, y, abgr);
+        int px0 = toPixel(wx), px1 = Math.max(px0 + 1, toPixel(wx + 16));
+        int py0 = toPixel(wz), py1 = Math.max(py0 + 1, toPixel(wz + 16));
+        double step = MapData.SIZE / (double) TEX;
+        for (int y = Math.max(0, py0); y < Math.min(TEX, py1); y++) {
+            int j0 = Math.max(0, Math.min(n - 1, (int) ((y * step - MapData.HALF - wz) / c)));
+            int j1 = Math.max(j0 + 1, Math.min(n, (int) (((y + 1) * step - MapData.HALF - wz) / c)));
+            for (int x = Math.max(0, px0); x < Math.min(TEX, px1); x++) {
+                int i0 = Math.max(0, Math.min(n - 1, (int) ((x * step - MapData.HALF - wx) / c)));
+                int i1 = Math.max(i0 + 1, Math.min(n, (int) (((x + 1) * step - MapData.HALF - wx) / c)));
+                long r = 0, g = 0, b = 0;
+                int k = 0;
+                for (int j = j0; j < j1; j++) for (int i = i0; i < i1; i++) {
+                    int col = cells[j * n + i];
+                    if (col == 0) continue;
+                    r += (col >> 16) & 255; g += (col >> 8) & 255; b += col & 255;
+                    k++;
+                }
+                if (k == 0) continue;
+                image.setPixelRGBA(x, y, abgr(0xFF000000 | (int) (r / k) << 16 | (int) (g / k) << 8 | (int) (b / k)));
             }
         }
     }
@@ -216,36 +225,13 @@ public class MapScreen extends Screen {
     private static ResourceLocation zoomId;
     private static double zoomCx = Double.NaN, zoomCz, zoomSpan;
 
-    /** la couleur du monde en ce point : ce qu'on a vu, sinon le relief si la carte est devoilee */
-    private static int worldColor(int wx, int wz) {
-        int[] cells = MapMemory.color(net.minecraft.world.level.ChunkPos.asLong(wx >> 4, wz >> 4));
-        if (cells != null) {
-            int i = (wx & 15) / MapMemory.CELL, j = (wz & 15) / MapMemory.CELL;
-            int col = cells[j * MapMemory.CELLS + i];
-            if (col != 0) return col;
-        }
-        return MapMemory.revealed() ? relief(wx, wz) : BLANK;
-    }
+    private static long zoomQuand;
 
-    /** la teinte du relief a cet endroit, zones peintes comprises */
-    private static int relief(int x, int z) {
-        int h = MapData.height(x, z);
-        int b = net.ringsofash.world.Zones.biomeFor(MapData.biome(x, z), x, z);
-        int rgb = COLORS[Math.max(0, Math.min(COLORS.length - 1, b))];
-        float shade;
-        if (h >= MapData.SEA) {
-            int dx = MapData.height(x + 6, z) - MapData.height(x - 6, z), dz = MapData.height(x, z + 6) - MapData.height(x, z - 6);
-            shade = Math.max(0.55f, Math.min(1.35f, 0.95f + (dx + dz) * 0.012f));
-        } else {
-            shade = 0.6f + 0.4f * Math.max(0, Math.min(1, (h + 20) / 80f));
-        }
-        return 0xFF000000
-                | (Math.min(255, (int) (((rgb >> 16) & 255) * shade)) << 16)
-                | (Math.min(255, (int) (((rgb >> 8) & 255) * shade)) << 8)
-                | Math.min(255, (int) ((rgb & 255) * shade));
-    }
-
-    /** redessine la loupe si la vue a bouge ; rend null quand on est trop loin pour qu'elle serve */
+    /**
+     * Redessine la loupe, chunk par chunk et non pixel par pixel : un seul acces a la
+     * memoire de carte pour seize blocs de cote, au lieu d'un par pixel. Ce qui n'a pas
+     * ete releve reste transparent — la vue d'ensemble et le parchemin sont dessous.
+     */
     private ResourceLocation zoomed() {
         double span = span();
         if (span > DETAIL_SPAN) return null;
@@ -256,20 +242,38 @@ public class MapScreen extends Screen {
             Minecraft.getInstance().getTextureManager().register(zoomId, zoomTexture);
             zoomCx = Double.NaN;
         }
-        boolean bouge = Double.isNaN(zoomCx) || Math.abs(zoomCx - cx) > span / DETAIL
-                || Math.abs(zoomCz - cz) > span / DETAIL || zoomSpan != span;
-        if (bouge) {
-            double step = span / DETAIL, x0w = cx - span / 2, z0w = cz - span / 2;
-            for (int py = 0; py < DETAIL; py++) {
-                int wz = (int) Math.floor(z0w + py * step);
-                for (int px = 0; px < DETAIL; px++) {
-                    int wx = (int) Math.floor(x0w + px * step);
-                    zoomImage.setPixelRGBA(px, py, abgr(MapData.inside(wx, wz) ? worldColor(wx, wz) : BLANK));
+        long maintenant = System.currentTimeMillis();
+        double step = span / DETAIL;
+        boolean bouge = Double.isNaN(zoomCx) || zoomSpan != span
+                || Math.abs(zoomCx - cx) > step * 2 || Math.abs(zoomCz - cz) > step * 2;
+        if (!bouge || maintenant - zoomQuand < 60) return zoomId;   // on ne refait pas a chaque image
+
+        zoomImage.fillRect(0, 0, DETAIL, DETAIL, 0);
+        double x0w = cx - span / 2, z0w = cz - span / 2;
+        int cxa = Math.floorDiv((int) Math.floor(x0w), 16), cxb = Math.floorDiv((int) Math.floor(x0w + span), 16);
+        int cza = Math.floorDiv((int) Math.floor(z0w), 16), czb = Math.floorDiv((int) Math.floor(z0w + span), 16);
+        int n = MapMemory.CELLS, c = MapMemory.CELL;
+        for (int ccz = cza; ccz <= czb; ccz++) {
+            for (int ccx = cxa; ccx <= cxb; ccx++) {
+                int[] cells = MapMemory.color(net.minecraft.world.level.ChunkPos.asLong(ccx, ccz));
+                if (cells == null) continue;
+                int wx0 = ccx << 4, wz0 = ccz << 4;
+                int px0 = Math.max(0, (int) Math.ceil((wx0 - x0w) / step));
+                int px1 = Math.min(DETAIL, (int) Math.ceil((wx0 + 16 - x0w) / step));
+                int py0 = Math.max(0, (int) Math.ceil((wz0 - z0w) / step));
+                int py1 = Math.min(DETAIL, (int) Math.ceil((wz0 + 16 - z0w) / step));
+                for (int py = py0; py < py1; py++) {
+                    int j = Math.max(0, Math.min(n - 1, ((int) Math.floor(z0w + py * step) - wz0) / c));
+                    for (int px = px0; px < px1; px++) {
+                        int i = Math.max(0, Math.min(n - 1, ((int) Math.floor(x0w + px * step) - wx0) / c));
+                        int col = cells[j * n + i];
+                        if (col != 0) zoomImage.setPixelRGBA(px, py, abgr(col));
+                    }
                 }
             }
-            zoomTexture.upload();
-            zoomCx = cx; zoomCz = cz; zoomSpan = span;
         }
+        zoomTexture.upload();
+        zoomCx = cx; zoomCz = cz; zoomSpan = span; zoomQuand = maintenant;
         return zoomId;
     }
 
@@ -277,7 +281,7 @@ public class MapScreen extends Screen {
     private static void refresh() {
         if (image == null) return;
         boolean any = false;
-        for (int i = 0; i < 4096; i++) {
+        for (int i = 0; i < 512; i++) {
             Long key = MapMemory.nextFresh();
             if (key == null) break;
             paint(key, MapMemory.color(key));
@@ -523,14 +527,12 @@ public class MapScreen extends Screen {
         g.blit(PARCHEMIN, x0, y0, size, size, pu, pv, pw, pw, (int) PARCH, (int) PARCH);
 
         com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        // la vue d'ensemble d'abord, puis le detail par-dessus la ou on l'a releve
+        double u = (cx - span() / 2 + MapData.HALF) / MapData.SIZE * TEX, v = (cz - span() / 2 + MapData.HALF) / MapData.SIZE * TEX;
+        int uw = Math.max(1, (int) Math.round(span() / MapData.SIZE * TEX));
+        g.blit(texture, x0, y0, size, size, (float) u, (float) v, uw, uw, TEX, TEX);
         ResourceLocation loupe = zoomed();
-        if (loupe != null) {
-            g.blit(loupe, x0, y0, size, size, 0F, 0F, DETAIL, DETAIL, DETAIL, DETAIL);
-        } else {
-            double u = (cx - span() / 2 + MapData.HALF) / MapData.SIZE * TEX, v = (cz - span() / 2 + MapData.HALF) / MapData.SIZE * TEX;
-            int uw = Math.max(1, (int) Math.round(span() / MapData.SIZE * TEX));
-            g.blit(texture, x0, y0, size, size, (float) u, (float) v, uw, uw, TEX, TEX);
-        }
+        if (loupe != null) g.blit(loupe, x0, y0, size, size, 0F, 0F, DETAIL, DETAIL, DETAIL, DETAIL);
         com.mojang.blaze3d.systems.RenderSystem.disableBlend();
 
         g.enableScissor(x0, y0, x0 + size, y0 + size);

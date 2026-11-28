@@ -56,7 +56,7 @@ public final class MapMemory {
     private static final int MAGIC16 = 0x524F4136;      // une couleur par bloc
 
     private static final int LOOK = 4;      // on releve jusqu'a 4 chunks autour du joueur
-    private static final int REFRESH = 3;   // et on repasse sur les 3 plus proches
+    private static final int REFRESH = 1;   // et on repasse sur les plus proches seulement
 
     public static void init(IEventBus bus) { bus.addListener(MapMemory::tick); }
 
