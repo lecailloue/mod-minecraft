@@ -448,6 +448,16 @@ public final class ClientTest {
                 p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Reg.ELVEN_SWORD.get()))));
         SCENES.add(new Scene("epee3d_face", 40, p ->
                 p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Reg.ELVEN_SWORD.get()))));
+        SCENES.add(new Scene("epee3d_monte", 40, p ->
+                p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Reg.ELVEN_SWORD.get()))));
+        // les memes vues avec une epee vanilla : c'est l'etalon pour regler
+        // les tailles et les angles du bloc display
+        SCENES.add(new Scene("epee3d_zref_1p", 40, p -> p.setItemInHand(
+                InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.IRON_SWORD))));
+        SCENES.add(new Scene("epee3d_zref_face", 40, p -> p.setItemInHand(
+                InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.IRON_SWORD))));
+        SCENES.add(new Scene("epee3d_zref_monte", 40, p -> p.setItemInHand(
+                InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.IRON_SWORD))));
         SCENES.add(new Scene("ville_comte", 50, p -> { }));           // la fenetre de ville
         SCENES.add(new Scene("udun_flamme", 60, p -> {                 // la flamme d'Udun sur un orque
             var mob = net.ringsofash.entity.ModEntities.ORC.get().create(p.level());
