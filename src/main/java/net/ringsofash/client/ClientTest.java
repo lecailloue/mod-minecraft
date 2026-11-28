@@ -65,7 +65,7 @@ public final class ClientTest {
     /** true : seulement les scenes d armures (iteration rapide) */
     private static final boolean ARMOR_ONLY = false;
     /** si non vide : seules les scenes dont le nom commence par l un de ces prefixes sont jouees (iteration rapide sur les sites) */
-    private static final String[] ONLY = {"rune", "ville", "udun"};
+    private static final String[] ONLY = {"epee3d"};
     private static Runnable hook = null;
     private static BlockPos volcano = BlockPos.ZERO;
     private static int volcanoRim = 0;
@@ -437,6 +437,17 @@ public final class ClientTest {
     private static void scenes() {
         armourScenes();
         if (ARMOR_ONLY) return;
+        // l'epee elfique en volume : inventaire, premiere personne, de face
+        SCENES.add(new Scene("epee3d_onglet", 40, p -> {
+            p.getInventory().clearContent();
+            p.getInventory().items.set(0, new ItemStack(Reg.ELVEN_SWORD.get()));
+            p.getInventory().items.set(1, new ItemStack(Reg.ELVEN_DAGGER.get()));
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Reg.ELVEN_SWORD.get()));
+        }));
+        SCENES.add(new Scene("epee3d_1p", 40, p ->
+                p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Reg.ELVEN_SWORD.get()))));
+        SCENES.add(new Scene("epee3d_face", 40, p ->
+                p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Reg.ELVEN_SWORD.get()))));
         SCENES.add(new Scene("ville_comte", 50, p -> { }));           // la fenetre de ville
         SCENES.add(new Scene("udun_flamme", 60, p -> {                 // la flamme d'Udun sur un orque
             var mob = net.ringsofash.entity.ModEntities.ORC.get().create(p.level());
