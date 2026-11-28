@@ -138,9 +138,9 @@ def chaine(depart, liens, poser):
 
 # Longueur et direction de chaque maillon. La lame reste droite sur les
 # trois quarts de sa longueur : seule la pointe se releve.
-LIENS_LAME = [(9.0, 0.0), (8.0, 0.0), (6.5, 0.0), (5.0, 22.5), (3.5, 22.5)]
+LIENS_LAME = [(7.5, 0.0), (6.5, 0.0), (5.5, 0.0), (4.5, 22.5), (3.0, 22.5)]
 # le manche repart en arriere et se releve : 180 = vers -X
-LIENS_MANCHE = [(3.4, 180.0), (3.4, 180.0), (3.2, 180.0), (3.2, 157.5)]
+LIENS_MANCHE = [(3.0, 180.0), (3.0, 180.0), (2.8, 180.0), (2.8, 157.5)]
 
 
 def largeur_lame(t):
@@ -220,6 +220,13 @@ def centrer():
         if "rotation" in e:
             e["rotation"]["origin"] = [
                 round(e["rotation"]["origin"][k] + dec[k], 3) for k in range(3)]
+    deborde = [e for e in ELEMENTS
+               if any(v < -16 or v > 32 for v in e["from"] + e["to"])]
+    if deborde:
+        raise SystemExit(
+            "%d boites sortent de -16..32 : le jeu refuserait le modele et "
+            "afficherait la texture manquante. Raccourcis les maillons."
+            % len(deborde))
     return bas, haut
 
 
@@ -228,23 +235,23 @@ def centrer():
 # diagonale alors que la notre part a l'horizontale.
 AFFICHAGE = {
     "gui": {"rotation": [0, 0, 45], "translation": [0, 0, 0],
-            "scale": [0.44, 0.44, 0.44]},
+            "scale": [0.46, 0.46, 0.46]},
     "ground": {"rotation": [0, 0, 45], "translation": [0, 2, 0],
                "scale": [0.36, 0.36, 0.36]},
     "fixed": {"rotation": [0, 180, 45], "translation": [0, 0, 0],
               "scale": [0.5, 0.5, 0.5]},
     "thirdperson_righthand": {"rotation": [0, -90, -80],
                               "translation": [0, 4.5, 0.5],
-                              "scale": [0.70, 0.70, 0.70]},
+                              "scale": [0.76, 0.76, 0.76]},
     "thirdperson_lefthand": {"rotation": [0, 90, 80],
                              "translation": [0, 4.5, 0.5],
-                             "scale": [0.70, 0.70, 0.70]},
+                             "scale": [0.76, 0.76, 0.76]},
     "firstperson_righthand": {"rotation": [0, -90, 70],
                               "translation": [1.1, 3.2, 1.1],
-                              "scale": [0.40, 0.40, 0.40]},
+                              "scale": [0.44, 0.44, 0.44]},
     "firstperson_lefthand": {"rotation": [0, 90, -70],
                              "translation": [1.1, 3.2, 1.1],
-                             "scale": [0.40, 0.40, 0.40]},
+                             "scale": [0.44, 0.44, 0.44]},
     "head": {"rotation": [0, 180, 45], "translation": [0, 13, 7],
              "scale": [0.6, 0.6, 0.6]},
 }
