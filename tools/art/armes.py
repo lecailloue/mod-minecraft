@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
-"""Dessine les armes du mod en 64x64. Chaque peuple a sa silhouette :
+"""Dessine les armes du mod en 64x64.
 
-  elfes   lames courbes et effilees, or et cuir cramoisi
-  nains   fers courts et massifs, acier bleui, laiton, bois sombre
-  hommes  formes historiques franches, fer gris, cuir fauve
-  uruks   fer noirci et ebreche, ligatures de cuir cru, rouille
+On doit reconnaitre le peuple avant meme de lire le nom. Ce qui le dit,
+ce n'est pas la couleur, c'est la monture :
+
+  elfes   poignee sinueuse, garde en deux ailes de feuille, pommeau effile,
+          lames courbes, acier blanc-bleu et or
+  nains   poignee courte prise entre deux viroles, garde en bloc, pommeau
+          a pans coupes, fers trapus, acier bleui et laiton
+  hommes  cordelette enroulee bien visible, croisiere droite et mince,
+          pommeau en roue, lames longues et droites, tout en fer gris
+  uruks   lanieres de cuir cru inegales, garde tordue ou pas de garde,
+          hampes gauchies, lames ebrechees et rouillees
 
 Usage :  python3 tools/art/armes.py [nom_d_arme ...]
-Sans argument, toutes les armes sont refaites et une planche de controle
-est ecrite dans /tmp/armes.png.
 """
 
 import os
@@ -17,28 +22,39 @@ import sys
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from forge import (ELFE, NAIN, HOMME, ORQUE, ROUILLE, S, U, N,          # noqa
+from forge import (ELFE, NAIN, HOMME, ORQUE, ROUILLE, S, U, N, pw,      # noqa
                    neuf, reduire, bez, tangente, droite, trait, bloc, poly,
-                   lame_double, lame_simple, cuir, bois, metal, pw,
+                   forme, disque, lame_double, lame_simple, cuir, bois, metal,
                    rampe_fer, rampe_metal,
-                   poignee, hampe, garde_croix, pommeau, piquer)
+                   pommeau_feuille, pommeau_bloc, pommeau_roue, pommeau_pointe,
+                   garde_feuille, garde_bloc, garde_croix, garde_tordue,
+                   poignee_elfe, poignee_naine, poignee_homme, poignee_uruk,
+                   hampe_elfe, hampe_naine, hampe_homme, hampe_uruk, piquer)
 
 SORTIE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                       "..", "..", "src", "main", "resources", "assets",
                       "ringsofash", "textures", "item")
 
+# la lame elfique vire au bleu glacier quand des orques rodent
+LUEUR = {ELFE.fil: (236, 253, 255, 255), ELFE.clair: (170, 236, 255, 255),
+         ELFE.moyen: (110, 206, 246, 255), ELFE.gorge: (64, 157, 214, 255),
+         ELFE.dos: (34, 100, 160, 255)}
 
-# ----------------------------------------------------------- utilitaires
+
 def axe(a, b):
-    """direction unitaire de a vers b, et sa normale (vers le bas-droite)"""
     dx, dy = b[0] - a[0], b[1] - a[1]
     n = (dx * dx + dy * dy) ** 0.5 or 1.0
     d = (dx / n, dy / n)
     return d, (-d[1], d[0])
 
 
+def bout(c):
+    """direction et normale au bout d'une courbe"""
+    d = tangente(c, 1.0)
+    return d, (-d[1], d[0])
+
+
 def loc(c, d, nrm, pts):
-    """convertit des coordonnees locales (le long de l'axe, en travers)"""
     return [(c[0] + d[0] * a + nrm[0] * b,
              c[1] + d[1] * a + nrm[1] * b) for a, b in pts]
 
@@ -55,25 +71,42 @@ def ebrecher(px, trous):
 
 
 # =========================================================== elfes
+def elven_sword():
+    img, px = neuf()
+    p = ELFE
+    poignee_elfe(px, p, (8, 56), (23, 42), demi=1.9, chevrons=6)
+    d, _ = axe((8, 56), (23, 42))
+    pommeau_feuille(px, p, 8, 56, -d[0], -d[1], r=2.6)
+    garde_feuille(px, p, 24.0, 41.0, d[0], d[1], env=5.8)
+    lame = [(26.0, 39.0), (42.0, 32.0), (56.0, 23.0), (59.5, 3.5)]
+
+    def large(t):
+        if t < 0.10:
+            return 1.9 + (t / 0.10) * 1.5
+        if t < 0.60:
+            return 3.4 - ((t - 0.10) / 0.50) * 0.3
+        return max(0.95, 3.1 * pw(1.0 - (t - 0.60) / 0.40, 0.5))
+
+    trait(px, lame, large, lame_simple(p))
+    return img
+
+
 def elven_dagger():
     img, px = neuf()
     p = ELFE
-    poignee(px, p, (20, 48), (29, 39), demi=1.7, chevrons=4)
-    g, nr = axe((20, 48), (29, 39))
-    pommeau(px, p, 20, 48, -g[0], -g[1], r=2.0)
-    lame = [(30.0, 38.0), (40.0, 32.0), (50.0, 26.0), (53.0, 13.0)]
+    poignee_elfe(px, p, (18, 48), (29, 38), demi=1.6, chevrons=4)
+    d, _ = axe((18, 48), (29, 38))
+    pommeau_feuille(px, p, 18, 48, -d[0], -d[1], r=2.1)
+    garde_feuille(px, p, 30.0, 37.0, d[0], d[1], env=3.9)
+    lame = [(31.5, 35.5), (40.0, 30.0), (49.0, 24.0), (52.0, 11.0)]
 
     def large(t):
         if t < 0.14:
-            return 1.4 + (t / 0.14) * 1.1
+            return 1.4 + (t / 0.14) * 1.2
         if t < 0.58:
-            return 2.5
-        reste = max(0.0, 1.0 - (t - 0.58) / 0.42)
-        return max(0.8, 2.5 * pw(reste, 0.5))
+            return 2.6
+        return max(0.8, 2.6 * pw(1.0 - (t - 0.58) / 0.42, 0.5))
 
-    # collerette doree
-    d, _ = axe((29, 39), (30, 38))
-    bloc(px, 30.2, 37.8, d[0], d[1], 2.6, 1.9, metal(p), pointe=0.6)
     trait(px, lame, large, lame_simple(p))
     return img
 
@@ -81,19 +114,22 @@ def elven_dagger():
 def elven_spear():
     img, px = neuf()
     p = ELFE
-    hampe(px, p, (5, 59), (40, 24), demi=1.6, anneaux=(0.22, 0.52, 0.82))
-    d, nr = axe((5, 59), (40, 24))
-    # douille doree
-    bloc(px, 41.2, 22.8, d[0], d[1], 3.0, 2.1, metal(p), pointe=0.45)
-    fer = droite((43.5, 20.5), (58.5, 5.5))
+    hampe_elfe(px, p, (5, 59), (39, 25), demi=1.5)
+    d, nr = axe((5, 59), (39, 25))
+    # douille en calice
+    forme(px, 40.5, 23.5, d[0], d[1],
+          [(-2.4, -2.4), (2.6, -1.4), (2.6, 1.4), (-2.4, 2.4)],
+          rampe_metal(p))
+    fer = droite((42.5, 21.5), (58.5, 5.5))
 
     def large(t):
-        if t < 0.30:
-            return 0.9 + (t / 0.30) * 2.3        # elargissement en feuille
-        reste = max(0.0, 1.0 - (t - 0.30) / 0.70)
-        return max(0.5, 3.2 * pw(reste, 0.72))
+        if t < 0.28:
+            return 0.9 + (t / 0.28) * 2.5
+        return max(0.5, 3.4 * pw(1.0 - (t - 0.28) / 0.72, 0.62))
 
     trait(px, fer, large, lame_double(p))
+    # nervure d'or au coeur de la feuille
+    trait(px, fer, lambda t: 0.55 if 0.14 < t < 0.68 else 0.0, metal(p))
     return img
 
 
@@ -101,18 +137,18 @@ def elven_spear():
 def dwarven_sword():
     img, px = neuf()
     p = NAIN
-    poignee(px, p, (12, 52), (22, 42), demi=2.1, chevrons=3)
-    d, nr = axe((12, 52), (22, 42))
-    pommeau(px, p, 12, 52, -d[0], -d[1], r=3.0)
-    garde_croix(px, p, 23.0, 41.0, d[0], d[1], demi=7.0, epais=1.6, courbe=1.0)
-    lame = droite((24.5, 39.5), (54.0, 10.0))
+    poignee_naine(px, p, (12, 52), (22.5, 41.5), demi=2.4)
+    d, _ = axe((12, 52), (22.5, 41.5))
+    pommeau_bloc(px, p, 10.8, 53.2, -d[0], -d[1], r=3.0)
+    garde_bloc(px, p, 24.0, 40.0, d[0], d[1], demi=5.8, epais=1.7)
+    lame = droite((25.6, 38.4), (53.0, 11.0))
 
     def large(t):
-        if t < 0.06:
-            return 3.0 + (t / 0.06) * 1.4
-        if t < 0.80:
-            return 4.4
-        return max(0.5, 4.4 * pw(1.0 - (t - 0.80) / 0.20, 1.0))
+        if t < 0.05:
+            return 3.0 + (t / 0.05) * 1.3
+        if t < 0.82:
+            return 4.3
+        return max(0.5, 4.3 * pw(1.0 - (t - 0.82) / 0.18, 1.0))
 
     trait(px, lame, large, lame_double(p))
     return img
@@ -121,82 +157,77 @@ def dwarven_sword():
 def dwarven_hammer():
     img, px = neuf()
     p = NAIN
-    hampe(px, p, (8, 56), (40, 24), demi=2.0, anneaux=(0.32, 0.66))
+    hampe_naine(px, p, (8, 56), (40, 24), demi=2.3)
     d, nr = axe((8, 56), (40, 24))
     c = (43.0, 21.0)
-    # une masse carree, franche : on doit lire un marteau d'un coup d'oeil
-    poly(px, loc(c, d, nr, [(-5.0, -6.5), (4.5, -6.5), (4.5, 6.5),
-                            (-5.0, 6.5)]),
-         rampe_fer(p), lum=d)
-    # la face de frappe, cerclee de laiton
-    poly(px, loc(c, d, nr, [(2.8, -6.6), (4.5, -6.6), (4.5, 6.6), (2.8, 6.6)]),
-         rampe_metal(p), lum=nr)
-    # le talon pointu a l'arriere
-    poly(px, loc(c, d, nr, [(-5.0, -3.4), (-5.0, 3.4), (-9.2, 0.0)]),
-         rampe_fer(p), lum=(-d[0], -d[1]))
+    forme(px, c[0], c[1], d[0], d[1],
+          [(-5.0, -6.6), (4.6, -6.6), (4.6, 6.6), (-5.0, 6.6)],
+          rampe_fer(p), lum=d)
+    forme(px, c[0], c[1], d[0], d[1],
+          [(2.8, -6.7), (4.6, -6.7), (4.6, 6.7), (2.8, 6.7)],
+          rampe_metal(p), lum=nr)
+    forme(px, c[0], c[1], d[0], d[1],
+          [(-5.0, -3.4), (-5.0, 3.4), (-9.2, 0.0)],
+          rampe_fer(p), lum=(-d[0], -d[1]))
     return img
 
 
 def dwarven_axe():
     img, px = neuf()
     p = NAIN
-    hampe(px, p, (8, 56), (40, 24), demi=2.0, anneaux=(0.30, 0.64))
+    hampe_naine(px, p, (8, 56), (40, 24), demi=2.3)
     d, nr = axe((8, 56), (40, 24))
     c = (41.0, 23.0)
-    vers = (-nr[0], -nr[1])          # la lumiere file vers le tranchant
-    # hache barbue : corne en avant, long croissant, barbe qui revient
-    # en creux vers la douille -- c'est ce creux qui fait lire une hache
-    poly(px, loc(c, d, nr, [(3.5, -2.5), (5.8, -6.5), (9.0, -17.5),
-                            (-11.0, -12.5), (-5.0, -9.0), (-4.0, -3.0)]),
-         rampe_fer(p), lum=vers)
-    # le fil, une arete vive sur tout le croissant
-    poly(px, loc(c, d, nr, [(9.0, -17.5), (-11.0, -12.5), (-10.6, -10.9),
-                            (8.4, -15.7)]),
-         [p.clair, p.fil], lum=vers)
-    # douille de laiton, courte : elle ne doit pas voler la vedette au fer
-    poly(px, loc(c, d, nr, [(-3.2, -2.8), (3.2, -2.8), (3.2, 2.8),
-                            (-3.2, 2.8)]),
-         rampe_metal(p), lum=vers)
+    vers = (-nr[0], -nr[1])
+    # hache barbue : coin franc, tranchant presque droit, barbe en retrait
+    forme(px, c[0], c[1], d[0], d[1],
+          [(3.5, -2.5), (5.8, -6.5), (9.0, -17.5), (-11.0, -12.5),
+           (-5.0, -9.0), (-4.0, -3.0)], rampe_fer(p), lum=vers)
+    forme(px, c[0], c[1], d[0], d[1],
+          [(9.0, -17.5), (-11.0, -12.5), (-10.6, -10.9), (8.4, -15.7)],
+          [p.clair, p.fil], lum=vers)
+    forme(px, c[0], c[1], d[0], d[1],
+          [(-3.2, -2.8), (3.2, -2.8), (3.2, 2.8), (-3.2, 2.8)],
+          rampe_metal(p), lum=vers)
     return img
 
 
 def dwarven_war_pick():
     img, px = neuf()
     p = NAIN
-    hampe(px, p, (8, 56), (40, 24), demi=1.9, anneaux=(0.32, 0.66))
-    d, nr = axe((8, 56), (40, 24))
-    c = (42.5, 21.5)
+    hampe_naine(px, p, (8, 56), (39, 25), demi=2.2)
+    d, nr = axe((8, 56), (39, 25))
+    c = (42.0, 22.0)
     vers = (-nr[0], -nr[1])
-    # le bec : une corne trapue qui part en avant et se recourbe
-    poly(px, loc(c, d, nr, [(-2.6, -3.6), (2.6, -8.6), (7.4, -11.8),
-                            (13.0, -16.4), (12.4, -12.2), (8.2, -7.0),
-                            (4.0, -2.4), (1.6, 0.4)]),
-         rampe_fer(p), lum=vers)
-    # le marteau a l'oppose
-    poly(px, loc(c, d, nr, [(-3.6, 2.6), (3.6, 2.6), (4.0, 4.4), (4.0, 8.2),
-                            (-4.0, 8.2), (-4.0, 4.4)]),
-         rampe_fer(p), lum=nr)
-    poly(px, loc(c, d, nr, [(-3.4, -2.6), (3.4, -2.6), (3.4, 2.6),
-                            (-3.4, 2.6)]),
-         rampe_metal(p))
+    forme(px, c[0], c[1], d[0], d[1],
+          [(-2.6, -3.6), (2.6, -8.6), (7.4, -11.8), (13.0, -16.4),
+           (12.4, -12.2), (8.2, -7.0), (4.0, -2.4), (1.6, 0.4)],
+          rampe_fer(p), lum=vers)
+    forme(px, c[0], c[1], d[0], d[1],
+          [(-3.6, 2.6), (3.6, 2.6), (4.0, 4.4), (4.0, 8.2), (-4.0, 8.2),
+           (-4.0, 4.4)], rampe_fer(p), lum=nr)
+    forme(px, c[0], c[1], d[0], d[1],
+          [(-3.4, -2.6), (3.4, -2.6), (3.4, 2.6), (-3.4, 2.6)],
+          rampe_metal(p))
     return img
 
 
+# =========================================================== hommes
 def man_sword():
     img, px = neuf()
     p = HOMME
-    poignee(px, p, (10, 54), (20, 44), demi=1.8, chevrons=0)
-    d, nr = axe((10, 54), (20, 44))
-    pommeau(px, p, 10, 54, -d[0], -d[1], r=2.6)
-    garde_croix(px, p, 21.0, 43.0, d[0], d[1], demi=6.6, epais=1.1)
-    lame = droite((22.5, 41.5), (55.0, 9.0))
+    poignee_homme(px, p, (12, 52), (21, 43), demi=1.7)
+    d, _ = axe((12, 52), (21, 43))
+    pommeau_roue(px, p, 10.6, 53.4, -d[0], -d[1], r=2.9)
+    garde_croix(px, p, 22.0, 42.0, d[0], d[1], demi=6.8, epais=1.0)
+    lame = droite((23.5, 40.5), (55.0, 9.0))
 
     def large(t):
-        if t < 0.07:
-            return 1.8 + (t / 0.07) * 1.2
-        if t < 0.70:
-            return 3.0 - (t - 0.07) / 0.63 * 0.5
-        return max(0.5, 2.5 * pw(1.0 - (t - 0.70) / 0.30, 0.7))
+        if t < 0.06:
+            return 1.8 + (t / 0.06) * 1.2
+        if t < 0.72:
+            return 3.0 - (t - 0.06) / 0.66 * 0.6
+        return max(0.5, 2.4 * pw(1.0 - (t - 0.72) / 0.28, 0.7))
 
     trait(px, lame, large, lame_double(p))
     return img
@@ -205,18 +236,18 @@ def man_sword():
 def man_greatsword():
     img, px = neuf()
     p = HOMME
-    poignee(px, p, (5, 59), (19, 45), demi=1.9, chevrons=0)
-    d, nr = axe((5, 59), (19, 45))
-    pommeau(px, p, 5, 59, -d[0], -d[1], r=2.9)
-    garde_croix(px, p, 20.5, 43.5, d[0], d[1], demi=8.6, epais=1.2, courbe=1.1)
-    lame = droite((22.0, 42.0), (60.0, 4.0))
+    poignee_homme(px, p, (7, 57), (20, 44), demi=1.8)
+    d, _ = axe((7, 57), (20, 44))
+    pommeau_roue(px, p, 5.6, 58.4, -d[0], -d[1], r=3.2)
+    garde_croix(px, p, 21.0, 43.0, d[0], d[1], demi=9.0, epais=1.1, courbe=1.2)
+    lame = droite((22.5, 41.5), (60.0, 4.0))
 
     def large(t):
-        if t < 0.06:
-            return 2.2 + (t / 0.06) * 1.4
-        if t < 0.72:
-            return 3.6 - (t - 0.06) / 0.66 * 0.7
-        return max(0.5, 2.9 * pw(1.0 - (t - 0.72) / 0.28, 0.7))
+        if t < 0.05:
+            return 2.2 + (t / 0.05) * 1.4
+        if t < 0.74:
+            return 3.6 - (t - 0.05) / 0.69 * 0.8
+        return max(0.5, 2.8 * pw(1.0 - (t - 0.74) / 0.26, 0.7))
 
     trait(px, lame, large, lame_double(p))
     return img
@@ -225,18 +256,18 @@ def man_greatsword():
 def man_dagger():
     img, px = neuf()
     p = HOMME
-    poignee(px, p, (21, 43), (29, 35), demi=1.6, chevrons=0)
-    d, nr = axe((21, 43), (29, 35))
-    pommeau(px, p, 21, 43, -d[0], -d[1], r=2.0)
-    garde_croix(px, p, 30.0, 34.0, d[0], d[1], demi=3.8, epais=0.9)
+    poignee_homme(px, p, (22, 42), (29, 35), demi=1.5)
+    d, _ = axe((22, 42), (29, 35))
+    pommeau_roue(px, p, 21.0, 43.0, -d[0], -d[1], r=2.2)
+    garde_croix(px, p, 30.0, 34.0, d[0], d[1], demi=3.9, epais=0.9)
     lame = droite((31.0, 33.0), (49.0, 15.0))
 
     def large(t):
         if t < 0.10:
             return 1.3 + (t / 0.10) * 0.9
-        if t < 0.66:
+        if t < 0.68:
             return 2.2
-        return max(0.5, 2.2 * pw(1.0 - (t - 0.66) / 0.34, 0.7))
+        return max(0.5, 2.2 * pw(1.0 - (t - 0.68) / 0.32, 0.7))
 
     trait(px, lame, large, lame_double(p))
     return img
@@ -245,16 +276,15 @@ def man_dagger():
 def man_spear():
     img, px = neuf()
     p = HOMME
-    hampe(px, p, (5, 59), (41, 23), demi=1.8, anneaux=(0.30, 0.64))
+    hampe_homme(px, p, (5, 59), (41, 23), demi=1.8)
     d, nr = axe((5, 59), (41, 23))
-    bloc(px, 42.4, 21.6, d[0], d[1], 3.2, 2.2, metal(p), pointe=0.4)
+    bloc(px, 42.4, 21.6, d[0], d[1], 3.0, 2.2, metal(p), pointe=0.35)
     fer = droite((45.0, 19.0), (58.5, 5.5))
 
     def large(t):
-        if t < 0.26:
-            return 1.0 + (t / 0.26) * 1.9
-        reste = max(0.0, 1.0 - (t - 0.26) / 0.74)
-        return max(0.5, 2.9 * pw(reste, 0.68))
+        if t < 0.24:
+            return 1.0 + (t / 0.24) * 1.8
+        return max(0.5, 2.8 * pw(1.0 - (t - 0.24) / 0.76, 0.66))
 
     trait(px, fer, large, lame_double(p))
     return img
@@ -264,40 +294,36 @@ def man_spear():
 def uruk_scimitar():
     img, px = neuf()
     p = ORQUE
-    poignee(px, p, (13, 51), (23, 41), demi=1.9, chevrons=5, ferree=False)
-    d, nr = axe((13, 51), (23, 41))
-    pommeau(px, p, 13, 51, -d[0], -d[1], r=2.3)
-    garde_croix(px, p, 24.0, 40.0, d[0], d[1], demi=4.4, epais=1.1)
-    lame = [(25.5, 38.5), (41.0, 31.0), (55.0, 23.0), (57.0, 6.0)]
+    poignee_uruk(px, p, (13, 51), (24, 40), demi=2.1)
+    d, _ = axe((13, 51), (24, 40))
+    pommeau_pointe(px, p, 13, 51, -d[0], -d[1], r=2.4)
+    garde_tordue(px, p, 25.0, 39.0, d[0], d[1], demi=4.2)
+    lame = [(26.5, 37.5), (41.0, 30.0), (55.0, 22.0), (57.0, 6.0)]
 
     def large(t):
         if t < 0.10:
             return 1.8 + (t / 0.10) * 1.4
         if t < 0.70:
-            return 3.2 + (t - 0.10) / 0.60 * 1.3    # le ventre s'elargit
+            return 3.2 + (t - 0.10) / 0.60 * 1.3
         return max(0.7, 4.5 * pw(1.0 - (t - 0.70) / 0.30, 0.45))
 
     trait(px, lame, large, lame_simple(p, gorge=False))
-    ebrecher(px, [(39, 29, 1.1), (47, 21, 0.9)])
-    piquer(px, [(33, 33), (44, 25), (51, 14), (29, 36)], ROUILLE)
+    ebrecher(px, [(39, 29, 1.1), (47, 20, 0.9)])
+    piquer(px, [(33, 33), (44, 24), (51, 13), (29, 35)], ROUILLE)
     return img
 
 
 def uruk_cleaver():
     img, px = neuf()
     p = ORQUE
-    poignee(px, p, (12, 52), (24, 40), demi=2.0, chevrons=5, ferree=False)
+    poignee_uruk(px, p, (12, 52), (24, 40), demi=2.2)
     d, nr = axe((12, 52), (24, 40))
-    pommeau(px, p, 12, 52, -d[0], -d[1], r=2.4)
+    pommeau_pointe(px, p, 12, 52, -d[0], -d[1], r=2.5)
     c = (25.5, 38.5)
-
-    # fendoir : dos droit et epais, tranchant qui s'evase, pointe tronquee.
-    # On empile des aplats au lieu d'un degrade : a 64 pixels c'est plus net.
     dos_n = [(0.0, -3.0), (25.0, -4.4), (31.0, -1.0)]
     fil_n = [(0.0, 2.6), (26.0, 6.6), (33.0, 3.0)]
 
     def bande(h0, h1):
-        """une bande entre deux hauteurs relatives (0 = dos, 1 = fil)"""
         haut = [(x, bd + (bf - bd) * h0)
                 for (x, bd), (_, bf) in zip(dos_n, fil_n)]
         bas = [(x, bd + (bf - bd) * h1)
@@ -317,9 +343,9 @@ def uruk_cleaver():
 def uruk_machete():
     img, px = neuf()
     p = ORQUE
-    poignee(px, p, (18, 46), (28, 36), demi=1.8, chevrons=4, ferree=False)
-    d, nr = axe((18, 46), (28, 36))
-    pommeau(px, p, 18, 46, -d[0], -d[1], r=2.0)
+    poignee_uruk(px, p, (18, 46), (28, 36), demi=1.9)
+    d, _ = axe((18, 46), (28, 36))
+    pommeau_pointe(px, p, 18, 46, -d[0], -d[1], r=2.1)
     lame = [(29.5, 34.5), (39.0, 27.0), (49.0, 20.0), (54.0, 10.0)]
 
     def large(t):
@@ -330,37 +356,29 @@ def uruk_machete():
         return max(0.7, 4.4 * pw(1.0 - (t - 0.74) / 0.26, 0.45))
 
     trait(px, lame, large, lame_simple(p, gorge=False))
-    ebrecher(px, [(40, 25, 0.9)])
-    piquer(px, [(34, 30), (44, 20), (38, 27)], ROUILLE)
+    ebrecher(px, [(41, 25, 0.9)])
+    piquer(px, [(34, 30), (45, 20), (38, 26)], ROUILLE)
     return img
 
 
 def uruk_spear():
     img, px = neuf()
     p = ORQUE
-    hampe(px, p, (5, 59), (41, 23), demi=1.8)
-    c0 = droite((5, 59), (41, 23))
-    # ligatures de cuir cru au lieu d'anneaux de fer
-    for t in (0.24, 0.50, 0.76):
-        x, y = bez(c0, t)
-        dx, dy = tangente(c0, t)
-        bloc(px, x, y, -dy, dx, 2.5, 0.9, cuir(p))
-    d, nr = axe((5, 59), (41, 23))
+    c0 = hampe_uruk(px, p, (5, 59), (41, 23), demi=1.9)
+    d, nr = bout(c0)
+    c = (43.0, 21.0)
     fer = droite((42.5, 21.5), (58.0, 6.0))
 
     def large(t):
         if t < 0.22:
-            return 0.9 + (t / 0.22) * 1.7
-        reste = max(0.0, 1.0 - (t - 0.22) / 0.78)
-        return max(0.5, 2.6 * pw(reste, 0.55))
+            return 0.9 + (t / 0.22) * 1.8
+        return max(0.5, 2.7 * pw(1.0 - (t - 0.22) / 0.78, 0.55))
 
     trait(px, fer, large, lame_double(p))
-    # barbelures : deux crochets a la base du fer
-    c = (44.0, 20.0)
-    poly(px, loc(c, d, nr, [(0.0, -2.2), (3.0, -6.0), (4.2, -4.0),
-                            (1.6, -1.2)]), rampe_fer(p))
-    poly(px, loc(c, d, nr, [(0.0, 2.2), (3.0, 6.0), (4.2, 4.0),
-                            (1.6, 1.2)]), rampe_fer(p))
+    for s in (-1, 1):
+        forme(px, c[0], c[1], d[0], d[1],
+              [(0.0, 2.2 * s), (3.2, 6.2 * s), (4.4, 4.0 * s), (1.6, 1.2 * s)],
+              rampe_fer(p))
     piquer(px, [(48, 16), (52, 12)], ROUILLE)
     return img
 
@@ -368,17 +386,9 @@ def uruk_spear():
 def uruk_mace():
     img, px = neuf()
     p = ORQUE
-    hampe(px, p, (8, 56), (41, 23), demi=1.9)
-    c0 = droite((8, 56), (41, 23))
-    for t in (0.22, 0.52, 0.80):
-        x, y = bez(c0, t)
-        dx, dy = tangente(c0, t)
-        bloc(px, x, y, -dy, dx, 2.5, 0.9, cuir(p))
-    d, nr = axe((8, 56), (41, 23))
+    c0 = hampe_uruk(px, p, (8, 56), (41, 23), demi=1.9)
+    d, nr = bout(c0)
     c = (44.0, 20.0)
-
-    # masse a ailettes : une etoile d'un seul tenant, c'est la silhouette
-    # qui doit parler. Un second passage plus petit creuse le biseau.
     import math as _m
 
     def etoile(dehors, dedans):
@@ -398,6 +408,7 @@ def uruk_mace():
 
 
 ARMES = {
+    "elven_sword": elven_sword,
     "elven_dagger": elven_dagger,
     "elven_spear": elven_spear,
     "dwarven_sword": dwarven_sword,
@@ -424,14 +435,22 @@ def main():
             print("inconnue :", nom)
             continue
         fin = reduire(ARMES[nom]())
-        chemin = os.path.abspath(os.path.join(SORTIE, nom + ".png"))
-        fin.save(chemin)
+        fin.save(os.path.abspath(os.path.join(SORTIE, nom + ".png")))
         faites.append((nom, fin))
+        if nom == "elven_sword":
+            # la variante qui brille, tiree de la meme geometrie
+            bleu = fin.copy()
+            bp = bleu.load()
+            for y in range(S):
+                for x in range(S):
+                    if bp[x, y] in LUEUR:
+                        bp[x, y] = LUEUR[bp[x, y]]
+            bleu.save(os.path.abspath(
+                os.path.join(SORTIE, "elven_sword_glow.png")))
         print("ecrit", nom)
 
-    # planche de controle : 5 par ligne, sur fond de case d'inventaire
     if faites:
-        col, z = 5, 5
+        col, z = 4, 5
         lig = (len(faites) + col - 1) // col
         pl = Image.new("RGBA", (col * S * z, lig * S * z), (139, 139, 139, 255))
         for i, (nom, im) in enumerate(faites):

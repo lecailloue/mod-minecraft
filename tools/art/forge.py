@@ -31,52 +31,52 @@ def acier(fil, clair, moyen, gorge, dos):
     return dict(fil=fil, clair=clair, moyen=moyen, gorge=gorge, dos=dos)
 
 
-# acier elfique : poli, bleute
+# acier elfique : blanc bleute, presque lunaire
 ELFE = Pal(
-    **acier((247, 251, 255, 255), (196, 211, 226, 255), (152, 169, 189, 255),
-            (101, 117, 139, 255), (58, 70, 87, 255)),
-    or_clair=(240, 219, 150, 255), ferrure=(201, 160, 74, 255),
-    or_sombre=(138, 104, 40, 255),
-    cuir_clair=(142, 46, 60, 255), cuir=(110, 31, 44, 255),
-    cuir_sombre=(62, 14, 23, 255),
-    bois_clair=(150, 126, 88, 255), bois=(116, 94, 62, 255),
-    bois_sombre=(74, 58, 36, 255),
+    **acier((255, 255, 252, 255), (222, 232, 240, 255), (182, 198, 214, 255),
+            (128, 148, 170, 255), (74, 92, 114, 255)),
+    or_clair=(246, 224, 152, 255), ferrure=(214, 176, 86, 255),
+    or_sombre=(150, 114, 44, 255),
+    cuir_clair=(146, 44, 60, 255), cuir=(112, 28, 42, 255),
+    cuir_sombre=(60, 12, 22, 255),
+    bois_clair=(206, 196, 174, 255), bois=(172, 160, 136, 255),
+    bois_sombre=(124, 112, 92, 255),
 )
 
-# acier nain : sombre, bleui a la forge, ferrures de laiton
+# acier nain : sombre, bleui a la forge ; laiton chaud, bois de noyer
 NAIN = Pal(
-    **acier((226, 234, 240, 255), (171, 184, 196, 255), (124, 137, 150, 255),
-            (82, 93, 105, 255), (45, 52, 61, 255)),
-    or_clair=(226, 190, 112, 255), ferrure=(176, 134, 58, 255),
-    or_sombre=(112, 80, 30, 255),
-    cuir_clair=(120, 72, 42, 255), cuir=(88, 50, 28, 255),
-    cuir_sombre=(50, 27, 15, 255),
-    bois_clair=(128, 96, 58, 255), bois=(98, 71, 41, 255),
-    bois_sombre=(62, 43, 24, 255),
+    **acier((214, 222, 230, 255), (158, 172, 186, 255), (112, 126, 140, 255),
+            (72, 84, 98, 255), (38, 46, 56, 255)),
+    or_clair=(232, 188, 104, 255), ferrure=(176, 130, 54, 255),
+    or_sombre=(106, 74, 26, 255),
+    cuir_clair=(116, 58, 36, 255), cuir=(86, 40, 24, 255),
+    cuir_sombre=(48, 20, 12, 255),
+    bois_clair=(96, 66, 38, 255), bois=(70, 47, 26, 255),
+    bois_sombre=(44, 28, 15, 255),
 )
 
-# acier des hommes : gris franc, garnitures de fer, cuir fauve
+# acier des hommes : gris neutre, ferrures de fer, cuir fauve
 HOMME = Pal(
-    **acier((236, 242, 248, 255), (189, 199, 210, 255), (146, 157, 170, 255),
-            (100, 110, 124, 255), (57, 64, 75, 255)),
-    or_clair=(166, 170, 176, 255), ferrure=(122, 127, 134, 255),
-    or_sombre=(76, 80, 87, 255),
-    cuir_clair=(140, 102, 60, 255), cuir=(107, 74, 42, 255),
-    cuir_sombre=(66, 44, 24, 255),
-    bois_clair=(146, 114, 72, 255), bois=(112, 85, 51, 255),
-    bois_sombre=(70, 52, 30, 255),
+    **acier((238, 240, 240, 255), (192, 196, 200, 255), (148, 152, 158, 255),
+            (102, 106, 112, 255), (58, 61, 66, 255)),
+    or_clair=(176, 180, 184, 255), ferrure=(126, 131, 137, 255),
+    or_sombre=(74, 78, 84, 255),
+    cuir_clair=(154, 112, 64, 255), cuir=(114, 79, 44, 255),
+    cuir_sombre=(66, 43, 23, 255),
+    bois_clair=(152, 118, 74, 255), bois=(116, 88, 53, 255),
+    bois_sombre=(72, 53, 30, 255),
 )
 
-# fer orque : brut, noirci, piquete de rouille
+# fer orque : noir verdatre, brut, piquete de rouille
 ORQUE = Pal(
-    **acier((178, 182, 180, 255), (134, 138, 136, 255), (98, 100, 98, 255),
-            (68, 69, 68, 255), (38, 38, 38, 255)),
-    or_clair=(150, 96, 54, 255), ferrure=(110, 66, 34, 255),
-    or_sombre=(70, 40, 20, 255),
-    cuir_clair=(66, 58, 48, 255), cuir=(46, 40, 33, 255),
-    cuir_sombre=(27, 23, 19, 255),
-    bois_clair=(96, 80, 58, 255), bois=(72, 59, 42, 255),
-    bois_sombre=(44, 35, 24, 255),
+    **acier((160, 158, 150, 255), (120, 117, 111, 255), (88, 86, 81, 255),
+            (59, 57, 53, 255), (33, 32, 29, 255)),
+    or_clair=(138, 88, 48, 255), ferrure=(96, 58, 30, 255),
+    or_sombre=(58, 34, 18, 255),
+    cuir_clair=(102, 86, 64, 255), cuir=(68, 56, 42, 255),
+    cuir_sombre=(32, 26, 20, 255),
+    bois_clair=(84, 74, 60, 255), bois=(58, 50, 40, 255),
+    bois_sombre=(34, 29, 23, 255),
 )
 
 ROUILLE = (122, 68, 32, 255)
@@ -247,45 +247,89 @@ def rampe_metal(pal):
     return [pal.or_sombre, pal.ferrure, pal.or_clair]
 
 
-# --------------------------------------------------------- morceaux
-def poignee(px, pal, a, b, demi=2.0, chevrons=0, ferree=True):
-    """une poignee de cuir de a vers b, avec son pommeau"""
-    c = droite(a, b)
-    trait(px, c, lambda t: demi + 0.3 * t, cuir(pal))
-    if chevrons:
-        for k in range(chevrons):
-            t = 0.12 + k * (0.76 / max(1, chevrons - 1))
-            x, y = bez(c, t)
-            dx, dy = tangente(c, t)
-            ax = -dy * 0.88 + dx * 0.47
-            ay = dx * 0.88 + dy * 0.47
-            bloc(px, x, y, ax, ay, demi + 0.5, 0.40, metal(pal))
-    if ferree:
-        bx, by = b
-        dx, dy = tangente(c, 1.0)
-        bloc(px, bx + dx * 0.8, by + dy * 0.8, dx, dy, 2.2, demi - 0.2,
-             metal(pal), pointe=0.5)
+# --------------------------------------------------------- formes
+def disque(px, cx, cy, r, rampe, lum=LUM):
+    import math
+    pts = [(cx + math.cos(k * math.pi / 8) * r,
+            cy + math.sin(k * math.pi / 8) * r) for k in range(16)]
+    poly(px, pts, rampe, lum)
 
 
-def hampe(px, pal, a, b, demi=1.7, anneaux=()):
-    """une hampe de bois, avec d'eventuels anneaux de fer"""
-    c = droite(a, b)
-    trait(px, c, demi, bois(pal))
-    for t in anneaux:
-        x, y = bez(c, t)
-        dx, dy = tangente(c, t)
-        bloc(px, x, y, -dy, dx, demi + 0.7, 0.75, metal(pal))
+def forme(px, x, y, dx, dy, pts, rampe, lum=LUM):
+    """un polygone donne en coordonnees locales (le long de l'axe, en travers)"""
+    nx, ny = -dy, dx
+    poly(px, [(x + dx * a + nx * b, y + dy * a + ny * b) for a, b in pts],
+         rampe, lum)
+
+
+def _plat(c):
+    return lambda s, t: c
+
+
+# --------------------------------------------------------- pommeaux
+def pommeau_feuille(px, pal, x, y, dx, dy, r=2.4):
+    """elfes : une feuille effilee"""
+    bloc(px, x + dx * 0.9, y + dy * 0.9, dx, dy, r, r * 0.62, metal(pal),
+         pointe=0.58)
+    bloc(px, x - dx * 0.9, y - dy * 0.9, dx, dy, r * 0.7, r * 0.42, metal(pal),
+         pointe=0.3)
+
+
+def pommeau_bloc(px, pal, x, y, dx, dy, r=3.0):
+    """nains : un contrepoids a pans coupes"""
+    forme(px, x, y, dx, dy,
+          [(-r, -r * 0.52), (-r * 0.42, -r), (r * 0.42, -r), (r, -r * 0.52),
+           (r, r * 0.52), (r * 0.42, r), (-r * 0.42, r), (-r, r * 0.52)],
+          rampe_metal(pal))
+
+
+def pommeau_roue(px, pal, x, y, dx, dy, r=2.9):
+    """hommes : le pommeau en roue, signature des epees d'armes"""
+    disque(px, x, y, r, rampe_metal(pal))
+    disque(px, x, y, r * 0.40, [pal.or_sombre])
+
+
+def pommeau_pointe(px, pal, x, y, dx, dy, r=2.4):
+    """uruks : un contrepoids grossier termine en pointe"""
+    forme(px, x, y, dx, dy,
+          [(r * 0.5, -r * 0.85), (r * 0.5, r * 0.85), (-r * 0.5, r * 0.6),
+           (-r * 2.2, 0.0), (-r * 0.5, -r * 0.6)],
+          rampe_fer(pal))
+
+
+# --------------------------------------------------------- gardes
+def garde_feuille(px, pal, x, y, dx, dy, env=5.8):
+    """elfes : deux ailes de feuille qui balaient vers la lame"""
+    for sens in (1, -1):
+        forme(px, x, y, dx, dy,
+              [(-1.2, 0.5 * sens), (1.0, 1.1 * sens),
+               (env * 0.74, 0.60 * env * sens), (env, 0.92 * env * sens),
+               (env * 0.46, 0.76 * env * sens), (0.2, 2.0 * sens)],
+              rampe_metal(pal))
+    bloc(px, x + dx * 1.5, y + dy * 1.5, dx, dy, 2.6, 2.0, metal(pal),
+         pointe=0.5)
+
+
+def garde_bloc(px, pal, x, y, dx, dy, demi=6.5, epais=1.9):
+    """nains : un bloc trapezoidal, plus large du cote de la lame"""
+    forme(px, x, y, dx, dy,
+          [(-epais, -demi * 0.72), (epais, -demi), (epais, demi),
+           (-epais, demi * 0.72)], rampe_metal(pal))
+    for s in (-1, 1):
+        forme(px, x, y, dx, dy,
+              [(-epais * 0.1, s * demi * 0.54), (epais * 0.95, s * demi * 0.64),
+               (epais * 0.95, s * demi * 0.40), (-epais * 0.1, s * demi * 0.32)],
+              [pal.or_sombre])
 
 
 def garde_croix(px, pal, x, y, dx, dy, demi=6.0, epais=1.1, courbe=0.0):
-    """une garde en croix, droite ou legerement incurvee vers la lame"""
+    """hommes : une barre droite et mince"""
     nx, ny = -dy, dx
     pas = int(demi * U * 8)
     for i in range(-pas, pas + 1):
         a = demi * i / pas
-        # la courbure pousse les quillons vers la pointe
         dec = courbe * (a / demi) ** 2
-        w = epais * (1.0 - 0.45 * abs(a) / demi)
+        w = epais * (1.0 - 0.40 * abs(a) / demi)
         k = int(w * U * 2) + 2
         for j in range(-k, k + 1):
             o = j / float(U)
@@ -297,18 +341,144 @@ def garde_croix(px, pal, x, y, dx, dy, demi=6.0, epais=1.1, courbe=0.0):
                 px[ix, iy] = metal(pal)(o / w if w else 0.0, a / demi)
 
 
-def pommeau(px, pal, x, y, dx, dy, r=2.4):
-    bloc(px, x + dx * 0.8, y + dy * 0.8, dx, dy, r, r * 0.62, metal(pal),
-         pointe=0.55)
-    bloc(px, x - dx * 0.8, y - dy * 0.8, dx, dy, r * 0.6, r * 0.46, metal(pal),
-         pointe=0.35)
+def garde_tordue(px, pal, x, y, dx, dy, demi=4.6):
+    """uruks : un bout de ferraille plie, plus long d'un cote"""
+    forme(px, x, y, dx, dy,
+          [(-1.2, -demi * 0.50), (0.8, -demi * 0.80), (2.8, -demi * 1.30),
+           (3.8, -demi * 1.00), (1.2, -demi * 0.22), (1.2, demi * 0.85),
+           (2.6, demi * 1.50), (0.9, demi * 1.65), (-1.4, demi * 0.75)],
+          rampe_fer(pal))
+
+
+# --------------------------------------------------------- poignees
+def poignee_elfe(px, pal, a, b, demi=1.8, chevrons=5):
+    """sinueuse, ceinte de feuilles d'or"""
+    (ax, ay), (bx, by) = a, b
+    dx, dy = bx - ax, by - ay
+    n = (dx * dx + dy * dy) ** 0.5 or 1.0
+    nx, ny = -dy / n, dx / n
+    c = [(ax, ay),
+         (ax + dx / 3 + nx * 1.6, ay + dy / 3 + ny * 1.6),
+         (ax + 2 * dx / 3 - nx * 1.6, ay + 2 * dy / 3 - ny * 1.6),
+         (bx, by)]
+    trait(px, c, lambda t: demi + 0.35 * t, cuir(pal))
+    for k in range(chevrons):
+        t = 0.10 + k * (0.80 / max(1, chevrons - 1))
+        x, y = bez(c, t)
+        tx, ty = tangente(c, t)
+        bloc(px, x, y, -ty * 0.86 + tx * 0.50, tx * 0.86 + ty * 0.50,
+             demi + 0.9, 0.42, metal(pal))
+    return c
+
+
+def poignee_naine(px, pal, a, b, demi=2.5):
+    """courte et epaisse, prise entre deux viroles de laiton"""
+    c = droite(a, b)
+    trait(px, c, demi, cuir(pal))
+    for t in (0.04, 0.96):
+        x, y = bez(c, t)
+        dx, dy = tangente(c, t)
+        bloc(px, x, y, dx, dy, 1.0, demi + 0.6, metal(pal))
+    for t in (0.36, 0.64):
+        x, y = bez(c, t)
+        dx, dy = tangente(c, t)
+        bloc(px, x, y, -dy, dx, demi + 0.2, 0.30, _plat(pal.cuir_sombre))
+    return c
+
+
+def poignee_homme(px, pal, a, b, demi=1.7):
+    """une cordelette enroulee : la spirale doit se voir"""
+    c = droite(a, b)
+    trait(px, c, demi, cuir(pal))
+    t, k = 0.05, 0
+    while t < 0.96:
+        x, y = bez(c, t)
+        dx, dy = tangente(c, t)
+        teinte = pal.cuir_clair if k % 2 == 0 else pal.cuir_sombre
+        bloc(px, x, y, -dy * 0.90 + dx * 0.44, dx * 0.90 + dy * 0.44,
+             demi + 0.6, 0.50, _plat(teinte))
+        t += 0.090
+        k += 1
+    return c
+
+
+def poignee_uruk(px, pal, a, b, demi=2.1):
+    """des lanieres de cuir cru, inegales, nouees a la va-vite"""
+    c = droite(a, b)
+    trait(px, c, demi, cuir(pal))
+    t = 0.08
+    for i, w in enumerate((1.0, 0.5, 1.3, 0.6, 1.1)):
+        x, y = bez(c, t)
+        dx, dy = tangente(c, t)
+        teinte = pal.cuir_sombre if i % 2 == 0 else pal.cuir_clair
+        bloc(px, x, y, -dy * 0.82 + dx * 0.57, dx * 0.82 + dy * 0.57,
+             demi + 1.0, w, _plat(teinte))
+        t += 0.175
+    return c
+
+
+# --------------------------------------------------------- hampes
+def hampe_elfe(px, pal, a, b, demi=1.5):
+    c = droite(a, b)
+    trait(px, c, demi, bois(pal))
+    for t in (0.16, 0.40, 0.64, 0.88):
+        x, y = bez(c, t)
+        dx, dy = tangente(c, t)
+        bloc(px, x, y, -dy * 0.80 + dx * 0.60, dx * 0.80 + dy * 0.60,
+             demi + 0.7, 0.34, metal(pal))
+    return c
+
+
+def hampe_naine(px, pal, a, b, demi=2.3):
+    c = droite(a, b)
+    trait(px, c, demi, bois(pal))
+    for t in (0.12, 0.50, 0.88):
+        x, y = bez(c, t)
+        dx, dy = tangente(c, t)
+        bloc(px, x, y, dx, dy, 1.8, demi + 0.7, metal(pal))
+    return c
+
+
+def hampe_homme(px, pal, a, b, demi=1.7):
+    c = droite(a, b)
+    trait(px, c, demi, bois(pal))
+    t, k = 0.04, 0
+    while t < 0.36:
+        x, y = bez(c, t)
+        dx, dy = tangente(c, t)
+        teinte = pal.cuir_clair if k % 2 == 0 else pal.cuir
+        bloc(px, x, y, -dy * 0.90 + dx * 0.44, dx * 0.90 + dy * 0.44,
+             demi + 0.5, 0.50, _plat(teinte))
+        t += 0.052
+        k += 1
+    x, y = bez(c, 0.90)
+    dx, dy = tangente(c, 0.90)
+    bloc(px, x, y, dx, dy, 1.1, demi + 0.5, metal(pal))
+    return c
+
+
+def hampe_uruk(px, pal, a, b, demi=1.9):
+    """tordue, liee de cuir cru, sans une seule ferrure"""
+    (ax, ay), (bx, by) = a, b
+    dx, dy = bx - ax, by - ay
+    n = (dx * dx + dy * dy) ** 0.5 or 1.0
+    nx, ny = -dy / n, dx / n
+    c = [(ax, ay),
+         (ax + dx / 3 + nx * 1.9, ay + dy / 3 + ny * 1.9),
+         (ax + 2 * dx / 3 - nx * 1.3, ay + 2 * dy / 3 - ny * 1.3),
+         (bx, by)]
+    trait(px, c, demi, bois(pal))
+    for t, w in ((0.20, 1.2), (0.46, 0.6), (0.74, 1.4)):
+        x, y = bez(c, t)
+        tx, ty = tangente(c, t)
+        bloc(px, x, y, -ty * 0.84 + tx * 0.54, tx * 0.84 + ty * 0.54,
+             demi + 1.0, w, cuir(pal))
+    return c
 
 
 def piquer(px, pts, couleur, graine=7):
     """des pixels de rouille semes dans une zone (armes orques)"""
-    a = graine
     for (x, y) in pts:
-        a = (a * 1103515245 + 12345) & 0x7FFFFFFF
         ix, iy = int(x * U), int(y * U)
         for j in range(U):
             for i in range(U):
