@@ -64,6 +64,11 @@ public final class SelfTest {
                     log("petites structures posees : " + l.size());
                     for (int i = 0; i < Math.min(40, l.size()); i++) log("  " + l.get(i));
                 });
+                step("tanieres a trolls", () -> {
+                    java.util.List<String> l = new java.util.ArrayList<>(TrollDenFeature.PLACED);
+                    log("tanieres creusees : " + l.size());
+                    for (int i = 0; i < Math.min(20, l.size()); i++) log("  " + l.get(i));
+                });
                 step("sol des scenes", () -> {
                     for (int[] c : new int[][] {{-1520, -75}, {-1510, -78}, {-1450, -244}, {-768, -704}}) census(lands, c[0], c[1]);
                 });
