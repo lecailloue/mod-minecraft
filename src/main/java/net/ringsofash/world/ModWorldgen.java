@@ -41,6 +41,7 @@ public final class ModWorldgen {
     public static final DeferredHolder<Feature<?>, RiverDecorFeature> RIVER_DECOR = FEATURES.register("river_decor", RiverDecorFeature::new);
     public static final DeferredHolder<Feature<?>, CroquisOverlay> CROQUIS = FEATURES.register("croquis", CroquisOverlay::new);
     public static final DeferredHolder<Feature<?>, MiniStructFeature> MINI_STRUCT = FEATURES.register("mini_struct", MiniStructFeature::new);
+    public static final DeferredHolder<Feature<?>, TrollDenFeature> TROLL_DEN = FEATURES.register("troll_den", TrollDenFeature::new);
     public static final DeferredHolder<Feature<?>, ZoneDecorFeature> CYPRESS_DECOR = FEATURES.register("cypress_decor", () -> new ZoneDecorFeature(ZoneDecorFeature.CYPRESS));
     public static final DeferredHolder<Feature<?>, BigTreeFeature> BIG_TREE = FEATURES.register("big_tree", BigTreeFeature::new);
 

@@ -53,6 +53,9 @@ public class FoeEntity extends Monster {
     private static final EntityDataAccessor<Integer> SLAM = SynchedEntityData.defineId(FoeEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> RUNNING = SynchedEntityData.defineId(FoeEntity.class, EntityDataSerializers.BOOLEAN);
     private int lifeLeft = -1;
+    /** Trolls : ticks passes en plein soleil, et la petrification une fois acquise. */
+    private int sunTicks;
+    private boolean petrified;
     private float runBlend;
     private boolean poseLock;
 
@@ -144,6 +147,8 @@ public class FoeEntity extends Monster {
         Kind k = kind();
         goalSelector.addGoal(0, new FloatGoal(this));
         if (k == Kind.GOBLIN) { goalSelector.addGoal(1, new RestrictSunGoal(this)); goalSelector.addGoal(2, new FleeSunGoal(this, 1.1)); }
+        // un troll surpris par le jour court se mettre a l'abri : il n'a que cinq secondes
+        if (isTroll()) { goalSelector.addGoal(1, new RestrictSunGoal(this)); goalSelector.addGoal(2, new FleeSunGoal(this, 1.3)); }
         if (k == Kind.GOBLIN || k == Kind.WARG) goalSelector.addGoal(3, new LeapAtTargetGoal(this, 0.42F));
         if (k == Kind.CAVE_TROLL || k == Kind.STONE_TROLL || k == Kind.TROLL_CHIEF) goalSelector.addGoal(4, new TrollSlamGoal(this, k == Kind.TROLL_CHIEF ? 1.35 : 1.2));
         else goalSelector.addGoal(4, new MeleeAttackGoal(this, k == Kind.WARG ? 1.25 : 1.1, false));
@@ -245,20 +250,55 @@ public class FoeEntity extends Monster {
             if (k == Kind.TROLL_CHIEF && tickCount % 20 == 0 && getTarget() != null) rally(getTarget());
         }
         if (k == Kind.GOBLIN_KING && tickCount % 20 == 0 && getTarget() != null) rallyGoblins(getTarget());
-        if (k == Kind.STONE_TROLL && tickCount % 20 == 0) {
-            boolean sun = level().isDay() && level().canSeeSky(blockPosition().above(2)) && !level().isRaining();
-            if (sun != isStone()) {
-                entityData.set(STONE, sun);
-                setNoAi(sun);
-                setTarget(null);
-                playSound(sun ? SoundEvents.STONE_PLACE : SoundEvents.STONE_BREAK, 2.0F, 0.5F);
-            }
-        }
+        if (isTroll() && !petrified && tickCount % 5 == 0) sunStep();
         if (lifeLeft > 0 && --lifeLeft == 0) {
             ((net.minecraft.server.level.ServerLevel) level()).sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL, getX(), getY() + 1, getZ(), 20, 0.3, 0.8, 0.3, 0.02);
             discard();
         }
     }
+
+    /**
+     * La peau d'un troll ne supporte pas le jour. Tant qu'il reste au soleil le
+     * compte monte ; cinq secondes pleines et il durcit pour de bon. La moindre
+     * ombre remet le compte a zero deux fois plus vite qu'il ne monte, le temps
+     * de rejoindre une taniere.
+     */
+    private void sunStep() {
+        boolean sun = level().isDay() && !level().isRaining() && !level().isThundering()
+                && level().canSeeSky(blockPosition().above(2));
+        if (!sun) { sunTicks = Math.max(0, sunTicks - 10); return; }
+        sunTicks += 5;
+        net.minecraft.server.level.ServerLevel sl = (net.minecraft.server.level.ServerLevel) level();
+        if (sunTicks < 100) {
+            // la pierre gagne : on le voit et on l'entend avant qu'il ne soit trop tard
+            sl.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE,
+                    getX(), getY() + 2.2, getZ(), 2 + sunTicks / 20, 0.4, 0.5, 0.4, 0.01);
+            if (sunTicks % 20 == 0) playSound(SoundEvents.STONE_HIT, 1.4F, 0.55F);
+            return;
+        }
+        petrify();
+    }
+
+    /** Statue, et pour toujours : plus d'IA, plus de cible, et seule une pioche l'entame. */
+    public void petrify() {
+        if (petrified) return;
+        petrified = true;
+        sunTicks = 100;
+        entityData.set(STONE, true);
+        entityData.set(RUNNING, false);
+        setSlam(0);
+        setTarget(null);
+        setNoAi(true);
+        setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        playSound(SoundEvents.STONE_PLACE, 2.4F, 0.45F);
+        if (level() instanceof net.minecraft.server.level.ServerLevel sl)
+            sl.sendParticles(new net.minecraft.core.particles.BlockParticleOption(
+                            net.minecraft.core.particles.ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()),
+                    getX(), getY() + 1.4, getZ(), 60, 0.5, 1.0, 0.5, 0.05);
+    }
+
+    /** Vrai une fois le troll change en statue : c'est sans retour. */
+    public boolean isPetrified() { return petrified; }
 
     /** Le roi designe sa cible a tous les gobelins proches. */
     private void rallyGoblins(LivingEntity target) {
@@ -276,7 +316,7 @@ public class FoeEntity extends Monster {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (kind() == Kind.STONE_TROLL && isStone()) {
+        if (isTroll() && isStone()) {
             // change en pierre : seule une pioche l'entame
             Entity e = source.getEntity();
             boolean pick = e instanceof LivingEntity le && le.getMainHandItem().is(ItemTags.PICKAXES);
@@ -370,6 +410,8 @@ public class FoeEntity extends Monster {
         super.addAdditionalSaveData(tag);
         tag.putInt("Variant", variant());
         tag.putInt("LifeLeft", lifeLeft);
+        tag.putInt("SunTicks", sunTicks);
+        tag.putBoolean("Petrified", petrified);
     }
 
     @Override
@@ -377,5 +419,7 @@ public class FoeEntity extends Monster {
         super.readAdditionalSaveData(tag);
         entityData.set(VARIANT, tag.getInt("Variant"));
         if (tag.contains("LifeLeft")) lifeLeft = tag.getInt("LifeLeft");
+        sunTicks = tag.getInt("SunTicks");
+        if (tag.getBoolean("Petrified")) petrify();
     }
 }

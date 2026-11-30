@@ -65,7 +65,7 @@ public final class ClientTest {
     /** true : seulement les scenes d armures (iteration rapide) */
     private static final boolean ARMOR_ONLY = false;
     /** si non vide : seules les scenes dont le nom commence par l un de ces prefixes sont jouees (iteration rapide sur les sites) */
-    private static final String[] ONLY = {"epee3d", "rune_bulle", "ville"};
+    private static final String[] ONLY = {"troll", "rune_bulle"};
     private static Runnable hook = null;
     private static BlockPos volcano = BlockPos.ZERO;
     private static int volcanoRim = 0;
@@ -438,6 +438,24 @@ public final class ClientTest {
         armourScenes();
         if (ARMOR_ONLY) return;
         // l'epee elfique en volume : inventaire, premiere personne, de face
+        // les trolls au soleil : il fume, puis il durcit pour de bon
+        SCENES.add(new Scene("troll_soleil", 30, p -> {
+            net.minecraft.world.level.Level lv = p.level();
+            for (int i = 0; i < 2; i++) {
+                FoeEntity t = ModEntities.CAVE_TROLL.get().create(lv);
+                if (t == null) continue;
+                t.moveTo(p.getX() + 3 + i * 3, p.getY(), p.getZ() + 2, 180F, 0F);
+                lv.addFreshEntity(t);
+            }
+        }));
+        SCENES.add(new Scene("troll_statue", 30, p -> {
+            net.minecraft.world.level.Level lv = p.level();
+            FoeEntity t = ModEntities.CAVE_TROLL.get().create(lv);
+            if (t == null) return;
+            t.moveTo(p.getX() + 4, p.getY(), p.getZ() + 2, 180F, 0F);
+            lv.addFreshEntity(t);
+            t.petrify();
+        }));
         SCENES.add(new Scene("epee3d_onglet", 40, p -> {
             p.getInventory().clearContent();
             p.getInventory().items.set(0, new ItemStack(Reg.ELVEN_SWORD.get()));

@@ -47,6 +47,14 @@ public final class Renderers {
                 final RenderType type = RenderType.eyes(tex(glow));
                 addLayer(new EyesLayer<T, GeoModel<T>>(this) {
                     @Override public RenderType renderType() { return type; }
+                    @Override
+                    public void render(com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buf,
+                                       int light, T entity, float limbSwing, float limbSwingAmount, float partialTick,
+                                       float ageInTicks, float netHeadYaw, float headPitch) {
+                        // une statue de pierre n'a plus de regard
+                        if (entity instanceof net.ringsofash.entity.FoeEntity f && f.isTroll() && f.isStone()) return;
+                        super.render(pose, buf, light, entity, limbSwing, limbSwingAmount, partialTick, ageInTicks, netHeadYaw, headPitch);
+                    }
                 });
             }
         }
