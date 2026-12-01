@@ -1,0 +1,39 @@
+[01Dec2026 18:53:42.766] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[01Dec2026 18:53:42.768] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[01Dec2026 18:53:42.772] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[01Dec2026 18:53:42.774] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[01Dec2026 18:53:42.776] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[01Dec2026 18:53:42.957] [Render thread/WARN] [net.minecraft.server.packs.VanillaPackResourcesBuilder/]: Assets URL 'union:/home/runner/work/mod-minecraft/mod-minecraft/build/moddev/artifacts/neoforge-21.1.243.jar%23177!/assets/.mcassetsroot' uses unexpected schema
+[01Dec2026 18:53:42.958] [Render thread/WARN] [net.minecraft.server.packs.VanillaPackResourcesBuilder/]: Assets URL 'union:/home/runner/work/mod-minecraft/mod-minecraft/build/moddev/artifacts/neoforge-21.1.243.jar%23177!/data/.mcassetsroot' uses unexpected schema
+[01Dec2026 18:53:45.749] [Render thread/ERROR] [com.mojang.text2speech.Narrator/]: Error while loading the narrator
+[01Dec2026 18:53:46.147] [Worker-Main-2/WARN] [net.minecraft.client.sounds.SoundManager/]: File ringsofash:sounds/music/hautemarche.ogg does not exist, cannot add it to event ringsofash:music.hautemarche
+[01Dec2026 18:53:49.148] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='Musique de la Hautemarche', args=[]} for sound event: ringsofash:music.hautemarche
+[01Dec2026 18:53:49.153] [Render thread/WARN] [net.minecraft.client.sounds.SoundEngine/]: Missing sound for event: minecraft:item.goat_horn.play
+[01Dec2026 18:53:49.153] [Render thread/WARN] [net.minecraft.client.sounds.SoundEngine/]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
+[01Dec2026 18:53:49.183] [Render thread/ERROR] [net.minecraft.client.sounds.SoundEngine/SOUNDS]: Error starting SoundSystem. Turning off sounds & music
+[01Dec2026 18:53:49.802] [Render thread/WARN] [net.minecraft.client.renderer.ShaderInstance/]: Shader rendertype_entity_translucent_emissive could not find sampler named Sampler2 in the specified shader program.
+[01Dec2026 18:53:55.030] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] creation du monde
+[01Dec2026 18:54:19.481] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] monde pret
+[01Dec2026 18:54:19.537] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene troll_taniere0
+[01Dec2026 18:54:19.538] [Render thread/ERROR] [net.minecraft.client.OptionInstance/]: Illegal option value 16.0 for translation{key='options.gamma', args=[]}
+[01Dec2026 18:54:27.138] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] taniere 0 en BlockPos{x=96, y=112, z=96}
+[01Dec2026 18:54:27.142] [Server thread/WARN] [net.minecraft.server.MinecraftServer/]: Can't keep up! Is the server overloaded? Running 7565ms or 151 ticks behind
+[01Dec2026 18:54:27.519] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene troll_taniere1
+[01Dec2026 18:54:27.520] [Render thread/ERROR] [net.minecraft.client.OptionInstance/]: Illegal option value 16.0 for translation{key='options.gamma', args=[]}
+[01Dec2026 18:54:31.169] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] taniere 1 en BlockPos{x=144, y=55, z=96}
+[01Dec2026 18:54:35.552] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene troll_taniere2
+[01Dec2026 18:54:35.553] [Render thread/ERROR] [net.minecraft.client.OptionInstance/]: Illegal option value 16.0 for translation{key='options.gamma', args=[]}
+[01Dec2026 18:54:35.577] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] taniere 2 en BlockPos{x=192, y=63, z=96}
+[01Dec2026 18:54:43.687] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene troll_taniere3
+[01Dec2026 18:54:43.689] [Render thread/ERROR] [net.minecraft.client.OptionInstance/]: Illegal option value 16.0 for translation{key='options.gamma', args=[]}
+[01Dec2026 18:54:43.752] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] taniere 3 en BlockPos{x=240, y=84, z=96}
+[01Dec2026 18:54:51.661] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene mine_salle
+[01Dec2026 18:54:51.669] [Render thread/ERROR] [net.minecraft.client.OptionInstance/]: Illegal option value 16.0 for translation{key='options.gamma', args=[]}
+[01Dec2026 18:54:53.280] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] mine en BlockPos{x=320, y=29, z=96}
+[01Dec2026 18:55:01.793] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene mine_passerelle
+[01Dec2026 18:55:01.797] [Render thread/ERROR] [net.minecraft.client.OptionInstance/]: Illegal option value 16.0 for translation{key='options.gamma', args=[]}
+[01Dec2026 18:55:07.750] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene mine_haut
+[01Dec2026 18:55:07.751] [Render thread/ERROR] [net.minecraft.client.OptionInstance/]: Illegal option value 16.0 for translation{key='options.gamma', args=[]}
+[01Dec2026 18:55:13.862] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene troll_soleil
+[01Dec2026 18:55:15.396] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene troll_statue
+[01Dec2026 18:55:18.945] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] TERMINE
