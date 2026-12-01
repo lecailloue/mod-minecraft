@@ -3,7 +3,6 @@ package net.ringsofash.item;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.storage.loot.LootContext;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
@@ -86,9 +85,8 @@ public final class Hides {
         Hide h = depouille(e.getEntity());
         if (h == null) return;
         LivingEntity bete = e.getEntity();
-        // une peau se gate : il faut une lame propre, et un peu de chance
-        int chance = 55 + e.getLootingLevel() * 15;
-        if (bete.getRandom().nextInt(100) >= chance) return;
+        // une peau se gate : une bete abattue n'en laisse pas toujours une bonne
+        if (!e.isRecentlyHit() || bete.getRandom().nextInt(100) >= 60) return;
         int n = 1 + (h == Hide.TROLL ? bete.getRandom().nextInt(2) : 0);
         e.getDrops().add(new net.minecraft.world.entity.item.ItemEntity(
                 bete.level(), bete.getX(), bete.getY(), bete.getZ(),
