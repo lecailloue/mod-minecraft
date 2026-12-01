@@ -12,6 +12,7 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.ringsofash.entity.FoeEntity;
 import net.ringsofash.entity.ModEntities;
+import net.ringsofash.gen.Reg;
 
 /**
  * Les tanieres a trolls : une poche creusee sous la montagne ou sous le sol des
@@ -70,10 +71,11 @@ public class TrollDenFeature extends Feature<NoneFeatureConfiguration> {
 
         chamber(level, x, cy, z, r);
         tunnel(level, x, cy, z, sx, sz, gy);
-        furnish(level, x, cy, z, r);
+        furnish(level, x, cy, z, r, (h2 >>> 23) & 3);
         trolls(level, x, cy, z, r);
 
-        if (PLACED.size() < 60) PLACED.add("taniere " + x + "," + (cy + 1) + "," + z + " biome " + biome);
+        if (PLACED.size() < 60) PLACED.add("taniere " + x + "," + (cy + 1) + "," + z + " biome " + biome
+                    + " caractere " + ((h2 >>> 23) & 3));
         return true;
     }
 
@@ -132,24 +134,103 @@ public class TrollDenFeature extends Feature<NoneFeatureConfiguration> {
         }
     }
 
-    /** de quoi faire une taniere : des os ronges, de la toile, et le butin du coin */
-    private void furnish(WorldGenLevel l, int cx, int cy, int cz, RandomSource r) {
+    /** les ossements que l'on peut joncher au sol, du menu fretin aux corps entiers */
+    private static final net.minecraft.world.level.block.Block[] PETITS_OS = {
+            Reg.BONE_SHARDS.get(), Reg.BONE_RIBS.get(), Reg.BONE_FEMUR.get(),
+            Reg.BONE_JAW.get(), Reg.BONE_HORN.get() };
+    private static final net.minecraft.world.level.block.Block[] GROS_OS = {
+            Reg.SKULL_MAN.get(), Reg.SKULL_ORC.get(), Reg.SKULL_BEAST.get(),
+            Reg.RIBCAGE.get(), Reg.RIBCAGE_BROKEN.get() };
+    private static final net.minecraft.world.level.block.Block[] CORPS = {
+            Reg.SKELETON_MAN.get(), Reg.SKELETON_ORC.get(), Reg.SKELETON_BEAST.get(),
+            Reg.CARCASS.get() };
+
+    private static BlockState pose(net.minecraft.world.level.block.Block b, RandomSource r) {
+        return b.defaultBlockState().setValue(
+                net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING,
+                net.minecraft.core.Direction.from2DDataValue(r.nextInt(4)));
+    }
+
+    /**
+     * L'ameublement. Chaque taniere tire un caractere : toutes ne doivent pas
+     * se ressembler. Le charnier croule sous les corps, le garde-manger garde
+     * de la viande fraiche, le trou humide est tapisse de toiles, et le campement
+     * tourne autour de son feu.
+     */
+    private void furnish(WorldGenLevel l, int cx, int cy, int cz, RandomSource r, int caractere) {
         int x0 = cx & ~15, z0 = cz & ~15;
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        for (int i = 0; i < 14; i++) {
-            int dx = r.nextInt(9) - 4, dz = r.nextInt(9) - 4;
-            if (dx * dx + dz * dz > 20) continue;
+
+        // un petit feu, toujours allume : c'est ce qui fait qu'une taniere est habitee
+        int fx = cx + r.nextInt(5) - 2, fz = cz + r.nextInt(5) - 2;
+        put(l, x0, z0, p.set(fx, cy, fz), Blocks.CAMPFIRE.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.CampfireBlock.LIT, true)
+                .setValue(net.minecraft.world.level.block.CampfireBlock.SIGNAL_FIRE, false));
+        for (int k = 0; k < 6; k++) {          // le cercle de pierres autour du foyer
+            double a = k * Math.PI / 3;
+            p.set(fx + (int) Math.round(Math.cos(a) * 2), cy, fz + (int) Math.round(Math.sin(a) * 2));
+            if (l.getBlockState(p).isAir()) put(l, x0, z0, p, Blocks.COBBLESTONE.defaultBlockState());
+        }
+
+        int petits = switch (caractere) { case 0 -> 16; case 3 -> 10; default -> 6; };
+        int gros = switch (caractere) { case 0 -> 5; case 1 -> 3; default -> 2; };
+        int corps = switch (caractere) { case 0 -> 3; case 1 -> 2; default -> 0; };
+
+        for (int i = 0; i < petits; i++) semer(l, cx, cy, cz, r, pose(PETITS_OS[r.nextInt(PETITS_OS.length)], r));
+        for (int i = 0; i < gros; i++) semer(l, cx, cy, cz, r, pose(GROS_OS[r.nextInt(GROS_OS.length)], r));
+        for (int i = 0; i < corps; i++) {
+            net.minecraft.world.level.block.Block b = caractere == 1 && i == 0
+                    ? Reg.CARCASS.get() : CORPS[r.nextInt(CORPS.length)];
+            semer(l, cx, cy, cz, r, pose(b, r));
+        }
+
+        // et ce qui distingue vraiment les quatre
+        switch (caractere) {
+            case 1 -> {                                       // le garde-manger
+                for (int i = 0; i < 3; i++) semer(l, cx, cy, cz, r, Blocks.HAY_BLOCK.defaultBlockState());
+                semer(l, cx, cy, cz, r, Blocks.CAULDRON.defaultBlockState());
+            }
+            case 2 -> {                                       // le trou humide
+                for (int i = 0; i < 9; i++) semer(l, cx, cy, cz, r, Blocks.COBWEB.defaultBlockState());
+                for (int i = 0; i < 5; i++) semer(l, cx, cy, cz, r, Blocks.BROWN_MUSHROOM.defaultBlockState());
+                for (int i = 0; i < 6; i++) {                 // des stalactites au plafond
+                    int dx = r.nextInt(9) - 4, dz = r.nextInt(9) - 4;
+                    if (dx * dx + dz * dz > 18) continue;
+                    for (int dy = 4; dy >= 2; dy--) {
+                        p.set(cx + dx, cy + dy, cz + dz);
+                        if (!l.getBlockState(p).isAir()) break;
+                        if (!l.getBlockState(p.above()).isAir()) {
+                            put(l, x0, z0, p, Blocks.POINTED_DRIPSTONE.defaultBlockState()
+                                    .setValue(net.minecraft.world.level.block.PointedDripstoneBlock.TIP_DIRECTION,
+                                            net.minecraft.core.Direction.DOWN));
+                            break;
+                        }
+                    }
+                }
+            }
+            case 3 -> {                                       // le campement : du bois tire dehors
+                for (int i = 0; i < 4; i++) semer(l, cx, cy, cz, r, Blocks.OAK_LOG.defaultBlockState());
+                for (int i = 0; i < 3; i++) semer(l, cx, cy, cz, r, Blocks.COBBLESTONE_SLAB.defaultBlockState());
+            }
+            default -> {                                      // le charnier : du sang seche sur les murs
+                for (int i = 0; i < 7; i++) semer(l, cx, cy, cz, r, Blocks.MOSSY_COBBLESTONE.defaultBlockState());
+            }
+        }
+    }
+
+    /** pose un bloc a une place libre du sol de la salle */
+    private void semer(WorldGenLevel l, int cx, int cy, int cz, RandomSource r, BlockState st) {
+        int x0 = cx & ~15, z0 = cz & ~15;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int essai = 0; essai < 8; essai++) {
+            int dx = r.nextInt(11) - 5, dz = r.nextInt(11) - 5;
+            if (dx * dx + dz * dz > 24) continue;
             p.set(cx + dx, cy, cz + dz);
             if (!l.getBlockState(p).isAir()) continue;
-            int k = r.nextInt(10);
-            if (k < 3) put(l, x0, z0, p, Blocks.BONE_BLOCK.defaultBlockState());
-            else if (k < 5) put(l, x0, z0, p, Blocks.COBWEB.defaultBlockState());
-            else if (k < 7) put(l, x0, z0, p, Blocks.COBBLESTONE.defaultBlockState());
+            if (l.getBlockState(p.below()).isAir()) continue;
+            put(l, x0, z0, p, st);
+            return;
         }
-        // un feu mort au milieu : les trolls font cuire ce qu'ils attrapent
-        p.set(cx, cy, cz);
-        put(l, x0, z0, p, Blocks.CAMPFIRE.defaultBlockState()
-                .setValue(net.minecraft.world.level.block.CampfireBlock.LIT, false));
     }
 
     /** deux ou trois trolls, parfois un troll de pierre, rarement un chef */

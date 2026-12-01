@@ -71,6 +71,21 @@ def couleur_face(tex, uvs):
     return tex.getpixel((min(tex.width - 1, int(u)), min(tex.height - 1, int(v))))
 
 
+def moyenne(chemin, cache={}):
+    """la couleur moyenne d'une texture : suffit pour un apercu a plat"""
+    if chemin not in cache:
+        im = Image.open(chemin).convert("RGB")
+        n = im.width * im.height
+        s = [0, 0, 0]
+        for y in range(im.height):
+            for x in range(im.width):
+                c = im.getpixel((x, y))
+                for i in range(3):
+                    s[i] += c[i]
+        cache[chemin] = tuple(v // n for v in s)
+    return cache[chemin]
+
+
 def rendu(modele, tex, lacet, tangage, cote=420, zoom=9.0):
     im = Image.new("RGBA", (cote, cote), (46, 48, 54, 255))
     dr = ImageDraw.Draw(im)
@@ -89,7 +104,17 @@ def rendu(modele, tex, lacet, tangage, cote=420, zoom=9.0):
             pts = [vue((p[0] - 8, p[1] - 8, p[2] - 8), lacet, tangage)
                    for p in pts]
             prof = sum(p[2] for p in pts) / 4
-            rgb = couleur_face(tex, f["uv"])
+            if isinstance(tex, dict):            # modele de bloc : une texture par face
+                ref = f.get("texture", "#particle").lstrip("#")
+                while ref in tex and tex[ref].startswith("#"):
+                    ref = tex[ref].lstrip("#")
+                chemin = tex.get(ref)
+                if chemin is None:
+                    continue
+                rgb = moyenne(os.path.join(RACINE, "textures",
+                                           chemin.split(":")[1] + ".png"))
+            else:
+                rgb = couleur_face(tex, f["uv"])
             k = OMBRE[nom]
             quads.append((prof, [(cote / 2 + p[0] * zoom,
                                   cote / 2 - p[1] * zoom) for p in pts],
@@ -103,10 +128,14 @@ def rendu(modele, tex, lacet, tangage, cote=420, zoom=9.0):
 def main():
     noms = sys.argv[1:] or ["elven_sword"]
     for nom in noms:
-        modele = json.load(open(os.path.join(
-            RACINE, "models", "item", nom + ".json")))
-        chemin = modele["textures"]["0"].split(":")[1]
-        tex = Image.open(os.path.join(RACINE, "textures", chemin + ".png"))
+        bloc = os.path.join(RACINE, "models", "block", nom + ".json")
+        objet = os.path.join(RACINE, "models", "item", nom + ".json")
+        modele = json.load(open(bloc if os.path.exists(bloc) else objet))
+        if "0" in modele.get("textures", {}):
+            chemin = modele["textures"]["0"].split(":")[1]
+            tex = Image.open(os.path.join(RACINE, "textures", chemin + ".png"))
+        else:
+            tex = modele["textures"]
         vues = [("de profil", 0, 0, 9.0), ("trois quarts", 32, 14, 9.0),
                 ("de dessus", 0, 82, 9.0), ("monture de pres", 20, 12, 22.0)]
         planche = Image.new("RGBA", (420 * 2, 420 * 2))
