@@ -8,7 +8,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.saveddata.SavedData;
 
 /**
@@ -65,11 +64,7 @@ public class GoblinMines extends SavedData {
     public List<BlockPos> toutes() { return mines; }
 
     /** vrai si ce point est dans une mine : c'est la condition d'apparition d'un gobelin */
-    public static boolean enMine(LevelReader l, BlockPos p) {
-        if (!(l instanceof ServerLevel sl)) {
-            if (l.getLevel() instanceof ServerLevel s2) sl = s2;
-            else return false;
-        }
-        return de(sl).dedans(p);
+    public static boolean enMine(net.minecraft.world.level.ServerLevelAccessor l, BlockPos p) {
+        return de(l.getLevel()).dedans(p);
     }
 }
