@@ -137,6 +137,10 @@ public final class ClientTest {
                         try { s.setup.accept(server.getPlayerList().getPlayers().get(0)); }
                         catch (Throwable t) { RingsOfAsh.LOGGER.error("[CLIENTTEST] ECHEC scene " + s.name, t); }
                     });
+                    // sous terre, la lumiere d'un feu pose apres coup ne se propage pas :
+                    // on pousse la luminosite pour que la photo montre quelque chose
+                    boolean sousTerre = s.name.startsWith("troll_taniere") || s.name.startsWith("mine_");
+                    mc.options.gamma().set(sousTerre ? 16.0 : 0.5);
                     if (s.name.contains("_1p")) mc.options.hideGui = false;
                     mc.options.keyUse.setDown(s.name.contains("arc_bande"));            // clic droit maintenu : l'arc reste bande
                     if (s.name.contains("arme_face")) mc.options.hideGui = true;      // F1 cache aussi la main
@@ -451,6 +455,7 @@ public final class ClientTest {
                 net.minecraft.core.BlockPos b = net.ringsofash.world.TrollDenFeature
                         .creuserPourTest(sl, x, z, car);
                 log("taniere " + car + " en " + b);
+                p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
                 p.teleportTo(sl, b.getX() + 0.5, b.getY() - 0.9, b.getZ() + 5.5,
                         java.util.Set.of(), 180F, 6F);
                 p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
@@ -466,12 +471,14 @@ public final class ClientTest {
             net.minecraft.core.BlockPos b = net.ringsofash.world.GoblinMineFeature
                     .creuserPourTest(sl, 320, 96);
             log("mine en " + b);
+            p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
             p.teleportTo(sl, b.getX() - 16.5, b.getY() + 0.2, b.getZ() + 0.5,
                     java.util.Set.of(), -90F, -6F);
             p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                     net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2400, 0, false, false));
         }));
         SCENES.add(new Scene("mine_passerelle", 120, p -> {
+            p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
             net.minecraft.core.BlockPos b = net.ringsofash.world.GoblinMineFeature.POSES.isEmpty()
                     ? net.ringsofash.world.GoblinMineFeature.creuserPourTest(p.serverLevel(), 320, 96)
                     : net.ringsofash.world.GoblinMineFeature.POSES.get(0);
@@ -481,6 +488,7 @@ public final class ClientTest {
                     net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2400, 0, false, false));
         }));
         SCENES.add(new Scene("mine_haut", 120, p -> {
+            p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
             net.minecraft.core.BlockPos b = net.ringsofash.world.GoblinMineFeature.POSES.isEmpty()
                     ? net.ringsofash.world.GoblinMineFeature.creuserPourTest(p.serverLevel(), 320, 96)
                     : net.ringsofash.world.GoblinMineFeature.POSES.get(0);
