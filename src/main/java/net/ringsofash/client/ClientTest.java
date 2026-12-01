@@ -438,50 +438,54 @@ public final class ClientTest {
         armourScenes();
         if (ARMOR_ONLY) return;
         // l'epee elfique en volume : inventaire, premiere personne, de face
-        // dedans une taniere : on en creuse une de chaque caractere, puis on
-        // plante la camera au milieu. Chercher une taniere naturelle pres du
-        // spawn ne marche pas : il n'y en a pas toujours une.
+        // dedans une taniere : on en creuse une de chaque caractere pres du
+        // spawn, puis on plante la camera au milieu. Loin du spawn les chunks
+        // n'ont pas le temps de se charger et la photo sort vide.
         for (int k = 0; k < 4; k++) {
             final int car = k;
-            SCENES.add(new Scene("troll_taniere" + k, 40, p -> {
+            SCENES.add(new Scene("troll_taniere" + k, 160, p -> {
                 net.minecraft.server.level.ServerLevel sl = p.serverLevel();
+                int x = 96 + car * 48, z = 96;
+                for (int dx = -1; dx <= 1; dx++)
+                    for (int dz = -1; dz <= 1; dz++) sl.getChunk((x >> 4) + dx, (z >> 4) + dz);
                 net.minecraft.core.BlockPos b = net.ringsofash.world.TrollDenFeature
-                        .creuserPourTest(sl, 400 + car * 80, 400, car);
-                p.teleportTo(b.getX() + 0.5, b.getY() - 0.8, b.getZ() + 5.5);
-                p.setYRot(180F);
-                p.setXRot(6F);
+                        .creuserPourTest(sl, x, z, car);
+                log("taniere " + car + " en " + b);
+                p.teleportTo(sl, b.getX() + 0.5, b.getY() - 0.9, b.getZ() + 5.5,
+                        java.util.Set.of(), 180F, 6F);
                 p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                        net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2400, 0, false, false));
+                        net.minecraft.world.effect.MobEffects.NIGHT_VISION, 4800, 0, false, false));
             }));
         }
 
         // la mine a gobelins : on en creuse une et on se poste a trois endroits
-        SCENES.add(new Scene("mine_salle", 50, p -> {
+        SCENES.add(new Scene("mine_salle", 200, p -> {
+            net.minecraft.server.level.ServerLevel sl = p.serverLevel();
+            for (int dx = -2; dx <= 2; dx++)
+                for (int dz = -2; dz <= 2; dz++) sl.getChunk((320 >> 4) + dx, (96 >> 4) + dz);
             net.minecraft.core.BlockPos b = net.ringsofash.world.GoblinMineFeature
-                    .creuserPourTest(p.serverLevel(), 900, 900);
-            p.teleportTo(b.getX() - 16.5, b.getY() + 0.2, b.getZ() + 0.5);
-            p.setYRot(-90F);
-            p.setXRot(-6F);
+                    .creuserPourTest(sl, 320, 96);
+            log("mine en " + b);
+            p.teleportTo(sl, b.getX() - 16.5, b.getY() + 0.2, b.getZ() + 0.5,
+                    java.util.Set.of(), -90F, -6F);
             p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                     net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2400, 0, false, false));
         }));
-        SCENES.add(new Scene("mine_passerelle", 40, p -> {
+        SCENES.add(new Scene("mine_passerelle", 120, p -> {
             net.minecraft.core.BlockPos b = net.ringsofash.world.GoblinMineFeature.POSES.isEmpty()
-                    ? net.ringsofash.world.GoblinMineFeature.creuserPourTest(p.serverLevel(), 900, 900)
+                    ? net.ringsofash.world.GoblinMineFeature.creuserPourTest(p.serverLevel(), 320, 96)
                     : net.ringsofash.world.GoblinMineFeature.POSES.get(0);
-            p.teleportTo(b.getX() - 15.5, b.getY() + 8.2, b.getZ() + 0.5);
-            p.setYRot(-90F);
-            p.setXRot(10F);
+            p.teleportTo(p.serverLevel(), b.getX() - 15.5, b.getY() + 8.2, b.getZ() + 0.5,
+                    java.util.Set.of(), -90F, 10F);
             p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                     net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2400, 0, false, false));
         }));
-        SCENES.add(new Scene("mine_haut", 40, p -> {
+        SCENES.add(new Scene("mine_haut", 120, p -> {
             net.minecraft.core.BlockPos b = net.ringsofash.world.GoblinMineFeature.POSES.isEmpty()
-                    ? net.ringsofash.world.GoblinMineFeature.creuserPourTest(p.serverLevel(), 900, 900)
+                    ? net.ringsofash.world.GoblinMineFeature.creuserPourTest(p.serverLevel(), 320, 96)
                     : net.ringsofash.world.GoblinMineFeature.POSES.get(0);
-            p.teleportTo(b.getX() + 0.5, b.getY() + 13.0, b.getZ() + 0.5);
-            p.setYRot(35F);
-            p.setXRot(32F);
+            p.teleportTo(p.serverLevel(), b.getX() + 0.5, b.getY() + 13.0, b.getZ() + 0.5,
+                    java.util.Set.of(), 35F, 32F);
             p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                     net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2400, 0, false, false));
         }));
