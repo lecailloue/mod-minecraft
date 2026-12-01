@@ -438,6 +438,39 @@ public final class ClientTest {
         armourScenes();
         if (ARMOR_ONLY) return;
         // l'epee elfique en volume : inventaire, premiere personne, de face
+        // dedans une taniere : on plante la camera dans la salle, avec la vision
+        // nocturne, sinon la photo est noire
+        SCENES.add(new Scene("troll_taniere", 50, p -> {
+            var l = net.ringsofash.world.TrollDenFeature.POSES;
+            net.minecraft.core.BlockPos b = l.isEmpty()
+                    ? new net.minecraft.core.BlockPos(8, 196, 24) : l.get(0);
+            p.teleportTo(b.getX() + 0.5, b.getY() + 0.2, b.getZ() + 5.5);
+            p.setYRot(180F);
+            p.setXRot(8F);
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2400, 0, false, false));
+        }));
+        SCENES.add(new Scene("troll_taniere2_monte", 50, p -> {
+            var l = net.ringsofash.world.TrollDenFeature.POSES;
+            net.minecraft.core.BlockPos b = l.size() > 1 ? l.get(1)
+                    : l.isEmpty() ? new net.minecraft.core.BlockPos(22, 178, 56) : l.get(0);
+            p.teleportTo(b.getX() - 4.5, b.getY() + 0.2, b.getZ() - 4.5);
+            p.setYRot(-135F);
+            p.setXRot(2F);
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2400, 0, false, false));
+        }));
+        SCENES.add(new Scene("troll_ossements", 40, p -> {
+            var l = net.ringsofash.world.TrollDenFeature.POSES;
+            net.minecraft.core.BlockPos b = l.size() > 2 ? l.get(2)
+                    : l.isEmpty() ? new net.minecraft.core.BlockPos(8, 196, 24) : l.get(0);
+            p.teleportTo(b.getX() + 0.5, b.getY() + 1.6, b.getZ() + 0.5);
+            p.setYRot(45F);
+            p.setXRot(55F);
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2400, 0, false, false));
+        }));
+
         // les trolls au soleil : il fume, puis il durcit pour de bon
         SCENES.add(new Scene("troll_soleil", 30, p -> {
             net.minecraft.world.level.Level lv = p.level();

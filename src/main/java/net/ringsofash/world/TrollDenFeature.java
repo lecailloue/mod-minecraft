@@ -27,6 +27,9 @@ public class TrollDenFeature extends Feature<NoneFeatureConfiguration> {
     /** ce qui a ete creuse pendant la session : lu par l'autotest pour y pointer une camera */
     public static final java.util.List<String> PLACED =
             java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+    /** le centre de chaque salle creusee : l'autotest y plante une camera */
+    public static final java.util.List<BlockPos> POSES =
+            java.util.Collections.synchronizedList(new java.util.ArrayList<>());
 
     public TrollDenFeature() { super(NoneFeatureConfiguration.CODEC); }
 
@@ -74,6 +77,7 @@ public class TrollDenFeature extends Feature<NoneFeatureConfiguration> {
         furnish(level, x, cy, z, r, (h2 >>> 23) & 3);
         trolls(level, x, cy, z, r);
 
+        if (POSES.size() < 60) POSES.add(new BlockPos(x, cy + 1, z));
         if (PLACED.size() < 60) PLACED.add("taniere " + x + "," + (cy + 1) + "," + z + " biome " + biome
                     + " caractere " + ((h2 >>> 23) & 3));
         return true;
