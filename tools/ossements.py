@@ -37,69 +37,199 @@ def bruit(c, r, n):
     return tuple(clamp(c[i] + r.randint(-n, n)) for i in range(3))
 
 
-def os_tex(base, graine, fissures=3, taches=0):
-    """une plaque d'os : grain fin, quelques fissures sombres, parfois des taches"""
+def os_tex(base, graine, usure=1.0):
+    """Une plaque d'os qui a vecu : grain serre, fissures profondes, piqures,
+    eclats sur les aretes et taches de terre. L'usure multiplie tout ca."""
     r = random.Random(graine)
     im = Image.new('RGB', (16, 16))
+    sombre = tuple(clamp(v * 0.55) for v in base)
+    tres = tuple(clamp(v * 0.34) for v in base)
+    terre = (clamp(base[0] * 0.52), clamp(base[1] * 0.40), clamp(base[2] * 0.26))
+
+    # le fond : du grain, plus clair en haut, plus creuse en bas
     for y in range(16):
         for x in range(16):
-            c = bruit(base, r, 9)
-            if y == 0:
-                c = tuple(clamp(v + 16) for v in c)
-            if y == 15:
-                c = tuple(clamp(v - 18) for v in c)
+            c = bruit(base, r, 6)
+            c = tuple(clamp(v + 10 - y * 1.1) for v in c)
             im.putpixel((x, y), c)
-    sombre = tuple(clamp(v * 0.62) for v in base)
-    for _ in range(fissures):
-        x, y = r.randint(2, 13), r.randint(1, 12)
-        for k in range(r.randint(3, 6)):
-            if 0 <= x < 16 and 0 <= y < 16:
-                im.putpixel((x, y), bruit(sombre, r, 7))
-            x += r.choice((-1, 0, 1))
-            y += 1
-    for _ in range(taches):
-        x, y = r.randint(1, 13), r.randint(1, 13)
-        for dx in range(r.randint(2, 3)):
-            for dy in range(r.randint(2, 3)):
-                if x + dx < 16 and y + dy < 16:
-                    im.putpixel((x + dx, y + dy), bruit(sombre, r, 10))
+
+    # de larges nuances, pour que la surface ne soit pas uniforme
+    for _ in range(int(3 * usure)):
+        cx, cy = r.randint(0, 15), r.randint(0, 15)
+        ry = r.randint(3, 6)
+        ton = r.choice((-13, -8, 7, 11))
+        for y in range(max(0, cy - ry), min(16, cy + ry)):
+            for x in range(max(0, cx - ry), min(16, cx + ry)):
+                if (x - cx) ** 2 + (y - cy) ** 2 <= ry * ry:
+                    c = im.getpixel((x, y))
+                    im.putpixel((x, y), tuple(clamp(v + ton) for v in c))
+
+    # les fissures : elles partent d'un bord et serpentent
+    for _ in range(int(7 * usure)):
+        bord = r.randint(0, 3)
+        x, y = (r.randint(0, 15), 0) if bord == 0 else (r.randint(0, 15), 15) if bord == 1 \
+            else (0, r.randint(0, 15)) if bord == 2 else (15, r.randint(0, 15))
+        dx, dy = (0, 1) if bord == 0 else (0, -1) if bord == 1 else (1, 0) if bord == 2 else (-1, 0)
+        for k in range(r.randint(4, 11)):
+            if not (0 <= x < 16 and 0 <= y < 16):
+                break
+            im.putpixel((x, y), bruit(tres if k % 3 else sombre, r, 9))
+            if r.random() < 0.4:                       # la fissure s'elargit par endroits
+                nx, ny = x + dy, y + dx
+                if 0 <= nx < 16 and 0 <= ny < 16:
+                    im.putpixel((nx, ny), bruit(sombre, r, 9))
+            x += dx + (r.choice((-1, 0, 1)) if dx == 0 else 0)
+            y += dy + (r.choice((-1, 0, 1)) if dy == 0 else 0)
+
+    # les piqures : l'os se mange par petits trous
+    for _ in range(int(16 * usure)):
+        x, y = r.randint(0, 15), r.randint(0, 15)
+        im.putpixel((x, y), bruit(sombre, r, 12))
+        if r.random() < 0.28 and x < 15:
+            im.putpixel((x + 1, y), bruit(sombre, r, 12))
+
+    # les taches de terre et de vieux sang
+    for _ in range(int(3 * usure)):
+        cx, cy = r.randint(1, 14), r.randint(1, 14)
+        for _k in range(r.randint(5, 12)):
+            if 0 <= cx < 16 and 0 <= cy < 16:
+                c = im.getpixel((cx, cy))
+                im.putpixel((cx, cy), tuple(clamp(c[i] * 0.55 + terre[i] * 0.45) for i in range(3)))
+            cx += r.choice((-1, 0, 1))
+            cy += r.choice((-1, 0, 1))
+
+    # les aretes ebrechees
+    for x in range(16):
+        if r.random() < 0.45 * usure:
+            im.putpixel((x, 0), bruit(sombre, r, 10))
+        if r.random() < 0.45 * usure:
+            im.putpixel((x, 15), bruit(tres, r, 8))
+    for y in range(16):
+        if r.random() < 0.35 * usure:
+            im.putpixel((0, y), bruit(sombre, r, 10))
+        if r.random() < 0.35 * usure:
+            im.putpixel((15, y), bruit(sombre, r, 10))
+    return im
+
+
+def sutures(base, graine):
+    """le dessus d'un crane : les sutures cranniennes en zigzag"""
+    im = os_tex(base, graine, 1.0)
+    r = random.Random(graine + 100)
+    trait = tuple(clamp(v * 0.42) for v in base)
+    x = 8
+    for y in range(1, 15):                               # la suture sagittale
+        im.putpixel((max(0, min(15, x)), y), bruit(trait, r, 8))
+        x += r.choice((-1, 0, 0, 1))
+    y = 5                                                # la coronale, en travers
+    for x in range(2, 14):
+        im.putpixel((x, max(0, min(15, y))), bruit(trait, r, 8))
+        y += r.choice((-1, 0, 0, 1))
+    return im
+
+
+def visage(base, graine, genre):
+    """
+    Le devant d'un crane, bati comme la tete du squelette vanilla : le visage
+    est dessine dans la texture, pas empile en boites. C'est ce qui le rend
+    lisible a trois blocs de distance.
+    """
+    im = os_tex(base, graine, 0.8)
+    r = random.Random(graine + 7)
+    noir = (16, 14, 12)
+    creux = tuple(clamp(v * 0.30) for v in base)
+
+    def bloc(x0, y0, x1, y1, c):
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                if 0 <= x < 16 and 0 <= y < 16:
+                    im.putpixel((x, y), bruit(c, r, 6))
+
+    if genre == 'homme':
+        bloc(3, 5, 7, 9, noir)                           # orbite gauche
+        bloc(9, 5, 13, 9, noir)
+        bloc(3, 4, 7, 5, creux)                          # l'ombre sous l'arcade
+        bloc(9, 4, 13, 5, creux)
+        bloc(7, 8, 9, 11, noir)                          # la cavite nasale
+        bloc(4, 12, 12, 14, creux)                       # la rangee de dents
+        for x in range(5, 12, 2):
+            bloc(x, 12, x + 1, 14, noir)
+    elif genre == 'orque':
+        bloc(2, 5, 7, 8, noir)                           # orbites basses et larges
+        bloc(9, 5, 14, 8, noir)
+        bloc(3, 4, 13, 5, creux)                         # un front lourd
+        bloc(7, 8, 9, 10, noir)
+        bloc(3, 11, 13, 14, creux)                       # une gueule pleine de crocs
+        for x in range(3, 13, 2):
+            bloc(x, 11, x + 1, 14, noir)
+        bloc(3, 12, 5, 16, base)                         # les deux defenses qui remontent
+        bloc(11, 12, 13, 16, base)
+    else:                                                # bete : museau etroit
+        bloc(2, 3, 6, 7, noir)                           # orbites sur les cotes
+        bloc(10, 3, 14, 7, noir)
+        bloc(6, 9, 10, 12, creux)                        # les naseaux
+        bloc(6, 9, 7, 11, noir)
+        bloc(9, 9, 10, 11, noir)
+        bloc(5, 13, 11, 15, creux)
+        for x in range(5, 11, 2):
+            bloc(x, 13, x + 1, 15, noir)
     return im
 
 
 def chair_tex(graine):
-    """de la viande qui a tourne : rouge sombre, veines plus claires"""
+    """de la viande qui a tourne : rouge sombre, veines plus claires, croutes"""
     r = random.Random(graine)
     im = Image.new('RGB', (16, 16))
     for y in range(16):
         for x in range(16):
-            im.putpixel((x, y), bruit((104, 40, 38), r, 14))
-    for _ in range(5):
+            im.putpixel((x, y), bruit((104, 40, 38), r, 9))
+    for _ in range(7):
         x, y = r.randint(0, 15), r.randint(0, 15)
-        for k in range(r.randint(4, 8)):
+        for k in range(r.randint(4, 9)):
             if 0 <= x < 16 and 0 <= y < 16:
-                im.putpixel((x, y), bruit((146, 74, 62), r, 10))
+                im.putpixel((x, y), bruit((148, 76, 62), r, 12))
             x += r.choice((-1, 0, 1, 1))
             y += r.choice((-1, 0, 1))
+    for _ in range(14):                                  # les croutes sechees
+        x, y = r.randint(0, 15), r.randint(0, 15)
+        im.putpixel((x, y), bruit((58, 20, 20), r, 10))
     return im
 
 
 def peau_tex(graine):
+    """un cuir seche : poil ras, pliures et plaques pelees"""
     r = random.Random(graine)
     im = Image.new('RGB', (16, 16))
     for y in range(16):
         for x in range(16):
-            im.putpixel((x, y), bruit((92, 70, 48), r, 11))
-    for _ in range(14):
-        x, y = r.randint(0, 15), r.randint(0, 15)
-        im.putpixel((x, y), bruit((62, 46, 32), r, 8))
+            im.putpixel((x, y), bruit((92, 70, 48), r, 8))
+    for _ in range(6):                                   # les pliures
+        y = r.randint(1, 14)
+        for x in range(16):
+            im.putpixel((x, max(0, min(15, y))), bruit((62, 46, 32), r, 9))
+            y += r.choice((-1, 0, 0, 1))
+    for _ in range(3):                                   # des plaques pelees
+        cx, cy = r.randint(2, 13), r.randint(2, 13)
+        for y in range(max(0, cy - 2), min(16, cy + 2)):
+            for x in range(max(0, cx - 2), min(16, cx + 2)):
+                im.putpixel((x, y), bruit((124, 98, 70), r, 10))
     return im
 
 
+CLAIR, VIEUX = (222, 215, 192), (190, 175, 136)
+
 TEXTURES = {
-    'os': os_tex((226, 220, 198), 1, 4),
-    'os_vieux': os_tex((196, 182, 142), 7, 5, 3),
-    'os_sombre': os_tex((78, 72, 60), 11, 2),
-    'os_brule': os_tex((104, 96, 88), 17, 4, 4),
+    'os': os_tex(CLAIR, 1, 1.0),
+    'os_b': os_tex(CLAIR, 3, 1.3),               # une seconde coupe, pour casser la repetition
+    'os_vieux': os_tex(VIEUX, 7, 1.5),
+    'os_vieux_b': os_tex(VIEUX, 9, 1.8),
+    'os_sombre': os_tex((74, 68, 56), 11, 0.7),
+    'os_brule': os_tex((98, 90, 80), 17, 2.0),
+    'crane_dessus': sutures(CLAIR, 21),
+    'crane_dessus_vieux': sutures(VIEUX, 23),
+    'visage_homme': visage(CLAIR, 31, 'homme'),
+    'visage_orque': visage(VIEUX, 37, 'orque'),
+    'visage_bete': visage(CLAIR, 41, 'bete'),
     'chair': chair_tex(23),
     'peau': peau_tex(29),
 }
@@ -128,10 +258,12 @@ class M:
         self.el.append(e)
         return self
 
-    def face(self, a, b, n, cote, nc, rot=None):
-        """une boite dont une face porte une autre texture (orbites, dents)"""
+    def face(self, a, b, n, cotes, rot=None):
+        """une boite dont certaines faces portent une autre texture, etalee en
+        entier : c'est ainsi qu'on plaque un visage sur un crane"""
         f = {d: {'texture': '#' + n} for d in ('north', 'south', 'east', 'west', 'up', 'down')}
-        f[cote] = {'texture': '#' + nc}
+        for d, nc in cotes.items():
+            f[d] = {'texture': '#' + nc, 'uv': [0, 0, 16, 16]}
         e = {'from': [round(v, 2) for v in a], 'to': [round(v, 2) for v in b], 'faces': f}
         if rot:
             e['rotation'] = {'origin': [round(v, 2) for v in rot[0]], 'axis': rot[1], 'angle': rot[2]}
@@ -154,39 +286,37 @@ def cote(m, a, b, n, rot=None, miroir=True):
 
 
 # ------------------------------------------------------------- les cranes
+# Batis comme la tete du squelette vanilla : un cube, et le visage dans la
+# texture. Empiler des boites pour les orbites ne se voyait pas a trois pas.
 def crane_homme():
-    m = M('os', 'os_vieux', 'os_sombre')
-    m.box((5, 0.6, 5), (11, 5.4, 11), 'os')
-    m.box((5, 5.2, 5.4), (11, 6.1, 8.6), 'os_vieux')              # l'arcade sourciliere
-    cote(m, (5.7, 2.4, 4.75), (7.3, 4.0, 5.25), 'os_sombre')      # les orbites
-    m.box((7.5, 1.5, 4.75), (8.5, 2.6, 5.25), 'os_sombre')        # le nez
-    m.box((5.8, 0.6, 4.7), (10.2, 1.6, 5.3), 'os')                # la rangee de dents
-    m.box((5.6, 0, 5.2), (10.4, 0.8, 10.4), 'os_vieux')           # la machoire posee dessous
+    m = M('os_b', 'visage_homme', 'crane_dessus', 'os_vieux')
+    m.face((4.5, 1.2, 4), (11.5, 7.4, 11.5), 'os_b',
+           {'north': 'visage_homme', 'up': 'crane_dessus'})
+    m.box((5.0, 0, 4.6), (11.0, 1.4, 10.6), 'os_vieux')           # la machoire, tombee dessous
+    m.box((5.2, 0.9, 4.2), (10.8, 1.9, 5.2), 'os_vieux')          # le menton qui avance
     return m
 
 
 def crane_orque():
-    m = M('os_vieux', 'os', 'os_sombre')
-    m.box((4, 0.8, 4), (12, 6.2, 12), 'os_vieux')
-    m.box((4, 5.9, 4.4), (12, 7.4, 8.0), 'os')                    # front lourd et saillant
-    cote(m, (5.0, 3.0, 3.75), (6.9, 4.6, 4.3), 'os_sombre',
-         rot=([6, 3.8, 4], 'z', 22.5))                            # orbites de travers
-    m.box((5.2, 0.8, 3.7), (10.8, 2.0, 4.3), 'os')
-    cote(m, (5.0, 1.4, 3.2), (6.2, 5.2, 4.4), 'os',
-         rot=([5.6, 1.4, 3.8], 'z', -22.5))                       # les defenses
-    m.box((5.0, 0, 4.4), (11.0, 1.0, 11.0), 'os_vieux')
+    m = M('os_vieux_b', 'visage_orque', 'crane_dessus_vieux', 'os')
+    m.face((3.6, 1.4, 3.6), (12.4, 8.2, 12.4), 'os_vieux_b',
+           {'north': 'visage_orque', 'up': 'crane_dessus_vieux'})
+    m.box((4.4, 0, 4.2), (11.6, 1.6, 11.4), 'os_vieux_b')
+    cote(m, (4.6, 1.6, 2.6), (6.0, 5.4, 3.9), 'os',
+         rot=([5.3, 1.6, 3.3], 'z', -22.5))                       # les defenses
     return m
 
 
 def crane_bete():
-    m = M('os', 'os_vieux', 'os_sombre')
-    m.box((5, 0.8, 7), (11, 5.6, 12), 'os')
-    m.box((6.2, 0.6, 1.6), (9.8, 3.6, 7.4), 'os_vieux')           # le long chanfrein
-    cote(m, (6.3, 1.4, 1.35), (7.3, 2.6, 1.9), 'os_sombre')       # naseaux
-    cote(m, (5.6, 3.0, 7.2), (6.8, 4.2, 8.4), 'os_sombre')        # orbites sur le cote
-    for k, (dy, ang) in enumerate(((5.2, 45), (8.0, 22.5))):      # les cornes, en deux troncons
-        cote(m, (5.0 - k * 0.6, dy, 8.0 + k * 1.4), (6.4 - k * 0.6, dy + 3.2, 9.4 + k * 1.4), 'os_vieux',
-             rot=([5.7, dy, 8.7], 'x', ang))
+    m = M('os_b', 'visage_bete', 'crane_dessus', 'os_vieux')
+    m.face((4.6, 1.0, 7.2), (11.4, 7.4, 13.4), 'os_b',
+           {'up': 'crane_dessus'})                                # la boite cranienne
+    m.face((6.0, 1.0, 1.0), (10.0, 5.2, 7.6), 'os_b',
+           {'north': 'visage_bete'})                              # le long chanfrein
+    m.box((6.2, 0, 1.4), (9.8, 1.2, 7.4), 'os_vieux')             # la machoire
+    for k, (dy, dz, ang) in enumerate(((6.4, 9.0, 45), (9.2, 11.0, 22.5))):
+        cote(m, (4.2 - k * 0.5, dy, dz), (5.8 - k * 0.5, dy + 3.4, dz + 1.6), 'os_vieux',
+             rot=([5.0, dy, dz + 0.8], 'x', ang))                 # les cornes, en deux troncons
     return m
 
 
@@ -347,9 +477,9 @@ def carcasse():
 
 # ---------------------------------------------------------------- le lot
 BLOCS = {
-    'skull_man': (crane_homme, (7, 7, 7), 'Crâne humain', 'Human Skull'),
-    'skull_orc': (crane_orque, (9, 8, 9), 'Crâne d’orque', 'Orc Skull'),
-    'skull_beast': (crane_bete, (7, 9, 12), 'Crâne de bête', 'Beast Skull'),
+    'skull_man': (crane_homme, (8, 8, 8), 'Crâne humain', 'Human Skull'),
+    'skull_orc': (crane_orque, (9, 9, 9), 'Crâne d’orque', 'Orc Skull'),
+    'skull_beast': (crane_bete, (7, 10, 13), 'Crâne de bête', 'Beast Skull'),
     'ribcage': (thorax, (12, 9, 14), 'Cage thoracique', 'Ribcage'),
     'ribcage_broken': (thorax_brise, (12, 8, 11), 'Cage thoracique brisée', 'Broken Ribcage'),
     'bone_femur': (femur, (12, 3, 4), 'Fémur', 'Femur'),
