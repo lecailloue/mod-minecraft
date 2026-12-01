@@ -250,11 +250,20 @@ class M:
         self.t = {n: tex(n) for n in noms}
         self.t['particle'] = tex(noms[0])
 
+    PERMIS = (-45.0, -22.5, 0.0, 22.5, 45.0)
+
+    @staticmethod
+    def _angle(a):
+        """Minecraft n'accepte que cinq angles : hors de cette liste, le modele
+        est rejete et le bloc s'affiche en damier mauve."""
+        return min(M.PERMIS, key=lambda v: abs(v - a))
+
     def box(self, a, b, n, rot=None):
         f = {d: {'texture': '#' + n} for d in ('north', 'south', 'east', 'west', 'up', 'down')}
         e = {'from': [round(v, 2) for v in a], 'to': [round(v, 2) for v in b], 'faces': f}
         if rot:
-            e['rotation'] = {'origin': [round(v, 2) for v in rot[0]], 'axis': rot[1], 'angle': rot[2]}
+            e['rotation'] = {'origin': [round(v, 2) for v in rot[0]], 'axis': rot[1],
+                             'angle': M._angle(rot[2])}
         self.el.append(e)
         return self
 
@@ -266,7 +275,8 @@ class M:
             f[d] = {'texture': '#' + nc, 'uv': [0, 0, 16, 16]}
         e = {'from': [round(v, 2) for v in a], 'to': [round(v, 2) for v in b], 'faces': f}
         if rot:
-            e['rotation'] = {'origin': [round(v, 2) for v in rot[0]], 'axis': rot[1], 'angle': rot[2]}
+            e['rotation'] = {'origin': [round(v, 2) for v in rot[0]], 'axis': rot[1],
+                             'angle': M._angle(rot[2])}
         self.el.append(e)
         return self
 
@@ -523,6 +533,16 @@ for nom in BLOCS:
     lignes.append('    public static final DeferredItem<BlockItem> BI_%s ='
                   ' ITEMS.registerSimpleBlockItem("%s", %s);' % (nom.upper(), nom, nom.upper()))
 open('/tmp/ossements_reg.java', 'w').write('\n'.join(lignes))
+
+mauvais = []
+for nom in BLOCS:
+    d = json.load(open(A + '/models/block/%s.json' % nom))
+    for e in d['elements']:
+        r = e.get('rotation')
+        if r and r['angle'] not in (-45, -22.5, 0, 22.5, 45):
+            mauvais.append((nom, r['angle']))
+if mauvais:
+    raise SystemExit('angles interdits : %s' % mauvais)
 
 print('ossements : %d blocs, %d textures' % (len(BLOCS), len(TEXTURES)))
 print('extrait Java dans /tmp/ossements_reg.java')
