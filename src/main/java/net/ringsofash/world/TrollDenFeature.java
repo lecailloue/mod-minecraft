@@ -12,7 +12,6 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.ringsofash.entity.FoeEntity;
 import net.ringsofash.entity.ModEntities;
-import net.ringsofash.gen.Reg;
 
 /**
  * Les tanieres a trolls : une poche creusee sous la montagne ou sous le sol des
@@ -136,42 +135,40 @@ public class TrollDenFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     /**
-     * Le boyau d'entree : il monte d'un bloc tous les deux pas. La pente est ce
-     * qui compte, car elle met du rocher au-dessus du troll des les premiers
-     * metres : c'est ce qui l'abrite du soleil.
+     * Le boyau d'entree : il monte d'un bloc tous les deux pas, et il s'arrete
+     * des qu'il atteint le sol a l'aplomb de l'endroit ou il passe, pas celui
+     * du centre de la salle. Sur une pente, se fier au centre faisait deboucher
+     * le boyau en plein ciel ou l'enterrait sans jamais sortir.
      */
     private void tunnel(WorldGenLevel l, int cx, int cy, int cz, int sx, int sz, int gy) {
         int x0 = cx & ~15, z0 = cz & ~15;
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         int y = cy;
-        for (int step = 4; step <= 26; step++) {
-            int tx = cx + sx * step, tz = cz + sz * step;
+        int tx = cx, tz = cz;
+        boolean sorti = false;
+        for (int step = 4; step <= 24; step++) {
+            tx = cx + sx * step;
+            tz = cz + sz * step;
             if (step % 2 == 0) y++;
-            // deux de large, quatre de haut : un troll passe, mais en se baissant
+            int sy = l.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, tx, tz);
             for (int w = -1; w <= 1; w++) {
                 int wx = tx + (sx == 0 ? w : 0), wz = tz + (sz == 0 ? w : 0);
-                for (int dy = 0; dy <= 3; dy++) put(l, x0, z0, p.set(wx, y + dy, wz), Blocks.CAVE_AIR.defaultBlockState());
+                int haut = Math.min(3, sy - y);           // on ne creuse pas au-dessus du sol
+                for (int dy = 0; dy <= Math.max(0, haut); dy++)
+                    put(l, x0, z0, p.set(wx, y + dy, wz), Blocks.CAVE_AIR.defaultBlockState());
                 put(l, x0, z0, p.set(wx, y - 1, wz), Blocks.STONE.defaultBlockState());
             }
-            if (y >= gy) break;                       // on a creve la surface : la bouche est faite
+            if (y + 2 >= sy) { sorti = true; break; }     // la bouche est faite
         }
-    }
-
-    /** les ossements que l'on peut joncher au sol, du menu fretin aux corps entiers */
-    private static final net.minecraft.world.level.block.Block[] PETITS_OS = {
-            Reg.BONE_SHARDS.get(), Reg.BONE_RIBS.get(), Reg.BONE_FEMUR.get(),
-            Reg.BONE_JAW.get(), Reg.BONE_HORN.get() };
-    private static final net.minecraft.world.level.block.Block[] GROS_OS = {
-            Reg.SKULL_MAN.get(), Reg.SKULL_ORC.get(), Reg.SKULL_BEAST.get(),
-            Reg.RIBCAGE.get(), Reg.RIBCAGE_BROKEN.get() };
-    private static final net.minecraft.world.level.block.Block[] CORPS = {
-            Reg.SKELETON_MAN.get(), Reg.SKELETON_ORC.get(), Reg.SKELETON_BEAST.get(),
-            Reg.CARCASS.get() };
-
-    private static BlockState pose(net.minecraft.world.level.block.Block b, RandomSource r) {
-        return b.defaultBlockState().setValue(
-                net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING,
-                net.minecraft.core.Direction.from2DDataValue(r.nextInt(4)));
+        if (sorti) return;
+        // la pente montait plus vite que nous : on finit par un puits vertical
+        int sy = l.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, tx, tz);
+        for (int yy = y; yy <= sy; yy++) {
+            put(l, x0, z0, p.set(tx, yy, tz), Blocks.CAVE_AIR.defaultBlockState());
+            put(l, x0, z0, p.set(tx - sz, yy, tz - sx), Blocks.CAVE_AIR.defaultBlockState());
+            put(l, x0, z0, p.set(tx + sz + (sx == 0 ? 1 : 0), yy, tz + sx + (sz == 0 ? 1 : 0)),
+                    Blocks.STONE.defaultBlockState());
+        }
     }
 
     /**
@@ -195,19 +192,7 @@ public class TrollDenFeature extends Feature<NoneFeatureConfiguration> {
             if (l.getBlockState(p).isAir()) put(l, x0, z0, p, Blocks.COBBLESTONE.defaultBlockState());
         }
 
-        int petits = switch (caractere) { case 0 -> 16; case 3 -> 10; default -> 6; };
-        int gros = switch (caractere) { case 0 -> 5; case 1 -> 3; default -> 2; };
-        int corps = switch (caractere) { case 0 -> 3; case 1 -> 2; default -> 0; };
-
-        for (int i = 0; i < petits; i++) semer(l, cx, cy, cz, r, pose(PETITS_OS[r.nextInt(PETITS_OS.length)], r));
-        for (int i = 0; i < gros; i++) semer(l, cx, cy, cz, r, pose(GROS_OS[r.nextInt(GROS_OS.length)], r));
-        for (int i = 0; i < corps; i++) {
-            net.minecraft.world.level.block.Block b = caractere == 1 && i == 0
-                    ? Reg.CARCASS.get() : CORPS[r.nextInt(CORPS.length)];
-            semer(l, cx, cy, cz, r, pose(b, r));
-        }
-
-        // et ce qui distingue vraiment les quatre
+        // ce qui distingue les quatre caracteres
         switch (caractere) {
             case 1 -> {                                       // le garde-manger
                 for (int i = 0; i < 3; i++) semer(l, cx, cy, cz, r, Blocks.HAY_BLOCK.defaultBlockState());
@@ -235,8 +220,9 @@ public class TrollDenFeature extends Feature<NoneFeatureConfiguration> {
                 for (int i = 0; i < 4; i++) semer(l, cx, cy, cz, r, Blocks.OAK_LOG.defaultBlockState());
                 for (int i = 0; i < 3; i++) semer(l, cx, cy, cz, r, Blocks.COBBLESTONE_SLAB.defaultBlockState());
             }
-            default -> {                                      // le charnier : du sang seche sur les murs
+            default -> {                                      // le charnier : des restes ronges et de la mousse
                 for (int i = 0; i < 7; i++) semer(l, cx, cy, cz, r, Blocks.MOSSY_COBBLESTONE.defaultBlockState());
+                for (int i = 0; i < 6; i++) semer(l, cx, cy, cz, r, Blocks.BONE_BLOCK.defaultBlockState());
             }
         }
     }

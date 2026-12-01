@@ -1,1 +1,0 @@
-{"type":"minecraft:block","random_sequence":"ringsofash:blocks/ribcage_broken","pools":[{"rolls":1.0,"bonus_rolls":0.0,"entries":[{"type":"minecraft:item","name":"ringsofash:ribcage_broken"}],"conditions":[{"condition":"minecraft:survives_explosion"}]}]}

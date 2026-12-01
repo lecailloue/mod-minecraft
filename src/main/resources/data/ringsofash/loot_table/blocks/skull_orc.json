@@ -1,1 +1,0 @@
-{"type":"minecraft:block","random_sequence":"ringsofash:blocks/skull_orc","pools":[{"rolls":1.0,"bonus_rolls":0.0,"entries":[{"type":"minecraft:item","name":"ringsofash:skull_orc"}],"conditions":[{"condition":"minecraft:survives_explosion"}]}]}

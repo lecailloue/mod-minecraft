@@ -472,8 +472,8 @@ public final class ClientTest {
                     .creuserPourTest(sl, 320, 96);
             log("mine en " + b);
             p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
-            p.teleportTo(sl, b.getX() - 16.5, b.getY() + 0.2, b.getZ() + 0.5,
-                    java.util.Set.of(), -90F, -6F);
+            p.teleportTo(sl, b.getX() - 15.5, b.getY() + 2.0, b.getZ() + 0.5,
+                    java.util.Set.of(), -70F, -24F);
             p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                     net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2400, 0, false, false));
         }));
@@ -482,8 +482,8 @@ public final class ClientTest {
             net.minecraft.core.BlockPos b = net.ringsofash.world.GoblinMineFeature.POSES.isEmpty()
                     ? net.ringsofash.world.GoblinMineFeature.creuserPourTest(p.serverLevel(), 320, 96)
                     : net.ringsofash.world.GoblinMineFeature.POSES.get(0);
-            p.teleportTo(p.serverLevel(), b.getX() - 15.5, b.getY() + 8.2, b.getZ() + 0.5,
-                    java.util.Set.of(), -90F, 10F);
+            p.teleportTo(p.serverLevel(), b.getX() - 14.5, b.getY() + 21.2, b.getZ() + 0.5,
+                    java.util.Set.of(), -75F, 18F);
             p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                     net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2400, 0, false, false));
         }));
@@ -492,8 +492,8 @@ public final class ClientTest {
             net.minecraft.core.BlockPos b = net.ringsofash.world.GoblinMineFeature.POSES.isEmpty()
                     ? net.ringsofash.world.GoblinMineFeature.creuserPourTest(p.serverLevel(), 320, 96)
                     : net.ringsofash.world.GoblinMineFeature.POSES.get(0);
-            p.teleportTo(p.serverLevel(), b.getX() + 0.5, b.getY() + 13.0, b.getZ() + 0.5,
-                    java.util.Set.of(), 35F, 32F);
+            p.teleportTo(p.serverLevel(), b.getX() + 0.5, b.getY() + 48.0, b.getZ() + 0.5,
+                    java.util.Set.of(), 35F, 60F);
             p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                     net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2400, 0, false, false));
         }));

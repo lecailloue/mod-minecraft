@@ -27,12 +27,6 @@ public final class Reg {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems("ringsofash");
     static BlockBehaviour.Properties copy(Block b) { return BlockBehaviour.Properties.ofFullCopy(b); }
     static Item.Properties props() { return new Item.Properties(); }
-    /** Les ossements : cassants, sans occlusion, et ils laissent passer la lumiere. */
-    static BlockBehaviour.Properties bonesProps() {
-        return BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE)
-                .strength(0.9F).sound(SoundType.BONE_BLOCK).noOcclusion().isSuffocating((a, b, c) -> false)
-                .isViewBlocking((a, b, c) -> false).pushReaction(PushReaction.DESTROY);
-    }
     static ResourceLocation id(String p) { return ResourceLocation.fromNamespaceAndPath("ringsofash", p); }
 
     public static final DeferredBlock<Block> ASH_BLOCK = BLOCKS.register("ash_block", () -> new Block(copy(Blocks.SAND).mapColor(MapColor.COLOR_GRAY)));
@@ -214,35 +208,7 @@ public final class Reg {
     public static final DeferredBlock<Block> RUNIC_TABLE = BLOCKS.register("runic_table", () -> new net.ringsofash.block.RunicTableBlock(copy(Blocks.DEEPSLATE_BRICKS).strength(4.0F, 7.0F).lightLevel(s -> 6)));
 
     // --- les ossements, generes par tools/ossements.py
-    public static final DeferredBlock<Block> SKULL_MAN = BLOCKS.register("skull_man", () -> new net.ringsofash.block.BonesBlock(bonesProps(), 7, 7, 7));
-    public static final DeferredBlock<Block> SKULL_ORC = BLOCKS.register("skull_orc", () -> new net.ringsofash.block.BonesBlock(bonesProps(), 9, 8, 9));
-    public static final DeferredBlock<Block> SKULL_BEAST = BLOCKS.register("skull_beast", () -> new net.ringsofash.block.BonesBlock(bonesProps(), 7, 9, 12));
-    public static final DeferredBlock<Block> RIBCAGE = BLOCKS.register("ribcage", () -> new net.ringsofash.block.BonesBlock(bonesProps(), 12, 9, 14));
-    public static final DeferredBlock<Block> RIBCAGE_BROKEN = BLOCKS.register("ribcage_broken", () -> new net.ringsofash.block.BonesBlock(bonesProps(), 12, 8, 11));
-    public static final DeferredBlock<Block> BONE_FEMUR = BLOCKS.register("bone_femur", () -> new net.ringsofash.block.BonesBlock(bonesProps(), 12, 3, 4));
-    public static final DeferredBlock<Block> BONE_SHARDS = BLOCKS.register("bone_shards", () -> new net.ringsofash.block.BonesBlock(bonesProps(), 14, 2, 13));
-    public static final DeferredBlock<Block> BONE_RIBS = BLOCKS.register("bone_ribs", () -> new net.ringsofash.block.BonesBlock(bonesProps(), 14, 2, 13));
-    public static final DeferredBlock<Block> BONE_JAW = BLOCKS.register("bone_jaw", () -> new net.ringsofash.block.BonesBlock(bonesProps(), 11, 3, 8));
-    public static final DeferredBlock<Block> BONE_HORN = BLOCKS.register("bone_horn", () -> new net.ringsofash.block.BonesBlock(bonesProps(), 12, 3, 9));
-    public static final DeferredBlock<Block> SKELETON_MAN = BLOCKS.register("skeleton_man", () -> new net.ringsofash.block.BonesBlock(bonesProps(), 14, 4, 15));
-    public static final DeferredBlock<Block> SKELETON_ORC = BLOCKS.register("skeleton_orc", () -> new net.ringsofash.block.BonesBlock(bonesProps(), 14, 4, 15));
-    public static final DeferredBlock<Block> SKELETON_BEAST = BLOCKS.register("skeleton_beast", () -> new net.ringsofash.block.BonesBlock(bonesProps(), 14, 4, 15));
-    public static final DeferredBlock<Block> CARCASS = BLOCKS.register("carcass", () -> new net.ringsofash.block.BonesBlock(bonesProps(), 14, 5, 15));
 
-    public static final DeferredItem<BlockItem> BI_SKULL_MAN = ITEMS.registerSimpleBlockItem("skull_man", SKULL_MAN);
-    public static final DeferredItem<BlockItem> BI_SKULL_ORC = ITEMS.registerSimpleBlockItem("skull_orc", SKULL_ORC);
-    public static final DeferredItem<BlockItem> BI_SKULL_BEAST = ITEMS.registerSimpleBlockItem("skull_beast", SKULL_BEAST);
-    public static final DeferredItem<BlockItem> BI_RIBCAGE = ITEMS.registerSimpleBlockItem("ribcage", RIBCAGE);
-    public static final DeferredItem<BlockItem> BI_RIBCAGE_BROKEN = ITEMS.registerSimpleBlockItem("ribcage_broken", RIBCAGE_BROKEN);
-    public static final DeferredItem<BlockItem> BI_BONE_FEMUR = ITEMS.registerSimpleBlockItem("bone_femur", BONE_FEMUR);
-    public static final DeferredItem<BlockItem> BI_BONE_SHARDS = ITEMS.registerSimpleBlockItem("bone_shards", BONE_SHARDS);
-    public static final DeferredItem<BlockItem> BI_BONE_RIBS = ITEMS.registerSimpleBlockItem("bone_ribs", BONE_RIBS);
-    public static final DeferredItem<BlockItem> BI_BONE_JAW = ITEMS.registerSimpleBlockItem("bone_jaw", BONE_JAW);
-    public static final DeferredItem<BlockItem> BI_BONE_HORN = ITEMS.registerSimpleBlockItem("bone_horn", BONE_HORN);
-    public static final DeferredItem<BlockItem> BI_SKELETON_MAN = ITEMS.registerSimpleBlockItem("skeleton_man", SKELETON_MAN);
-    public static final DeferredItem<BlockItem> BI_SKELETON_ORC = ITEMS.registerSimpleBlockItem("skeleton_orc", SKELETON_ORC);
-    public static final DeferredItem<BlockItem> BI_SKELETON_BEAST = ITEMS.registerSimpleBlockItem("skeleton_beast", SKELETON_BEAST);
-    public static final DeferredItem<BlockItem> BI_CARCASS = ITEMS.registerSimpleBlockItem("carcass", CARCASS);
     public static final DeferredItem<BlockItem> BI_ASH_BLOCK = ITEMS.registerSimpleBlockItem("ash_block", ASH_BLOCK);
     public static final DeferredItem<BlockItem> BI_VOLCANIC_ROCK = ITEMS.registerSimpleBlockItem("volcanic_rock", VOLCANIC_ROCK);
     public static final DeferredItem<BlockItem> BI_ASH_ROCK = ITEMS.registerSimpleBlockItem("ash_rock", ASH_ROCK);
@@ -426,14 +392,6 @@ public final class Reg {
     public static final DeferredItem<Item> SILVER_COIN = ITEMS.register("silver_coin", () -> new Item(props()));
     public static final DeferredItem<Item> HALFLING_RING = ITEMS.register("halfling_ring", () -> new TravelRingItem(props().stacksTo(1).fireResistant().rarity(Rarity.RARE)));
     public static final DeferredItem<Item> TROLL_HIDE = ITEMS.register("troll_hide", () -> new Item(props()));
-    // --- les peaux a tanner, pour l'armure de cuir amelioree
-    public static final DeferredItem<Item> HORSE_HIDE = ITEMS.register("horse_hide", () -> new Item(props()));
-    public static final DeferredItem<Item> GIANT_SPIDER_HIDE = ITEMS.register("giant_spider_hide", () -> new Item(props()));
-    public static final DeferredItem<Item> DEER_HIDE = ITEMS.register("deer_hide", () -> new Item(props()));
-    public static final DeferredItem<Item> FOX_HIDE = ITEMS.register("fox_hide", () -> new Item(props()));
-    public static final DeferredItem<Item> BOAR_HIDE = ITEMS.register("boar_hide", () -> new Item(props()));
-    public static final DeferredItem<Item> RABBIT_HIDE = ITEMS.register("rabbit_hide", () -> new Item(props()));
-    public static final DeferredItem<Item> PERFECT_LEATHER = ITEMS.register("perfect_leather", () -> new Item(props()));
     public static final DeferredItem<Item> WARG_PELT = ITEMS.register("warg_pelt", () -> new Item(props()));
     public static final DeferredItem<Item> SPIDER_SILK = ITEMS.register("spider_silk", () -> new Item(props()));
     public static final DeferredItem<Item> WIGHT_DUST = ITEMS.register("wight_dust", () -> new Item(props()));
