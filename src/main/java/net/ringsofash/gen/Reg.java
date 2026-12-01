@@ -426,6 +426,14 @@ public final class Reg {
     public static final DeferredItem<Item> SILVER_COIN = ITEMS.register("silver_coin", () -> new Item(props()));
     public static final DeferredItem<Item> HALFLING_RING = ITEMS.register("halfling_ring", () -> new TravelRingItem(props().stacksTo(1).fireResistant().rarity(Rarity.RARE)));
     public static final DeferredItem<Item> TROLL_HIDE = ITEMS.register("troll_hide", () -> new Item(props()));
+    // --- les peaux a tanner, pour l'armure de cuir amelioree
+    public static final DeferredItem<Item> HORSE_HIDE = ITEMS.register("horse_hide", () -> new Item(props()));
+    public static final DeferredItem<Item> GIANT_SPIDER_HIDE = ITEMS.register("giant_spider_hide", () -> new Item(props()));
+    public static final DeferredItem<Item> DEER_HIDE = ITEMS.register("deer_hide", () -> new Item(props()));
+    public static final DeferredItem<Item> FOX_HIDE = ITEMS.register("fox_hide", () -> new Item(props()));
+    public static final DeferredItem<Item> BOAR_HIDE = ITEMS.register("boar_hide", () -> new Item(props()));
+    public static final DeferredItem<Item> RABBIT_HIDE = ITEMS.register("rabbit_hide", () -> new Item(props()));
+    public static final DeferredItem<Item> PERFECT_LEATHER = ITEMS.register("perfect_leather", () -> new Item(props()));
     public static final DeferredItem<Item> WARG_PELT = ITEMS.register("warg_pelt", () -> new Item(props()));
     public static final DeferredItem<Item> SPIDER_SILK = ITEMS.register("spider_silk", () -> new Item(props()));
     public static final DeferredItem<Item> WIGHT_DUST = ITEMS.register("wight_dust", () -> new Item(props()));
