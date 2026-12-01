@@ -116,11 +116,17 @@ public class GoblinMineFeature extends Feature<NoneFeatureConfiguration> {
         return bas;
     }
 
-    private BlockPos creuser(int cx, int cz, RandomSource r) {
+    private BlockPos creuser(int cx, int cz, RandomSource r) { return creuser(cx, cz, r, false); }
+
+    /** force : l'autotest creuse meme la ou le terrain est trop bas pour la regle */
+    private BlockPos creuser(int cx, int cz, RandomSource r, boolean force) {
         int solBas = solLePlusBas(cx, cz);
-        if (solBas <= MapData.SEA + 26) return null;
+        if (!force && solBas <= MapData.SEA + 26) return null;
         int fond = solBas - FOND - 8;                      // huit blocs de roche au-dessus du plafond
-        if (fond < l.getMinBuildHeight() + 10) return null;
+        if (fond < l.getMinBuildHeight() + 10) {
+            if (!force) return null;
+            fond = l.getMinBuildHeight() + 10;
+        }
 
         gouffre(cx, fond, cz, r);
         piliers(cx, fond, cz, r);
@@ -332,7 +338,7 @@ public class GoblinMineFeature extends Feature<NoneFeatureConfiguration> {
         f.l = sl;
         f.x0 = cx & ~15;
         f.z0 = cz & ~15;
-        BlockPos b = f.creuser(cx, cz, RandomSource.create(cx * 31L + cz));
+        BlockPos b = f.creuser(cx, cz, RandomSource.create(cx * 31L + cz), true);
         if (b == null) return new BlockPos(cx, sl.getSeaLevel(), cz);
         GoblinMines.de(sl).ajouter(b);
         if (POSES.size() < 40) POSES.add(b);
