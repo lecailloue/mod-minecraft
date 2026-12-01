@@ -83,6 +83,25 @@ public class TrollDenFeature extends Feature<NoneFeatureConfiguration> {
         return true;
     }
 
+    /**
+     * Creuse une taniere a un endroit donne, sans passer par le tirage au sort.
+     * Sert a l'autotest : chercher une taniere naturelle pres du spawn ne
+     * marche pas, il n'y en a pas toujours une.
+     */
+    public static BlockPos creuserPourTest(net.minecraft.server.level.ServerLevel sl,
+                                           int x, int z, int caractere) {
+        sl.getChunk(x >> 4, z >> 4);                       // on force la generation du coin
+        int gy = sl.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z) - 1;
+        int cy = gy - 8;
+        TrollDenFeature f = new TrollDenFeature();
+        RandomSource r = RandomSource.create(x * 31L + z);
+        f.chamber(sl, x, cy, z, r);
+        f.tunnel(sl, x, cy, z, 1, 0, gy);
+        f.furnish(sl, x, cy, z, r, caractere);
+        f.trolls(sl, x, cy, z, r);
+        return new BlockPos(x, cy + 1, z);
+    }
+
     /** pose un bloc en restant dans les chunks que la feature a le droit d'ecrire */
     private static void put(WorldGenLevel l, int x0, int z0, BlockPos p, BlockState s) {
         if (p.getX() < x0 - 16 || p.getX() > x0 + 31 || p.getZ() < z0 - 16 || p.getZ() > z0 + 31) return;

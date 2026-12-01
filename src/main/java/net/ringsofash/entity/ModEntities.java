@@ -190,8 +190,13 @@ public final class ModEntities {
         e.register(WAR_ORC.get(), G, H, ModEntities::orcNight, OP);
         e.register(WARG.get(), G, H, ModEntities::surface, OP);
         e.register(WILD_MAN.get(), G, H, ModEntities::surface, OP);
-        e.register(GOBLIN.get(), G, H, ModEntities::underground, OP);
-        e.register(GOBLIN_KING.get(), G, H, ModEntities::underground, OP);
+        // les gobelins ne sortent plus de n'importe quelle grotte : ils vivent
+        // dans leurs mines, et seulement la
+        var EN_MINE = (SpawnPlacements.SpawnPredicate<FoeEntity>) (t, l, r, p, rnd) ->
+                (r != MobSpawnType.NATURAL && r != MobSpawnType.CHUNK_GENERATION)
+                        || (net.ringsofash.world.GoblinMines.enMine(l, p) && underground(t, l, r, p, rnd));
+        e.register(GOBLIN.get(), G, H, EN_MINE, OP);
+        e.register(GOBLIN_KING.get(), G, H, EN_MINE, OP);
         e.register(CAVE_TROLL.get(), G, H, (t, l, r, p, rnd) -> underground(t, l, r, p, rnd) || (ash(l, p) && surface(t, l, r, p, rnd)), OP);
         e.register(CAVE_THIEF.get(), G, H, ModEntities::underground, OP);
         e.register(STONE_TROLL.get(), G, H, ModEntities::nightSky, OP);

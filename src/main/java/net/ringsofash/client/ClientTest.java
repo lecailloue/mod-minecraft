@@ -65,7 +65,7 @@ public final class ClientTest {
     /** true : seulement les scenes d armures (iteration rapide) */
     private static final boolean ARMOR_ONLY = false;
     /** si non vide : seules les scenes dont le nom commence par l un de ces prefixes sont jouees (iteration rapide sur les sites) */
-    private static final String[] ONLY = {"troll", "rune_bulle"};
+    private static final String[] ONLY = {"troll", "mine_"};
     private static Runnable hook = null;
     private static BlockPos volcano = BlockPos.ZERO;
     private static int volcanoRim = 0;
@@ -438,35 +438,50 @@ public final class ClientTest {
         armourScenes();
         if (ARMOR_ONLY) return;
         // l'epee elfique en volume : inventaire, premiere personne, de face
-        // dedans une taniere : on plante la camera dans la salle, avec la vision
-        // nocturne, sinon la photo est noire
-        SCENES.add(new Scene("troll_taniere", 50, p -> {
-            var l = net.ringsofash.world.TrollDenFeature.POSES;
-            net.minecraft.core.BlockPos b = l.isEmpty()
-                    ? new net.minecraft.core.BlockPos(8, 196, 24) : l.get(0);
-            p.teleportTo(b.getX() + 0.5, b.getY() + 0.2, b.getZ() + 5.5);
-            p.setYRot(180F);
-            p.setXRot(8F);
+        // dedans une taniere : on en creuse une de chaque caractere, puis on
+        // plante la camera au milieu. Chercher une taniere naturelle pres du
+        // spawn ne marche pas : il n'y en a pas toujours une.
+        for (int k = 0; k < 4; k++) {
+            final int car = k;
+            SCENES.add(new Scene("troll_taniere" + k, 40, p -> {
+                net.minecraft.server.level.ServerLevel sl = p.serverLevel();
+                net.minecraft.core.BlockPos b = net.ringsofash.world.TrollDenFeature
+                        .creuserPourTest(sl, 400 + car * 80, 400, car);
+                p.teleportTo(b.getX() + 0.5, b.getY() - 0.8, b.getZ() + 5.5);
+                p.setYRot(180F);
+                p.setXRot(6F);
+                p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2400, 0, false, false));
+            }));
+        }
+
+        // la mine a gobelins : on en creuse une et on se poste a trois endroits
+        SCENES.add(new Scene("mine_salle", 50, p -> {
+            net.minecraft.core.BlockPos b = net.ringsofash.world.GoblinMineFeature
+                    .creuserPourTest(p.serverLevel(), 900, 900);
+            p.teleportTo(b.getX() - 16.5, b.getY() + 0.2, b.getZ() + 0.5);
+            p.setYRot(-90F);
+            p.setXRot(-6F);
             p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                     net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2400, 0, false, false));
         }));
-        SCENES.add(new Scene("troll_taniere2_monte", 50, p -> {
-            var l = net.ringsofash.world.TrollDenFeature.POSES;
-            net.minecraft.core.BlockPos b = l.size() > 1 ? l.get(1)
-                    : l.isEmpty() ? new net.minecraft.core.BlockPos(22, 178, 56) : l.get(0);
-            p.teleportTo(b.getX() - 4.5, b.getY() + 0.2, b.getZ() - 4.5);
-            p.setYRot(-135F);
-            p.setXRot(2F);
+        SCENES.add(new Scene("mine_passerelle", 40, p -> {
+            net.minecraft.core.BlockPos b = net.ringsofash.world.GoblinMineFeature.POSES.isEmpty()
+                    ? net.ringsofash.world.GoblinMineFeature.creuserPourTest(p.serverLevel(), 900, 900)
+                    : net.ringsofash.world.GoblinMineFeature.POSES.get(0);
+            p.teleportTo(b.getX() - 15.5, b.getY() + 8.2, b.getZ() + 0.5);
+            p.setYRot(-90F);
+            p.setXRot(10F);
             p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                     net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2400, 0, false, false));
         }));
-        SCENES.add(new Scene("troll_ossements", 40, p -> {
-            var l = net.ringsofash.world.TrollDenFeature.POSES;
-            net.minecraft.core.BlockPos b = l.size() > 2 ? l.get(2)
-                    : l.isEmpty() ? new net.minecraft.core.BlockPos(8, 196, 24) : l.get(0);
-            p.teleportTo(b.getX() + 0.5, b.getY() + 1.6, b.getZ() + 0.5);
-            p.setYRot(45F);
-            p.setXRot(55F);
+        SCENES.add(new Scene("mine_haut", 40, p -> {
+            net.minecraft.core.BlockPos b = net.ringsofash.world.GoblinMineFeature.POSES.isEmpty()
+                    ? net.ringsofash.world.GoblinMineFeature.creuserPourTest(p.serverLevel(), 900, 900)
+                    : net.ringsofash.world.GoblinMineFeature.POSES.get(0);
+            p.teleportTo(b.getX() + 0.5, b.getY() + 13.0, b.getZ() + 0.5);
+            p.setYRot(35F);
+            p.setXRot(32F);
             p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                     net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2400, 0, false, false));
         }));
