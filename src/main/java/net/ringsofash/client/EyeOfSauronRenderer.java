@@ -35,6 +35,7 @@ import java.util.Map;
  */
 public class EyeOfSauronRenderer extends EntityRenderer<EyeOfSauronEntity> {
     private static final ResourceLocation TEX = RingsOfAsh.id("textures/entity/eye_of_sauron.png");
+    private static final ResourceLocation HALO = RingsOfAsh.id("textures/entity/eye_halo.png");
     /** facteur de taille : le modele fait 9,5 blocs de large, la couronne de Barad-dur laisse environ 18 blocs libres entre les pointes */
     private static final float SCALE = 1.6F;
     private static final float PIVOT_Y = 56F;                      // centre de l'oeil dans le modele (unites de 1/16 de bloc)
@@ -195,6 +196,7 @@ public class EyeOfSauronRenderer extends EntityRenderer<EyeOfSauronEntity> {
         ps.pushPose();
         ps.mulPose(Axis.YP.rotation(yaw));
         ps.mulPose(Axis.XP.rotation(pitch));
+        if (glow) halo(ps, buf, time + phase, mul);
         ps.scale(SCALE * mul, SCALE * mul, SCALE * mul);
         ps.pushPose();
         ps.translate(0, -PIVOT_Y / 16F, 0);
@@ -209,6 +211,32 @@ public class EyeOfSauronRenderer extends EntityRenderer<EyeOfSauronEntity> {
             ps.popPose();
         }
         ps.popPose();
+    }
+
+    /**
+     * L'aura : deux disques de braise face a la camera, poses derriere l'Oeil et melanges par addition.
+     * Sans shader ils donnent deja une lueur rouge autour de la tour ; avec un shader, le flou de
+     * l'etage d'aura s'en empare et la fait deborder dans le ciel sur des dizaines de blocs.
+     */
+    private static void halo(PoseStack ps, MultiBufferSource buf, float time, float mul) {
+        // deux respirations de periodes differentes : la lueur ne pulse jamais deux fois pareil
+        float battement = 1F + 0.07F * Mth.sin(time * 0.9F) + 0.045F * Mth.sin(time * 2.3F + 1.1F);
+        var vc = buf.getBuffer(RenderType.eyes(HALO));
+        quad(ps, vc, 15.0F * mul * battement, 3.0F, 255, 150, 150, 150);
+        quad(ps, vc, 30.0F * mul * (2F - battement), 5.5F, 255, 64, 64, 64);
+    }
+
+    /** un carre face a la camera, de rayon r, pose a la distance z derriere le centre de l'Oeil */
+    private static void quad(PoseStack ps, VertexConsumer vc, float r, float z, int a, int cr, int cg, int cb) {
+        PoseStack.Pose pose = ps.last();
+        float[][] p = {{-r, -r, 0F, 1F}, {r, -r, 1F, 1F}, {r, r, 1F, 0F}, {-r, r, 0F, 0F}};
+        for (int pass = 0; pass < 2; pass++) {                 // les deux sens, pour ne dependre d'aucun reglage de face
+            for (int k = 0; k < 4; k++) {
+                float[] v = p[pass == 0 ? k : 3 - k];
+                vc.addVertex(pose, v[0], v[1], z).setColor(cr, cg, cb, a).setUv(v[2], v[3])
+                        .setOverlay(OverlayTexture.NO_OVERLAY).setLight(15728880).setNormal(0F, 0F, -1F);
+            }
+        }
     }
 
     /** temps ecoule dans le clignement en cours (0..0,4 s), ou -1 : un clignement toutes les 5 a 9 secondes, decale d'un oeil a l'autre */

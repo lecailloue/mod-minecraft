@@ -1,0 +1,13 @@
+screen.SHADOW_MAP=Ombres
+screen.SOLEIL=Course du soleil
+screen.AURA=Aura et halos
+screen.IMAGE=Image
+option.shadowMapResolution=Finesse des ombres
+option.shadowDistance=Portee des ombres
+option.sunPathRotation=Inclinaison du soleil
+option.BLOOM_STRENGTH=Force de l'aura
+option.EXPOSURE=Exposition
+option.VIGNETTE=Vignettage
+value.profile.PERF=Leger
+value.profile.DEFAUT=Normal
+value.profile.BEAU=Beau

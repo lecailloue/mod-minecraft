@@ -1,0 +1,10 @@
+screen.SHADOW_MAP=Shadows
+screen.SOLEIL=Sun path
+screen.AURA=Glow
+screen.IMAGE=Image
+option.shadowMapResolution=Shadow resolution
+option.shadowDistance=Shadow distance
+option.sunPathRotation=Sun tilt
+option.BLOOM_STRENGTH=Glow strength
+option.EXPOSURE=Exposure
+option.VIGNETTE=Vignette
