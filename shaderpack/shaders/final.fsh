@@ -16,9 +16,16 @@ const int   shadowMapResolution     = 2048;    // [512 1024 2048 4096] egal a SH
 const float shadowDistance          = 160.0;   // [64.0 96.0 128.0 160.0 224.0 320.0]
 const bool  shadowHardwareFiltering = false;
 const float sunPathRotation         = -32.0;   // [-50.0 -40.0 -32.0 -20.0 0.0 20.0 32.0]
-const int colortex0Format = RGBA16F;           // couleur
-const int colortex1Format = RGBA16F;           // ce qui doit rayonner (l'Oeil, les torches, le soleil)
-const int colortex2Format = RGBA16F;           // flou intermediaire
+// RGBA16F n'est pas un identifiant GLSL : seul Iris le comprend, et il lit le
+// fichier tel quel. Le compilateur, lui, s'etrangle dessus et refuse tout le pack.
+// On le cache donc derriere un #if 0 : Iris lit la ligne, le compilateur la saute.
+// Si une version d'Iris ne la lisait pas, les tampons retomberaient en 8 bits par
+// composante : c'est pour cela que l'aura est rangee divisee par quatre (EMIT_SCALE).
+#if 0
+const int colortex0Format = RGBA16F;
+const int colortex1Format = RGBA16F;
+const int colortex2Format = RGBA16F;
+#endif
 
 uniform sampler2D colortex0;
 uniform sampler2D colortex1;
@@ -36,7 +43,7 @@ vec3 tonemap(vec3 x) {
 
 void main() {
     vec3 color = texture2D(colortex0, vUv).rgb;
-    vec3 bloom = texture2D(colortex1, vUv).rgb;
+    vec3 bloom = texture2D(colortex1, vUv).rgb / EMIT_SCALE;
 
     float mordor = mordorAmount(skyColor, fogColor);
     float morgul = morgulAmount(fogColor);

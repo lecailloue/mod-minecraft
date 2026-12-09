@@ -47,13 +47,20 @@ def main():
     files = sorted(f for f in os.listdir(PACK) if f.endswith(('.vsh', '.fsh')))
     bad = 0
 
-    # Iris ne retire les directives de format que du fichier du programme : laissees
-    # dans un include elles arrivent au compilateur, pour qui RGBA16F n'existe pas.
+    # Iris lit « const int colortexNFormat = RGBA16F » dans la source brute mais ne
+    # la retire pas : laissee a nu, elle arrive au compilateur GLSL, pour qui RGBA16F
+    # n'existe pas, et tout le pack est refuse. Elle doit vivre sous un #if 0.
     libdir = os.path.join(PACK, 'lib')
-    for f in sorted(os.listdir(libdir)):
-        if FORMAT.search(open(os.path.join(libdir, f), encoding='utf-8').read()):
-            print('--- lib/%s contient une directive de format : a deplacer dans un .fsh' % f)
-            bad += 1
+    for d, pref in ((libdir, 'lib/'), (PACK, '')):
+        for f in sorted(os.listdir(d)):
+            if not f.endswith(('.glsl', '.vsh', '.fsh')):
+                continue
+            txt = open(os.path.join(d, f), encoding='utf-8').read()
+            for m in FORMAT.finditer(txt):
+                avant = txt[:m.start()]
+                if avant.count('#if 0') <= avant.count('#endif'):
+                    print('--- %s%s : directive de format a nu, a mettre sous #if 0' % (pref, f))
+                    bad += 1
 
     # la finesse de la carte d'ombres est ecrite a deux endroits : ils doivent concorder
     res = re.search(r'const\s+int\s+shadowMapResolution\s*=\s*(\d+)',

@@ -19,5 +19,5 @@ void main() {
     // les nuages prennent la couleur de la lumiere du moment
     c.rgb *= D.ambient * 0.9 + D.sun * 0.55;
     gl_FragData[0] = c;
-    gl_FragData[1] = vec4(c.rgb * saturate(luma(c.rgb) - 0.7), c.a);
+    gl_FragData[1] = vec4((c.rgb * saturate(luma(c.rgb) - 0.7)) * EMIT_SCALE, c.a);
 }

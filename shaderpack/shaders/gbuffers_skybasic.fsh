@@ -21,5 +21,5 @@ void main() {
     vec3 sky = skyAt(dir, sunDir, rainStrength, mordor, morgul, frameTimeCounter);
     gl_FragData[0] = vec4(sky, 1.0);
     // le halo du soleil et les etoiles ont le droit de deborder
-    gl_FragData[1] = vec4(sky * saturate(luma(sky) - 0.55) * 1.6, 1.0);
+    gl_FragData[1] = vec4((sky * saturate(luma(sky) - 0.55) * 1.6) * EMIT_SCALE, 1.0);
 }

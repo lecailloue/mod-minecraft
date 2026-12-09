@@ -10,5 +10,5 @@ void main() {
     gl_FragData[0] = c;
     // les particules vives (braises, lucioles de Morgul) ont le droit de rayonner
     float glow = saturate(luma(c.rgb) - 0.72) * 1.4;
-    gl_FragData[1] = vec4(c.rgb * glow, c.a);
+    gl_FragData[1] = vec4((c.rgb * glow) * EMIT_SCALE, c.a);
 }

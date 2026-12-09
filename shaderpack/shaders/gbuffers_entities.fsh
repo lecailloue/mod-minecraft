@@ -33,5 +33,5 @@ void main() {
     }
 
     gl_FragData[0] = vec4(col, albedo.a);
-    gl_FragData[1] = vec4(emissive, 1.0);
+    gl_FragData[1] = vec4((emissive) * EMIT_SCALE, 1.0);
 }

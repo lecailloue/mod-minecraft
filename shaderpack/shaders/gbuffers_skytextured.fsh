@@ -15,5 +15,5 @@ void main() {
     c.rgb = mix(c.rgb, c.rgb * vec3(1.15, 0.34, 0.12) * 0.75, mordor);
     c.rgb = mix(c.rgb, c.rgb * vec3(0.45, 1.05, 0.60) * 0.70, morgul);
     gl_FragData[0] = c;
-    gl_FragData[1] = vec4(c.rgb * 0.85, c.a);
+    gl_FragData[1] = vec4((c.rgb * 0.85) * EMIT_SCALE, c.a);
 }

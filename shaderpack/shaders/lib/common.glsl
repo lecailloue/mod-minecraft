@@ -18,6 +18,9 @@
 // de la carte d'ombres est reprise ici, parce que le calcul en a besoin : elle doit
 // rester egale a shadowMapResolution de final.fsh.
 #define SHADOW_RES 2048.0
+// L'aura est rangee divisee par quatre pour tenir dans un tampon de 8 bits par
+// composante au cas ou Iris n'aurait pas lu les formats ; final.fsh la remultiplie.
+#define EMIT_SCALE 0.25
 
 float luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 
