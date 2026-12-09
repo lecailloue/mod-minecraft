@@ -65,7 +65,7 @@ public final class ClientTest {
     /** true : seulement les scenes d armures (iteration rapide) */
     private static final boolean ARMOR_ONLY = false;
     /** si non vide : seules les scenes dont le nom commence par l un de ces prefixes sont jouees (iteration rapide sur les sites) */
-    private static final String[] ONLY = {"oeil"};
+    private static final String[] ONLY = {"oeil", "mordor"};
     private static Runnable hook = null;
     private static BlockPos volcano = BlockPos.ZERO;
     private static int volcanoRim = 0;
@@ -483,6 +483,23 @@ public final class ClientTest {
             sl.setDayTime(5000);                               // plein jour, sinon on ne voit rien des couleurs
             p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
             p.teleportTo(sl, c[0] + 0.5, y + hauteur, c[1] + 0.5, java.util.Set.of(), yaw, pitch);
+        }));
+    }
+
+    /** une photo au pied de Barad-dur : brouillard chauffe, braises qui montent, et l'Oeil au loin */
+    private static void mordor(String name, int recul, double hauteur, float pitch) {
+        SCENES.add(new Scene(name, 280, p -> {
+            net.minecraft.server.level.ServerLevel sl = p.serverLevel();
+            int[] bd = net.ringsofash.world.MapData.place("barad_dur");
+            if (bd == null) { log(name + " : Barad-dur introuvable"); return; }
+            int x = bd[0], z = bd[1] + recul;
+            for (int dx = -3; dx <= 3; dx++)
+                for (int dz = -3; dz <= 3; dz++) sl.getChunk((x >> 4) + dx, (z >> 4) + dz);
+            int y = sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z);
+            log(name + " en " + x + " " + y + " " + z);
+            sl.setDayTime(5000);
+            p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+            p.teleportTo(sl, x + 0.5, y + hauteur, z + 0.5, java.util.Set.of(), 180F, pitch);
         }));
     }
 
@@ -1364,6 +1381,9 @@ public final class ClientTest {
         // l'Oeil et son aura : de pres pour voir le halo, de loin pour voir jusqu'ou il porte
         lineup("oeil_01_pres", 34.0, -16F, 4.0, List.of(ModEntities.EYE_OF_SAURON.get()));
         lineup("oeil_02_loin", 90.0, -6F, 4.0, List.of(ModEntities.EYE_OF_SAURON.get()));
+        // l'air du Mordor : il faut du temps a la brume et aux braises pour monter
+        mordor("mordor_01_tour", 150, 26.0, -8F);
+        mordor("mordor_02_pied", 60, 3.0, 2F);
         lineup("fau_10_cote", 5.0, 2F, 2.6, List.of(ModEntities.DEER.get(), ModEntities.STAG.get()));
         // poses des trolls (profil + trois quarts) : course a quatre pattes, poings leves, poings abattus
         {

@@ -222,8 +222,8 @@ public class EyeOfSauronRenderer extends EntityRenderer<EyeOfSauronEntity> {
         // deux respirations de periodes differentes : la lueur ne pulse jamais deux fois pareil
         float battement = 1F + 0.07F * Mth.sin(time * 0.9F) + 0.045F * Mth.sin(time * 2.3F + 1.1F);
         var vc = buf.getBuffer(RenderType.eyes(HALO));
-        quad(ps, vc, 15.0F * mul * battement, 3.0F, 255, 150, 150, 150);
-        quad(ps, vc, 30.0F * mul * (2F - battement), 5.5F, 255, 64, 64, 64);
+        quad(ps, vc, 17.0F * mul * battement, 3.0F, 255, 255, 255, 255);
+        quad(ps, vc, 38.0F * mul * (2F - battement), 6.5F, 255, 150, 150, 150);
     }
 
     /** un carre face a la camera, de rayon r, pose a la distance z derriere le centre de l'Oeil */
