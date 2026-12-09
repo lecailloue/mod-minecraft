@@ -65,7 +65,7 @@ public final class ClientTest {
     /** true : seulement les scenes d armures (iteration rapide) */
     private static final boolean ARMOR_ONLY = false;
     /** si non vide : seules les scenes dont le nom commence par l un de ces prefixes sont jouees (iteration rapide sur les sites) */
-    private static final String[] ONLY = {"armes_"};
+    private static final String[] ONLY = {"mine_"};
     private static Runnable hook = null;
     private static BlockPos volcano = BlockPos.ZERO;
     private static int volcanoRim = 0;
@@ -676,6 +676,29 @@ public final class ClientTest {
                     : net.ringsofash.world.GoblinMineFeature.POSES.get(0);
             p.teleportTo(p.serverLevel(), b.getX() + 0.5, b.getY() + 48.0, b.getZ() + 0.5,
                     java.util.Set.of(), 35F, 60F);
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2400, 0, false, false));
+        }));
+
+        // l'arrivee du puits d'entree sur la galerie du haut : c'est la que tout bloquait
+        SCENES.add(new Scene("mine_entree", 120, p -> {
+            p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+            net.minecraft.core.BlockPos b = net.ringsofash.world.GoblinMineFeature.POSES.isEmpty()
+                    ? net.ringsofash.world.GoblinMineFeature.creuserPourTest(p.serverLevel(), 320, 96)
+                    : net.ringsofash.world.GoblinMineFeature.POSES.get(0);
+            p.teleportTo(p.serverLevel(), b.getX() + 2.5, b.getY() + 44.0, b.getZ() + 8.5,
+                    java.util.Set.of(), -147F, 16F);
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2400, 0, false, false));
+        }));
+        // l'interieur d'une salle creusee dans la colonne, vue vers sa porte
+        SCENES.add(new Scene("mine_logis", 120, p -> {
+            p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+            net.minecraft.core.BlockPos b = net.ringsofash.world.GoblinMineFeature.POSES.isEmpty()
+                    ? net.ringsofash.world.GoblinMineFeature.creuserPourTest(p.serverLevel(), 320, 96)
+                    : net.ringsofash.world.GoblinMineFeature.POSES.get(0);
+            p.teleportTo(p.serverLevel(), b.getX() - 2.5, b.getY() + 43.5, b.getZ() + 1.5,
+                    java.util.Set.of(), -106F, 2F);
             p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                     net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2400, 0, false, false));
         }));
