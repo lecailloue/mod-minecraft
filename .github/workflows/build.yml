@@ -61,8 +61,9 @@ jobs:
           rm -rf run/saves run/screenshots run/mods run/shaderpacks
           mkdir -p run/mods run/shaderpacks run/config
           # Iris et Sodium pour NeoForge 1.21.1, resolus a la volee
-          IRIS=$(curl -s 'https://api.modrinth.com/v2/project/iris/version?loaders=%5B%22neoforge%22%5D&game_versions=%5B%221.21.1%22%5D' | jq -r '.[0].files[0].url')
-          SODIUM=$(curl -s 'https://api.modrinth.com/v2/project/sodium/version?loaders=%5B%22neoforge%22%5D&game_versions=%5B%221.21.1%22%5D' | jq -r '.[0].files[0].url')
+          # Sodium 0.8 exige NeoForge 21.1.262 ; le mod vise 21.1.243, donc on reste sur la lignee 0.6
+          IRIS=$(curl -s 'https://api.modrinth.com/v2/project/iris/version?loaders=%5B%22neoforge%22%5D&game_versions=%5B%221.21.1%22%5D' | jq -r '[.[] | select(.version_number | test("^1\\.8\\.12\\+"))][0].files[0].url')
+          SODIUM=$(curl -s 'https://api.modrinth.com/v2/project/sodium/version?loaders=%5B%22neoforge%22%5D&game_versions=%5B%221.21.1%22%5D' | jq -r '[.[] | select(.version_number | test("^mc1\\.21\\.1-0\\.6\\."))][0].files[0].url')
           echo "iris=$IRIS"; echo "sodium=$SODIUM"
           curl -sL "$IRIS" -o run/mods/iris.jar
           curl -sL "$SODIUM" -o run/mods/sodium.jar
