@@ -678,8 +678,16 @@ public final class ClientTest {
                     : net.ringsofash.world.GoblinMineFeature.POSES.get(0);
             int px = b.getX() + net.ringsofash.world.GoblinMineFeature.decalagePuits(), pz = b.getZ();
             int sol = sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG, px, pz);
+            StringBuilder sb = new StringBuilder("colonne du puits en " + px + "," + pz + " :");
+            for (int y = sol; y >= b.getY() + 40; y -= 2)
+                sb.append(' ').append(y).append('=')
+                  .append(net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                          .getKey(sl.getBlockState(new net.minecraft.core.BlockPos(px, y, pz)).getBlock())
+                          .getPath());
             log("bouche du puits attendue en " + px + " " + sol + " " + pz);
-            p.teleportTo(sl, px + 5.5, sol + 4.0, pz + 5.5, java.util.Set.of(), 135F, 27F);
+            log(sb.toString());
+            // vue plongeante : impossible de rater la bouche
+            p.teleportTo(sl, px + 0.5, sol + 22.0, pz + 0.5, java.util.Set.of(), 0F, 88F);
             p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                     net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2400, 0, false, false));
         }));
