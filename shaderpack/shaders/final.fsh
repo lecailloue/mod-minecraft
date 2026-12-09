@@ -7,7 +7,7 @@
 #include "/lib/common.glsl"
 
 #define BLOOM_STRENGTH  0.72  // [0.0 0.2 0.4 0.55 0.72 0.9 1.2 1.6]
-#define EXPOSURE        1.12  // [0.7 0.85 1.0 1.12 1.25 1.4 1.6]
+#define EXPOSURE        1.00  // [0.7 0.85 1.0 1.12 1.25 1.4 1.6]
 #define VIGNETTE        0.38  // [0.0 0.15 0.25 0.38 0.55 0.75]
 
 // Ces lignes-ci doivent rester dans un fichier de programme : Iris les lit puis les

@@ -84,13 +84,15 @@ Daylight daylight(vec3 sunDirWorld, float rain, float mordor, float morgul) {
     float day = sunVisibility(sunDirWorld);
     float gold = horizonAmount(sunDirWorld);
 
-    vec3 sunDay   = vec3(1.00, 0.97, 0.90) * 1.45;
-    vec3 sunGold  = vec3(1.00, 0.56, 0.28) * 1.30;
-    vec3 sunNight = vec3(0.24, 0.32, 0.52) * 0.34;
+    // Ces valeurs se lisent apres la courbe filmique de final.fsh : la somme du
+    // soleil et du ciel doit rester autour de 1,3, sinon toute surface claire brule.
+    vec3 sunDay   = vec3(1.00, 0.97, 0.90) * 1.02;
+    vec3 sunGold  = vec3(1.00, 0.56, 0.28) * 0.92;
+    vec3 sunNight = vec3(0.24, 0.32, 0.52) * 0.20;
 
-    vec3 ambDay   = vec3(0.40, 0.49, 0.62) * 0.90;
-    vec3 ambGold  = vec3(0.46, 0.38, 0.38) * 0.80;
-    vec3 ambNight = vec3(0.085, 0.105, 0.175);
+    vec3 ambDay   = vec3(0.40, 0.49, 0.62) * 0.34;
+    vec3 ambGold  = vec3(0.46, 0.38, 0.38) * 0.30;
+    vec3 ambNight = vec3(0.048, 0.060, 0.098);
 
     Daylight d;
     d.sun     = mix(sunNight, mix(sunDay, sunGold, gold), day);

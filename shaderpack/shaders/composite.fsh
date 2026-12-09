@@ -52,7 +52,7 @@ void main() {
         vec3 air = skyAt(normalize(vec3(worldDir.x, max(worldDir.y, -0.08), worldDir.z)),
                          sunDir, rainStrength, mordor, morgul, frameTimeCounter);
 
-        float density = 1.0 / max(60.0, far * 0.75);
+        float density = 1.0 / max(190.0, far * 1.5);
         density *= 1.0 + rainStrength * 1.6;
         density *= 1.0 + mordor * 2.4;                       // l'air du Mordor est epais
         density *= 1.0 + morgul * 3.0;                       // et celui de Morgul encore plus

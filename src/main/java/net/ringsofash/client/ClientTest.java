@@ -65,7 +65,7 @@ public final class ClientTest {
     /** true : seulement les scenes d armures (iteration rapide) */
     private static final boolean ARMOR_ONLY = false;
     /** si non vide : seules les scenes dont le nom commence par l un de ces prefixes sont jouees (iteration rapide sur les sites) */
-    private static final String[] ONLY = {"oeil_01", "sousbois_3", "sousbois_4"};
+    private static final String[] ONLY = {"oeil_01", "sousbois_1", "sousbois_3", "sousbois_4"};
     private static Runnable hook = null;
     private static BlockPos volcano = BlockPos.ZERO;
     private static int volcanoRim = 0;
@@ -511,10 +511,10 @@ public final class ClientTest {
                 net.ringsofash.world.Zones.B_ELVEN, net.ringsofash.world.Zones.B_CYPRESS};
         int[] CLAIRS = {net.ringsofash.world.MapData.B_CLAIR, net.ringsofash.world.MapData.B_BOSQ};
         int[] PRES = {0, 1};
-        dehors("sousbois_1_foret", FORETS, 1.7, 8F, 40F);
+        dehors("sousbois_1_foret", FORETS, 1.7, 16F, 40F);
         dehors("sousbois_2_sol", FORETS, 2.4, 42F, 120F);
-        dehors("sousbois_3_clairiere", CLAIRS, 1.7, 6F, 200F);
-        dehors("sousbois_4_prairie", PRES, 1.7, 4F, 300F);
+        dehors("sousbois_3_clairiere", CLAIRS, 1.7, 20F, 200F);
+        dehors("sousbois_4_prairie", PRES, 1.7, 18F, 300F);
         dehors("sousbois_5_pre_sol", PRES, 2.4, 40F, 20F);
         // les nids d'abeilles : on en cherche un autour du spawn pour verifier qu'il s'en pose bien
         SCENES.add(new Scene("sousbois_6_abeilles", 120, p -> {

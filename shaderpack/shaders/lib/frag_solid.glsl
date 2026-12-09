@@ -55,8 +55,8 @@ vec3 shadeSurface(vec3 albedo, vec3 normalView, float bias, out vec3 emissive) {
     vec3 direct = D.sun * ndl * shade * outdoor * (1.0 - rainStrength * 0.7);
     // le ciel eclaire surtout ce qui regarde vers le haut
     float skyFacing = 0.55 + 0.45 * (normalize(mat3(gbufferModelViewInverse) * n).y * 0.5 + 0.5);
-    vec3 ambient = D.ambient * (0.14 + 0.86 * lmSky * lmSky) * skyFacing;
-    vec3 block = D.block * lmBlock * lmBlock * 1.75;
+    vec3 ambient = D.ambient * (0.10 + 0.90 * lmSky * lmSky) * skyFacing;
+    vec3 block = D.block * lmBlock * lmBlock * 1.15;
 
     emissive = albedo * (saturate(luma(albedo) - 0.76) * 1.6 + saturate(lmBlock - 0.86) * 2.2);
     return albedo * (direct + ambient + block);
