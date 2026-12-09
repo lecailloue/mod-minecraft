@@ -208,6 +208,8 @@ public class BeastEntity extends PathfinderMob {
             resetFallDistance();
         }
         if (isSongbird()) setNoGravity(true);
+        // sans cervelle (photos de l'autotest), un oiseau sans gravite derive : on le cloue sur place
+        if (vole() && isNoAi()) setDeltaMovement(Vec3.ZERO);
         if (isCrow()) {
             setNoGravity(true);
             if (!level().isClientSide && tickCount % 100 == 0) {

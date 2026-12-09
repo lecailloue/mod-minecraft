@@ -499,6 +499,25 @@ public final class ClientTest {
         dehors("sousbois_3_clairiere", CLAIRS, 1.7, 6F, 200F);
         dehors("sousbois_4_prairie", PRES, 1.7, 4F, 300F);
         dehors("sousbois_5_pre_sol", PRES, 2.4, 40F, 20F);
+        // les nids d'abeilles : on en cherche un autour du spawn pour verifier qu'il s'en pose bien
+        SCENES.add(new Scene("sousbois_6_abeilles", 120, p -> {
+            net.minecraft.server.level.ServerLevel sl = p.serverLevel();
+            net.minecraft.core.BlockPos nid = null;
+            var cur = new net.minecraft.core.BlockPos.MutableBlockPos();
+            for (int x = -160; x <= 160 && nid == null; x += 1)
+                for (int z = -160; z <= 160 && nid == null; z += 1) {
+                    int top = sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z);
+                    for (int y = top; y > top - 24; y--)
+                        if (sl.getBlockState(cur.set(x, y, z)).is(net.minecraft.world.level.block.Blocks.BEE_NEST)) {
+                            nid = new net.minecraft.core.BlockPos(x, y, z); break;
+                        }
+                }
+            if (nid == null) { log("aucun nid d'abeilles autour du spawn"); return; }
+            log("nid d'abeilles en " + nid);
+            sl.setDayTime(5000);
+            p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+            p.teleportTo(sl, nid.getX() + 0.5, nid.getY() + 0.6, nid.getZ() + 4.5, java.util.Set.of(), 180F, 6F);
+        }));
         // l'epee elfique en volume : inventaire, premiere personne, de face
         // dedans une taniere : on en creuse une de chaque caractere pres du
         // spawn, puis on plante la camera au milieu. Loin du spawn les chunks
