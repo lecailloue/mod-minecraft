@@ -65,7 +65,7 @@ public final class ClientTest {
     /** true : seulement les scenes d armures (iteration rapide) */
     private static final boolean ARMOR_ONLY = false;
     /** si non vide : seules les scenes dont le nom commence par l un de ces prefixes sont jouees (iteration rapide sur les sites) */
-    private static final String[] ONLY = {"sousbois", "fau_1"};
+    private static final String[] ONLY = {"oeil"};
     private static Runnable hook = null;
     private static BlockPos volcano = BlockPos.ZERO;
     private static int volcanoRim = 0;
@@ -1361,6 +1361,9 @@ public final class ClientTest {
         lineup("fau_12_sanglier", 3.0, 17F, 3.0, List.of(ModEntities.BOAR.get()));
         lineup("fau_13_mesange", 1.8, 28F, 2.0, List.of(ModEntities.SONGBIRD.get()));
         lineup("fau_14_nouvelles", 3.4, 16F, 2.2, List.of(ModEntities.FOX.get(), ModEntities.BOAR.get(), ModEntities.SONGBIRD.get()));
+        // l'Oeil et son aura : de pres pour voir le halo, de loin pour voir jusqu'ou il porte
+        lineup("oeil_01_pres", 34.0, -16F, 4.0, List.of(ModEntities.EYE_OF_SAURON.get()));
+        lineup("oeil_02_loin", 90.0, -6F, 4.0, List.of(ModEntities.EYE_OF_SAURON.get()));
         lineup("fau_10_cote", 5.0, 2F, 2.6, List.of(ModEntities.DEER.get(), ModEntities.STAG.get()));
         // poses des trolls (profil + trois quarts) : course a quatre pattes, poings leves, poings abattus
         {
