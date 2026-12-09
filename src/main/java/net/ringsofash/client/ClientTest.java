@@ -669,13 +669,17 @@ public final class ClientTest {
             p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                     net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2400, 0, false, false));
         }));
+        // la bouche du puits, a l'air libre : c'est par la qu'on entre
         SCENES.add(new Scene("mine_haut", 120, p -> {
             p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+            net.minecraft.server.level.ServerLevel sl = p.serverLevel();
             net.minecraft.core.BlockPos b = net.ringsofash.world.GoblinMineFeature.POSES.isEmpty()
-                    ? net.ringsofash.world.GoblinMineFeature.creuserPourTest(p.serverLevel(), 320, 96)
+                    ? net.ringsofash.world.GoblinMineFeature.creuserPourTest(sl, 320, 96)
                     : net.ringsofash.world.GoblinMineFeature.POSES.get(0);
-            p.teleportTo(p.serverLevel(), b.getX() + 0.5, b.getY() + 48.0, b.getZ() + 0.5,
-                    java.util.Set.of(), 35F, 60F);
+            int px = b.getX() + net.ringsofash.world.GoblinMineFeature.decalagePuits(), pz = b.getZ();
+            int sol = sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG, px, pz);
+            log("bouche du puits attendue en " + px + " " + sol + " " + pz);
+            p.teleportTo(sl, px + 5.5, sol + 4.0, pz + 5.5, java.util.Set.of(), -135F, 40F);
             p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                     net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2400, 0, false, false));
         }));

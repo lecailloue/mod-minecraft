@@ -363,11 +363,16 @@ public class GoblinMineFeature extends Feature<NoneFeatureConfiguration> {
         }
     }
 
+    /** de combien le puits d'entree est decale du centre : l'autotest a besoin de le viser */
+    public static int decalagePuits() {
+        return (int) Math.round(rayonA(ETAGES[ETAGES.length - 1]) - 2);
+    }
+
     /** le puits d'entree, qui s'arrete au sol a son propre aplomb */
     private void puits(int cx, int yHaut, int cz) {
         // il descend au-dessus de la galerie du haut, et s'arrete un bloc plus haut qu'elle :
         // creuse jusqu'a son niveau, il perçait le plancher sur lequel il faut arriver.
-        int px = cx + (int) Math.round(rayonA(ETAGES[ETAGES.length - 1]) - 2), pz = cz;
+        int px = cx + decalagePuits(), pz = cz;
         int sol = l.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, px, pz) - 1;
         if (sol <= yHaut + 4) return;
         for (int y = yHaut + 1; y <= sol; y++) {
