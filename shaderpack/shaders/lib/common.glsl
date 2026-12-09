@@ -11,15 +11,13 @@
 #define SHADOW_BIAS    0.00045
 #define SHADOW_SOFT    1.4         // rayon du flou des ombres, en texels
 
-// Constantes lues par Iris pour construire les tampons.
-const int   shadowMapResolution  = 2048;
-const float shadowDistance       = 160.0;
-const bool  shadowHardwareFiltering = false;
-const float sunPathRotation      = -32.0;   // le soleil ne passe plus pile au zenith
-
-const int colortex0Format = RGBA16F;        // couleur
-const int colortex1Format = RGBA16F;        // ce qui doit rayonner (l'Oeil, les torches, le soleil)
-const int colortex2Format = RGBA16F;        // flou intermediaire
+// Iris ne lit (et ne retire) les directives « const int ...Format = RGBA16F » que
+// dans le fichier du programme lui-meme, jamais dans un #include : mises ici elles
+// arriveraient telles quelles au compilateur GLSL, pour qui RGBA16F n'existe pas,
+// et tout le pack serait refuse. Elles vivent donc dans final.fsh. Seule la finesse
+// de la carte d'ombres est reprise ici, parce que le calcul en a besoin : elle doit
+// rester egale a shadowMapResolution de final.fsh.
+#define SHADOW_RES 2048.0
 
 float luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 

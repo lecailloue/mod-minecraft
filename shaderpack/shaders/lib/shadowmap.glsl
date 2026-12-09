@@ -10,7 +10,7 @@ vec3 shadowAt(vec3 shadowPos, float bias) {
     if (shadowPos.x < 0.002 || shadowPos.x > 0.998 || shadowPos.y < 0.002 || shadowPos.y > 0.998) return vec3(1.0);
 
     float z = shadowPos.z - bias;
-    vec2 texel = vec2(1.0 / float(shadowMapResolution));
+    vec2 texel = vec2(1.0 / SHADOW_RES);
 
     vec3 sum = vec3(0.0);
     for (int x = -1; x <= 1; x++) {

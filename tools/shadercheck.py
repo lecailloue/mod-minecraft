@@ -46,6 +46,23 @@ def main():
     verbose = '-v' in sys.argv
     files = sorted(f for f in os.listdir(PACK) if f.endswith(('.vsh', '.fsh')))
     bad = 0
+
+    # Iris ne retire les directives de format que du fichier du programme : laissees
+    # dans un include elles arrivent au compilateur, pour qui RGBA16F n'existe pas.
+    libdir = os.path.join(PACK, 'lib')
+    for f in sorted(os.listdir(libdir)):
+        if FORMAT.search(open(os.path.join(libdir, f), encoding='utf-8').read()):
+            print('--- lib/%s contient une directive de format : a deplacer dans un .fsh' % f)
+            bad += 1
+
+    # la finesse de la carte d'ombres est ecrite a deux endroits : ils doivent concorder
+    res = re.search(r'const\s+int\s+shadowMapResolution\s*=\s*(\d+)',
+                    open(os.path.join(PACK, 'final.fsh'), encoding='utf-8').read())
+    sr = re.search(r'#define\s+SHADOW_RES\s+([0-9.]+)',
+                   open(os.path.join(libdir, 'common.glsl'), encoding='utf-8').read())
+    if res and sr and float(res.group(1)) != float(sr.group(1)):
+        print('--- shadowMapResolution (%s) et SHADOW_RES (%s) ne concordent pas' % (res.group(1), sr.group(1)))
+        bad += 1
     with tempfile.TemporaryDirectory() as tmp:
         for f in files:
             src = resolve(os.path.join(PACK, f))

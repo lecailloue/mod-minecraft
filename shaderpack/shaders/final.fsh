@@ -6,9 +6,19 @@
 // ============================================================================
 #include "/lib/common.glsl"
 
-#define BLOOM_STRENGTH  0.72
-#define EXPOSURE        1.12
-#define VIGNETTE        0.38
+#define BLOOM_STRENGTH  0.72  // [0.0 0.2 0.4 0.55 0.72 0.9 1.2 1.6]
+#define EXPOSURE        1.12  // [0.7 0.85 1.0 1.12 1.25 1.4 1.6]
+#define VIGNETTE        0.38  // [0.0 0.15 0.25 0.38 0.55 0.75]
+
+// Ces lignes-ci doivent rester dans un fichier de programme : Iris les lit puis les
+// retire avant de compiler, ce qu'il ne fait pas dans un #include.
+const int   shadowMapResolution     = 2048;    // [512 1024 2048 4096] egal a SHADOW_RES de lib/common.glsl
+const float shadowDistance          = 160.0;   // [64.0 96.0 128.0 160.0 224.0 320.0]
+const bool  shadowHardwareFiltering = false;
+const float sunPathRotation         = -32.0;   // [-50.0 -40.0 -32.0 -20.0 0.0 20.0 32.0]
+const int colortex0Format = RGBA16F;           // couleur
+const int colortex1Format = RGBA16F;           // ce qui doit rayonner (l'Oeil, les torches, le soleil)
+const int colortex2Format = RGBA16F;           // flou intermediaire
 
 uniform sampler2D colortex0;
 uniform sampler2D colortex1;
