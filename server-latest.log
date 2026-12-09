@@ -1,0 +1,457 @@
+[09Dec2026 17:30:37.804] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeclientdev, --version, 21.1.243, --assetIndex, 17, --assetsDir, /home/runner/.gradle/caches/neoformruntime/assets, --gameDir, ., --fml.fmlVersion, 4.0.43, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.243, --fml.neoFormVersion, 20240808.144430]
+[09Dec2026 17:30:37.807] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[09Dec2026 17:30:37.808] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1020-azure
+[09Dec2026 17:30:37.882] [main/INFO] [net.neoforged.fml.loading.ImmediateWindowHandler/]: Loading ImmediateWindowProvider fmlearlywindow
+[09Dec2026 17:30:38.058] [main/INFO] [EARLYDISPLAY/]: Trying GL version 4.6
+[09Dec2026 17:30:38.944] [main/INFO] [EARLYDISPLAY/]: Requested GL version 4.6 got version 4.6
+[09Dec2026 17:30:39.008] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.2+mixin.0.8.7/2af2f021d8e02a0220dc27a7a72b4666d66d44ca/sponge-mixin-0.15.2+mixin.0.8.7.jar%23126!/ Service=ModLauncher Env=CLIENT
+[09Dec2026 17:30:39.085] [pool-2-thread-1/INFO] [EARLYDISPLAY/]: GL info: llvmpipe (LLVM 22.1.2, 256 bits) GL version 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1, Mesa
+[09Dec2026 17:30:39.270] [main/INFO] [net.neoforged.fml.loading.moddiscovery.locators.JarInJarDependencyLocator/]: Found 2 dependencies adding them to mods collection
+[09Dec2026 17:30:39.272] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Les Anneaux de Cendre 0.1.0 (ringsofash)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.243 (neoforge)
+[09Dec2026 17:30:39.816] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[09Dec2026 17:30:39.820] [main/INFO] [cpw.mods.modlauncher.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeclientdev' with arguments [--version, 21.1.243, --gameDir, ., --assetsDir, /home/runner/.gradle/caches/neoformruntime/assets, --assetIndex, 17]
+[09Dec2026 17:30:41.169] [Datafixer Bootstrap/INFO] [com.mojang.datafixers.DataFixerBuilder/]: 229 Datafixer optimizations took 285 milliseconds
+[09Dec2026 17:30:41.359] [pool-7-thread-1/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.3).
+[09Dec2026 17:30:45.193] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[09Dec2026 17:30:45.195] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[09Dec2026 17:30:45.198] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[09Dec2026 17:30:45.200] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[09Dec2026 17:30:45.201] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[09Dec2026 17:30:45.356] [Render thread/WARN] [net.minecraft.server.packs.VanillaPackResourcesBuilder/]: Assets URL 'union:/home/runner/work/mod-minecraft/mod-minecraft/build/moddev/artifacts/neoforge-21.1.243.jar%23177!/assets/.mcassetsroot' uses unexpected schema
+[09Dec2026 17:30:45.357] [Render thread/WARN] [net.minecraft.server.packs.VanillaPackResourcesBuilder/]: Assets URL 'union:/home/runner/work/mod-minecraft/mod-minecraft/build/moddev/artifacts/neoforge-21.1.243.jar%23177!/data/.mcassetsroot' uses unexpected schema
+[09Dec2026 17:30:45.379] [Render thread/INFO] [com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService/]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[09Dec2026 17:30:45.390] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Setting user: Dev
+[09Dec2026 17:30:45.509] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Backend library: LWJGL version 3.3.3+5
+[09Dec2026 17:30:45.833] [modloading-worker-0/INFO] [net.neoforged.neoforge.common.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.243, for MC 1.21.1
+[09Dec2026 17:30:46.920] [Render thread/INFO] [net.neoforged.neoforge.gametest.GameTestHooks/]: Enabled Gametest Namespaces: []
+[09Dec2026 17:30:47.109] [Render thread/ERROR] [com.mojang.text2speech.Narrator/]: Error while loading the narrator
+com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
+	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:69) ~[text2speech-1.17.9.jar%23110!/:?]
+	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23110!/:?]
+	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23110!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:21) ~[neoforge-21.1.243.jar%23177!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.243.jar%23177!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:214) ~[neoforge-21.1.243.jar%23177!/:?]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
+	at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.43.jar%23134!/:4.0]
+	at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.43.jar%23134!/:4.0]
+	at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.43.jar%23134!/:4.0]
+	at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.43.jar%23134!/:4.0]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?]
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?]
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
+	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?]
+Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+libflite.so: cannot open shared object file: No such file or directory
+libflite.so: cannot open shared object file: No such file or directory
+Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/mod-minecraft/mod-minecraft/build/classes/java/main:/home/runner/work/mod-minecraft/mod-minecraft/build/resources/main:/home/runner/work/mod-minecraft/mod-minecraft/build/moddev/artifacts/neoforge-21.1.243.jar:/home/runner/work/mod-minecraft/mod-minecraft/build/moddev/artifacts/neoforge-21.1.243-client-extra-aka-minecraft-resources.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/DevLaunch/1.0.2/2e0e9a67793d5bfdedee4f9ea00934dbf3f2e22d/DevLaunch-1.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/earlydisplay/4.0.43/3a941fcf258b5a7dde0445377a7206a55d11630d/earlydisplay-4.0.43.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/loader/4.0.43/fb10b7bf2f568a9676ad8b426b19c23badbbd98a/loader-4.0.43.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.accesstransformers/at-modlauncher/10.0.1/5aba50202aceead086bc09fbc2751c9f05cb4890/at-modlauncher-10.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/accesstransformers/10.0.1/fd83b5725f76eae9115e9355fa1c456a6a441400/accesstransformers-10.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/bus/8.0.5/5b2d33285ab5d1554e9798ad98c40d6ea3868bd5/bus-8.0.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/coremods/7.0.3/9147e6f638b4272b3bd5fc8f92ad37802512c6c/coremods-7.0.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/modlauncher/11.0.5/b8f0d49294f733fdb6173931b263553e943dc950/modlauncher-11.0.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/mergetool/2.0.0/52fe1949be64e3303aabaaa21e315f551db9c9f4/mergetool-2.0.0-api.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.electronwill.night-config/toml/3.8.3/90b2fd6efcb4a7d5b9810cf78f9d824994d717f2/toml-3.8.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.electronwill.night-config/core/3.8.3/b442a95f09e349927f5a945ecb594455870fcf4f/core-3.8.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarSelector/0.4.1/fb3cc7a58af22ad2880adb98af6d518128c47dae/JarJarSelector-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarMetadata/0.4.1/f8da03683dc81694556dc3e177c5e3bb77ae6fcb/JarJarMetadata-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.maven/maven-artifact/3.8.5/4433f50c07debefaed0553bd0068f4f48d449313/maven-artifact-3.8.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.jodah/typetools/0.6.3/a01aaa6ddaea9ec07ec4f209487b7a46a526283a/typetools-0.6.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.minecrell/terminalconsoleappender/1.3.0/b562e9bb61235c9520e26282cdee71f8f802d1fc/terminalconsoleappender-1.3.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.2+mixin.0.8.7/2af2f021d8e02a0220dc27a7a72b4666d66d44ca/sponge-mixin-0.15.2+mixin.0.8.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.openjdk.nashorn/nashorn-core/15.4/f67f5ffaa5f5130cf6fb9b133da00c7df3b532a5/nashorn-core-15.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-lang3/3.14.0/1ed471194b02f2c6cb734a0cd6f6f107c673afae/commons-lang3-3.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/bootstraplauncher/2.0.2/1a2d076cbc33b0520cbacd591224427b2a20047d/bootstraplauncher-2.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/securejarhandler/3.0.8/c0ef95cecd8699a0449053ac7d9c160748d902cd/securejarhandler-3.0.8.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-commons/9.10.1/4229e4c55fd8e01c23f9fe9884075cc628aacc50/asm-commons-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-util/9.10.1/7bb9d450e8d4cbf9f9e04096c44bbfe7fba80b15/asm-util-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-analysis/9.10.1/8d49f14d51f632cb1d87c88d1ceaf50db0d8af1b/asm-analysis-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-tree/9.10.1/e244332a17564c1d1572449399a842de35881be2/asm-tree-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm/9.10.1/ada2141c0cc52ee8f5c48cd5fa4ce0e794f22236/asm-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarFileSystems/0.4.1/78f59f89defcd032ed788b151ca6a0d40ace796a/JarJarFileSystems-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.sf.jopt-simple/jopt-simple/5.0.4/4fdac2fbe92dfad86aa6e9301736f6b4342a3f5c/jopt-simple-5.0.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-io/commons-io/2.15.1/f11560da189ab563a5c8e351941415430e9304ea/commons-io-2.15.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/logging/1.2.7/24cb95ffb0e3433fd6e844c04e68009e504ca1c0/logging-1.2.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-slf4j2-impl/2.22.1/d7e6693c2606cb7e7335047d7bb96dec52db5665/log4j-slf4j2-impl-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-core/2.22.1/7183a25510a02ad00cc6a95d3b3d2a7d3c5a8dc4/log4j-core-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-api/2.22.1/bea6fede6328fabafd7e68363161a7ea6605abd1/log4j-api-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/guava/32.1.2-jre/5e64ec7e056456bef3a4bc4c6fdaef71e8ab6318/guava-32.1.2-jre.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.gson/gson/2.10.1/b3add478d4382b78ea20b1671390a858002feb6c/gson-2.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.slf4j/slf4j-api/2.0.9/7cf2726fdcfbc8610f9a71fb3ed639871f315340/slf4j-api-2.0.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.antlr/antlr4-runtime/4.13.1/17125bae1d965624e265ef49552f6465a2bfa307/antlr4-runtime-4.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.minecraftforge/srgutils/0.4.15/ca408b131759478f164e010fae0d73997e125fb5/srgutils-0.4.15.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.codehaus.plexus/plexus-utils/3.3.0/cf43b5391de623b36fe066a21127baef82c64022/plexus-utils-3.3.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jline/jline-reader/3.20.0/8f15415b022a25b473e8e16c28ae913186ffb9c4/jline-reader-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.machinezoo.noexception/noexception/1.7.1/b65330c98e38a1f915fa54a6e5eca496505e3f0a/noexception-1.7.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.github.oshi/oshi-core/6.4.10/b1d8ab82d11d92fd639b56d639f8f46f739dd5fa/oshi-core-6.4.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.1/1dcf1de382a0bf95a3d8b0849546c88bac1292c9/failureaccess-1.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.ibm.icu/icu4j/73.2/61ad4ef7f9131fcf6d25c34b817f90d6da06c9e9/icu4j-73.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/authlib/6.0.54/de8bc95660e1b2fe8793fd427a7a10dcec5b3ea7/authlib-6.0.54.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/blocklist/1.0.10/5c685c5ffa94c4cd39496c7184c1d122e515ecef/blocklist-1.0.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/brigadier/1.3.10/d15b53a14cf20fdcaa98f731af5dda654452c010/brigadier-1.3.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/datafixerupper/8.0.16/67d4de6d7f95d89bcf5862995fb854ebaec02a34/datafixerupper-8.0.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/patchy/2.2.10/da05971b07cbb379d002cf7eaec6a2048211fefc/patchy-2.2.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/text2speech/1.17.9/3cad216e3a7f0c19b4b394388bc9ffc446f13b14/text2speech-1.17.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-codec/commons-codec/1.16.0/4e3eb3d79888d76b54e28b350915b5dc3919c9de/commons-codec-1.16.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-logging/commons-logging/1.2/4bfc12adfe4842bf07b657f0369c4cb522955686/commons-logging-1.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-buffer/4.1.97.Final/f8f3d8644afa5e6e1a40a3a6aeb9d9aa970ecb4f/netty-buffer-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec/4.1.97.Final/384ba4d75670befbedb45c4d3b497a93639c206d/netty-codec-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-common/4.1.97.Final/7cceacaf11df8dc63f23d0fb58e9d4640fc88404/netty-common-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-handler/4.1.97.Final/abb86c6906bf512bf2b797a41cd7d2e8d3cd7c36/netty-handler-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-resolver/4.1.97.Final/cec8348108dc76c47cf87c669d514be52c922144/netty-resolver-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-epoll/4.1.97.Final/795da37ded759e862457a82d9d92c4d39ce8ecee/netty-transport-classes-epoll-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-unix-common/4.1.97.Final/d469d84265ab70095b01b40886cabdd433b6e664/netty-transport-native-unix-common-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport/4.1.97.Final/f37380d23c9bb079bc702910833b2fd532c9abd0/netty-transport-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/it.unimi.dsi/fastutil/8.5.12/c24946d46824bd528054bface3231d2ecb7e95e8/fastutil-8.5.12.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna-platform/5.14.0/28934d48aed814f11e4c584da55c49fa7032b31b/jna-platform-5.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna/5.14.0/67bf3eaea4f0718cb376a181a629e5f88fa1c9dd/jna-5.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-compress/1.26.0/659feffdd12280201c8aacb8f7be94f9a883c824/commons-compress-1.26.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.httpcomponents/httpclient/4.5.13/e5f6cae5ca7ecaac1ec2827a9e2d65ae2869cada/httpclient-4.5.13.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.httpcomponents/httpcore/4.4.16/51cf043c87253c9f58b539c9f7e44c8894223850/httpcore-4.4.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jcraft/jorbis/0.0.17/8872d22b293e8f5d7d56ff92be966e6dc28ebdc6/jorbis-0.0.17.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.joml/joml/1.10.5/22566d58af70ad3d72308bab63b8339906deb649/joml-1.10.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/a0db6c84a8becc8ca05f9dbfa985edc348a824c7/lwjgl-freetype-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/149070a5480900347071b7074779531f25a6e3dc/lwjgl-freetype-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/efa1eb78c5ccd840e9f329717109b5e892d72f8e/lwjgl-glfw-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/a03684c5e4b1b1dbbe0d29dbbdc27b985b6840f2/lwjgl-glfw-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/b543467b7ff3c6920539a88ee602d34098628be5/lwjgl-jemalloc-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/4f86728bf449b1dd61251c4e0ac01df1389cb51e/lwjgl-jemalloc-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/daada81ceb5fc0c291fbfdd4433cb8d9423577f2/lwjgl-openal-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/3037360cc4595079bea240af250b6d1a527e0905/lwjgl-openal-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/2f6b0147078396a58979125a4c947664e98293a/lwjgl-opengl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/62c70a4b00ca5391882b0f4b787c1588d24f1c86/lwjgl-opengl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/25dd6161988d7e65f71d5065c99902402ee32746/lwjgl-stb-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/fd1271ccd9d85eff2fa31f3fd543e02ccfaf5041/lwjgl-stb-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/82d755ca94b102e9ca77283b9e2dc46d1b15fbe5/lwjgl-tinyfd-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/d8d58daa0c3e5fd906fee96f5fddbcbc07cc308b/lwjgl-tinyfd-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/29589b5f87ed335a6c7e7ee6a5775f81f97ecb84/lwjgl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/1713758e3660ba66e1e954396fd18126038b33c0/lwjgl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lz4/lz4-java/1.8.0/4b986a99445e49ea5fbf5d149c4b63f6ed6c6780/lz4-java-1.8.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jline/jline-terminal/3.20.0/d0ddcc708ddf527a3454c941b7b9225cc83a15ff/jline-terminal-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.1.97.Final/5514744c588190ffda076b35a9b8c9f24946a960/netty-transport-native-epoll-4.1.97.Final-linux-aarch_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.1.97.Final/54188f271e388e7f313aea995e82f58ce2cdb809/netty-transport-native-epoll-4.1.97.Final-linux-x86_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/b421526c5f297295adef1c886e5246c39d4ac629/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.findbugs/jsr305/3.0.2/25ea2e8b0c338a877313bd4672d3fe056ea78f0d/jsr305-3.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.checkerframework/checker-qual/3.33.0/de2b60b62da487644fc11f734e73c8b0b431238f/checker-qual-3.33.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.errorprone/error_prone_annotations/2.18.0/89b684257096f548fa39a7df9fdaa409d4d4df91/error_prone_annotations-2.18.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.j2objc/j2objc-annotations/2.8/c85270e307e7b822f1086b93689124b89768e273/j2objc-annotations-2.8.jar)
+	at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:325) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)]
+	at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)]
+	at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)]
+	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23110!/:?]
+	... 23 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.Native.open(Native Method) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:213) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23110!/:?]
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23110!/:?]
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23110!/:?]
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:21) ~[neoforge-21.1.243.jar%23177!/:?]
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.243.jar%23177!/:?]
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:214) ~[neoforge-21.1.243.jar%23177!/:?]
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
+		at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.43.jar%23134!/:4.0]
+		at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.43.jar%23134!/:4.0]
+		at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.43.jar%23134!/:4.0]
+		at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.43.jar%23134!/:4.0]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?]
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?]
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?]
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
+		at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?]
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.Native.open(Native Method) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:226) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23110!/:?]
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23110!/:?]
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23110!/:?]
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:21) ~[neoforge-21.1.243.jar%23177!/:?]
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.243.jar%23177!/:?]
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:214) ~[neoforge-21.1.243.jar%23177!/:?]
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
+		at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.43.jar%23134!/:4.0]
+		at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.43.jar%23134!/:4.0]
+		at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.43.jar%23134!/:4.0]
+		at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.43.jar%23134!/:4.0]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?]
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?]
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?]
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
+		at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?]
+	Suppressed: java.io.IOException: Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/mod-minecraft/mod-minecraft/build/classes/java/main:/home/runner/work/mod-minecraft/mod-minecraft/build/resources/main:/home/runner/work/mod-minecraft/mod-minecraft/build/moddev/artifacts/neoforge-21.1.243.jar:/home/runner/work/mod-minecraft/mod-minecraft/build/moddev/artifacts/neoforge-21.1.243-client-extra-aka-minecraft-resources.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/DevLaunch/1.0.2/2e0e9a67793d5bfdedee4f9ea00934dbf3f2e22d/DevLaunch-1.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/earlydisplay/4.0.43/3a941fcf258b5a7dde0445377a7206a55d11630d/earlydisplay-4.0.43.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/loader/4.0.43/fb10b7bf2f568a9676ad8b426b19c23badbbd98a/loader-4.0.43.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.accesstransformers/at-modlauncher/10.0.1/5aba50202aceead086bc09fbc2751c9f05cb4890/at-modlauncher-10.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/accesstransformers/10.0.1/fd83b5725f76eae9115e9355fa1c456a6a441400/accesstransformers-10.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/bus/8.0.5/5b2d33285ab5d1554e9798ad98c40d6ea3868bd5/bus-8.0.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/coremods/7.0.3/9147e6f638b4272b3bd5fc8f92ad37802512c6c/coremods-7.0.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/modlauncher/11.0.5/b8f0d49294f733fdb6173931b263553e943dc950/modlauncher-11.0.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/mergetool/2.0.0/52fe1949be64e3303aabaaa21e315f551db9c9f4/mergetool-2.0.0-api.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.electronwill.night-config/toml/3.8.3/90b2fd6efcb4a7d5b9810cf78f9d824994d717f2/toml-3.8.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.electronwill.night-config/core/3.8.3/b442a95f09e349927f5a945ecb594455870fcf4f/core-3.8.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarSelector/0.4.1/fb3cc7a58af22ad2880adb98af6d518128c47dae/JarJarSelector-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarMetadata/0.4.1/f8da03683dc81694556dc3e177c5e3bb77ae6fcb/JarJarMetadata-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.maven/maven-artifact/3.8.5/4433f50c07debefaed0553bd0068f4f48d449313/maven-artifact-3.8.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.jodah/typetools/0.6.3/a01aaa6ddaea9ec07ec4f209487b7a46a526283a/typetools-0.6.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.minecrell/terminalconsoleappender/1.3.0/b562e9bb61235c9520e26282cdee71f8f802d1fc/terminalconsoleappender-1.3.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.2+mixin.0.8.7/2af2f021d8e02a0220dc27a7a72b4666d66d44ca/sponge-mixin-0.15.2+mixin.0.8.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.openjdk.nashorn/nashorn-core/15.4/f67f5ffaa5f5130cf6fb9b133da00c7df3b532a5/nashorn-core-15.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-lang3/3.14.0/1ed471194b02f2c6cb734a0cd6f6f107c673afae/commons-lang3-3.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/bootstraplauncher/2.0.2/1a2d076cbc33b0520cbacd591224427b2a20047d/bootstraplauncher-2.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/securejarhandler/3.0.8/c0ef95cecd8699a0449053ac7d9c160748d902cd/securejarhandler-3.0.8.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-commons/9.10.1/4229e4c55fd8e01c23f9fe9884075cc628aacc50/asm-commons-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-util/9.10.1/7bb9d450e8d4cbf9f9e04096c44bbfe7fba80b15/asm-util-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-analysis/9.10.1/8d49f14d51f632cb1d87c88d1ceaf50db0d8af1b/asm-analysis-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-tree/9.10.1/e244332a17564c1d1572449399a842de35881be2/asm-tree-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm/9.10.1/ada2141c0cc52ee8f5c48cd5fa4ce0e794f22236/asm-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarFileSystems/0.4.1/78f59f89defcd032ed788b151ca6a0d40ace796a/JarJarFileSystems-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.sf.jopt-simple/jopt-simple/5.0.4/4fdac2fbe92dfad86aa6e9301736f6b4342a3f5c/jopt-simple-5.0.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-io/commons-io/2.15.1/f11560da189ab563a5c8e351941415430e9304ea/commons-io-2.15.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/logging/1.2.7/24cb95ffb0e3433fd6e844c04e68009e504ca1c0/logging-1.2.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-slf4j2-impl/2.22.1/d7e6693c2606cb7e7335047d7bb96dec52db5665/log4j-slf4j2-impl-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-core/2.22.1/7183a25510a02ad00cc6a95d3b3d2a7d3c5a8dc4/log4j-core-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-api/2.22.1/bea6fede6328fabafd7e68363161a7ea6605abd1/log4j-api-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/guava/32.1.2-jre/5e64ec7e056456bef3a4bc4c6fdaef71e8ab6318/guava-32.1.2-jre.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.gson/gson/2.10.1/b3add478d4382b78ea20b1671390a858002feb6c/gson-2.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.slf4j/slf4j-api/2.0.9/7cf2726fdcfbc8610f9a71fb3ed639871f315340/slf4j-api-2.0.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.antlr/antlr4-runtime/4.13.1/17125bae1d965624e265ef49552f6465a2bfa307/antlr4-runtime-4.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.minecraftforge/srgutils/0.4.15/ca408b131759478f164e010fae0d73997e125fb5/srgutils-0.4.15.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.codehaus.plexus/plexus-utils/3.3.0/cf43b5391de623b36fe066a21127baef82c64022/plexus-utils-3.3.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jline/jline-reader/3.20.0/8f15415b022a25b473e8e16c28ae913186ffb9c4/jline-reader-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.machinezoo.noexception/noexception/1.7.1/b65330c98e38a1f915fa54a6e5eca496505e3f0a/noexception-1.7.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.github.oshi/oshi-core/6.4.10/b1d8ab82d11d92fd639b56d639f8f46f739dd5fa/oshi-core-6.4.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.1/1dcf1de382a0bf95a3d8b0849546c88bac1292c9/failureaccess-1.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.ibm.icu/icu4j/73.2/61ad4ef7f9131fcf6d25c34b817f90d6da06c9e9/icu4j-73.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/authlib/6.0.54/de8bc95660e1b2fe8793fd427a7a10dcec5b3ea7/authlib-6.0.54.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/blocklist/1.0.10/5c685c5ffa94c4cd39496c7184c1d122e515ecef/blocklist-1.0.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/brigadier/1.3.10/d15b53a14cf20fdcaa98f731af5dda654452c010/brigadier-1.3.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/datafixerupper/8.0.16/67d4de6d7f95d89bcf5862995fb854ebaec02a34/datafixerupper-8.0.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/patchy/2.2.10/da05971b07cbb379d002cf7eaec6a2048211fefc/patchy-2.2.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/text2speech/1.17.9/3cad216e3a7f0c19b4b394388bc9ffc446f13b14/text2speech-1.17.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-codec/commons-codec/1.16.0/4e3eb3d79888d76b54e28b350915b5dc3919c9de/commons-codec-1.16.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-logging/commons-logging/1.2/4bfc12adfe4842bf07b657f0369c4cb522955686/commons-logging-1.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-buffer/4.1.97.Final/f8f3d8644afa5e6e1a40a3a6aeb9d9aa970ecb4f/netty-buffer-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec/4.1.97.Final/384ba4d75670befbedb45c4d3b497a93639c206d/netty-codec-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-common/4.1.97.Final/7cceacaf11df8dc63f23d0fb58e9d4640fc88404/netty-common-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-handler/4.1.97.Final/abb86c6906bf512bf2b797a41cd7d2e8d3cd7c36/netty-handler-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-resolver/4.1.97.Final/cec8348108dc76c47cf87c669d514be52c922144/netty-resolver-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-epoll/4.1.97.Final/795da37ded759e862457a82d9d92c4d39ce8ecee/netty-transport-classes-epoll-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-unix-common/4.1.97.Final/d469d84265ab70095b01b40886cabdd433b6e664/netty-transport-native-unix-common-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport/4.1.97.Final/f37380d23c9bb079bc702910833b2fd532c9abd0/netty-transport-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/it.unimi.dsi/fastutil/8.5.12/c24946d46824bd528054bface3231d2ecb7e95e8/fastutil-8.5.12.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna-platform/5.14.0/28934d48aed814f11e4c584da55c49fa7032b31b/jna-platform-5.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna/5.14.0/67bf3eaea4f0718cb376a181a629e5f88fa1c9dd/jna-5.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-compress/1.26.0/659feffdd12280201c8aacb8f7be94f9a883c824/commons-compress-1.26.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.httpcomponents/httpclient/4.5.13/e5f6cae5ca7ecaac1ec2827a9e2d65ae2869cada/httpclient-4.5.13.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.httpcomponents/httpcore/4.4.16/51cf043c87253c9f58b539c9f7e44c8894223850/httpcore-4.4.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jcraft/jorbis/0.0.17/8872d22b293e8f5d7d56ff92be966e6dc28ebdc6/jorbis-0.0.17.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.joml/joml/1.10.5/22566d58af70ad3d72308bab63b8339906deb649/joml-1.10.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/a0db6c84a8becc8ca05f9dbfa985edc348a824c7/lwjgl-freetype-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/149070a5480900347071b7074779531f25a6e3dc/lwjgl-freetype-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/efa1eb78c5ccd840e9f329717109b5e892d72f8e/lwjgl-glfw-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/a03684c5e4b1b1dbbe0d29dbbdc27b985b6840f2/lwjgl-glfw-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/b543467b7ff3c6920539a88ee602d34098628be5/lwjgl-jemalloc-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/4f86728bf449b1dd61251c4e0ac01df1389cb51e/lwjgl-jemalloc-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/daada81ceb5fc0c291fbfdd4433cb8d9423577f2/lwjgl-openal-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/3037360cc4595079bea240af250b6d1a527e0905/lwjgl-openal-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/2f6b0147078396a58979125a4c947664e98293a/lwjgl-opengl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/62c70a4b00ca5391882b0f4b787c1588d24f1c86/lwjgl-opengl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/25dd6161988d7e65f71d5065c99902402ee32746/lwjgl-stb-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/fd1271ccd9d85eff2fa31f3fd543e02ccfaf5041/lwjgl-stb-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/82d755ca94b102e9ca77283b9e2dc46d1b15fbe5/lwjgl-tinyfd-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/d8d58daa0c3e5fd906fee96f5fddbcbc07cc308b/lwjgl-tinyfd-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/29589b5f87ed335a6c7e7ee6a5775f81f97ecb84/lwjgl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/1713758e3660ba66e1e954396fd18126038b33c0/lwjgl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lz4/lz4-java/1.8.0/4b986a99445e49ea5fbf5d149c4b63f6ed6c6780/lz4-java-1.8.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jline/jline-terminal/3.20.0/d0ddcc708ddf527a3454c941b7b9225cc83a15ff/jline-terminal-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.1.97.Final/5514744c588190ffda076b35a9b8c9f24946a960/netty-transport-native-epoll-4.1.97.Final-linux-aarch_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.1.97.Final/54188f271e388e7f313aea995e82f58ce2cdb809/netty-transport-native-epoll-4.1.97.Final-linux-x86_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/b421526c5f297295adef1c886e5246c39d4ac629/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.findbugs/jsr305/3.0.2/25ea2e8b0c338a877313bd4672d3fe056ea78f0d/jsr305-3.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.checkerframework/checker-qual/3.33.0/de2b60b62da487644fc11f734e73c8b0b431238f/checker-qual-3.33.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.errorprone/error_prone_annotations/2.18.0/89b684257096f548fa39a7df9fdaa409d4d4df91/error_prone_annotations-2.18.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.j2objc/j2objc-annotations/2.8/c85270e307e7b822f1086b93689124b89768e273/j2objc-annotations-2.8.jar)
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.Native.extractFromResourcePath(Native.java:1141) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:297) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)]
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23110!/:?]
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23110!/:?]
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23110!/:?]
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:21) ~[neoforge-21.1.243.jar%23177!/:?]
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.243.jar%23177!/:?]
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:214) ~[neoforge-21.1.243.jar%23177!/:?]
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
+		at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.43.jar%23134!/:4.0]
+		at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.43.jar%23134!/:4.0]
+		at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.43.jar%23134!/:4.0]
+		at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.43.jar%23134!/:4.0]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?]
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?]
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?]
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?]
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
+		at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?]
+[09Dec2026 17:30:47.146] [Render thread/INFO] [net.minecraft.server.packs.resources.ReloadableResourceManager/]: Reloading ResourceManager: vanilla, mod_resources, mod/neoforge, mod/ringsofash
+[09Dec2026 17:30:47.278] [Worker-Main-3/INFO] [net.minecraft.client.gui.font.providers.UnihexProvider/]: Found unifont_all_no_pua-15.1.05.hex, loading
+[09Dec2026 17:30:47.353] [Worker-Main-1/WARN] [net.minecraft.client.sounds.SoundManager/]: File ringsofash:sounds/music/hautemarche.ogg does not exist, cannot add it to event ringsofash:music.hautemarche
+[09Dec2026 17:30:47.610] [Worker-Main-3/INFO] [net.minecraft.client.gui.font.providers.UnihexProvider/]: Found unifont_jp_patch-15.1.05.hex, loading
+[09Dec2026 17:30:48.970] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='Musique de la Hautemarche', args=[]} for sound event: ringsofash:music.hautemarche
+[09Dec2026 17:30:48.975] [Render thread/WARN] [net.minecraft.client.sounds.SoundEngine/]: Missing sound for event: minecraft:item.goat_horn.play
+[09Dec2026 17:30:48.975] [Render thread/WARN] [net.minecraft.client.sounds.SoundEngine/]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
+[09Dec2026 17:30:48.997] [Render thread/ERROR] [net.minecraft.client.sounds.SoundEngine/SOUNDS]: Error starting SoundSystem. Turning off sounds & music
+java.lang.IllegalStateException: Failed to open OpenAL device
+	at TRANSFORMER/minecraft@1.21.1/com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:207) ~[neoforge-21.1.243.jar%23177!/:?]
+	at TRANSFORMER/minecraft@1.21.1/com.mojang.blaze3d.audio.Library.init(Library.java:74) ~[neoforge-21.1.243.jar%23177!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.sounds.SoundEngine.loadLibrary(SoundEngine.java:107) ~[neoforge-21.1.243.jar%23177!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.sounds.SoundEngine.reload(SoundEngine.java:99) ~[neoforge-21.1.243.jar%23177!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:130) ~[neoforge-21.1.243.jar%23177!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:44) ~[neoforge-21.1.243.jar%23177!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.SimplePreparableReloadListener.lambda$reload$1(SimplePreparableReloadListener.java:19) ~[neoforge-21.1.243.jar%23177!/:?]
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:718) ~[?:?]
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482) ~[?:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.SimpleReloadInstance.lambda$new$3(SimpleReloadInstance.java:86) ~[neoforge-21.1.243.jar%23177!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:148) ~[neoforge-21.1.243.jar%23177!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:24) ~[neoforge-21.1.243.jar%23177!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:122) ~[neoforge-21.1.243.jar%23177!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:111) ~[neoforge-21.1.243.jar%23177!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.runTick(Minecraft.java:1155) ~[neoforge-21.1.243.jar%23177!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.run(Minecraft.java:807) ~[neoforge-21.1.243.jar%23177!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:230) ~[neoforge-21.1.243.jar%23177!/:?]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
+	at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.43.jar%23134!/:4.0]
+	at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.43.jar%23134!/:4.0]
+	at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.43.jar%23134!/:4.0]
+	at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.43.jar%23134!/:4.0]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?]
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?]
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
+	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?]
+[09Dec2026 17:30:49.175] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 2048x1024x4 minecraft:textures/atlas/blocks.png-atlas
+[09Dec2026 17:30:49.207] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[09Dec2026 17:30:49.208] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[09Dec2026 17:30:49.210] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[09Dec2026 17:30:49.213] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[09Dec2026 17:30:49.221] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
+[09Dec2026 17:30:49.223] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[09Dec2026 17:30:49.224] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[09Dec2026 17:30:49.225] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+[09Dec2026 17:30:49.516] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[09Dec2026 17:30:49.520] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[09Dec2026 17:30:49.523] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[09Dec2026 17:30:49.524] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 64x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[09Dec2026 17:30:49.526] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas
+[09Dec2026 17:30:49.574] [Render thread/WARN] [net.minecraft.client.renderer.ShaderInstance/]: Shader rendertype_entity_translucent_emissive could not find sampler named Sampler2 in the specified shader program.
+[09Dec2026 17:30:49.680] [Render thread/INFO] [net.neoforged.neoforge.client.entity.animation.json.AnimationLoader/]: Loaded 0 entity animations
+[09Dec2026 17:30:54.720] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] creation du monde
+[09Dec2026 17:30:55.283] [Worker-Main-2/ERROR] [net.minecraft.world.level.storage.loot.LootDataType/]: Couldn't parse element ResourceKey[minecraft:root / minecraft:loot_table]:ringsofash:entities/boar - Failed to parse either. First: Unknown registry key in ResourceKey[minecraft:root / minecraft:loot_function_type]: minecraft:looting_enchant; Second: Not a json array: {"function":"minecraft:looting_enchant","count":{"type":"minecraft:uniform","min":0,"max":1}}
+[09Dec2026 17:30:55.502] [Render thread/INFO] [net.minecraft.world.item.crafting.RecipeManager/]: Loaded 1455 recipes
+[09Dec2026 17:30:55.629] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 1399 advancements
+[09Dec2026 17:30:56.056] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Starting integrated minecraft server version 1.21.1
+[09Dec2026 17:30:56.057] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Generating keypair
+[09Dec2026 17:31:00.786] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Preparing start region for dimension minecraft:overworld
+[09Dec2026 17:31:00.931] [progressListener/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 2%
+[09Dec2026 17:31:01.405] [progressListener/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 2%
+[09Dec2026 17:31:01.936] [progressListener/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 2%
+[09Dec2026 17:31:02.397] [progressListener/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 2%
+[09Dec2026 17:31:02.929] [progressListener/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 18%
+[09Dec2026 17:31:03.366] [progressListener/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 18%
+[09Dec2026 17:31:03.890] [progressListener/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 51%
+[09Dec2026 17:31:04.338] [progressListener/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 51%
+[09Dec2026 17:31:04.866] [progressListener/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 57%
+[09Dec2026 17:31:04.893] [Server thread/INFO] [net.neoforged.neoforge.server.permission.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[09Dec2026 17:31:04.921] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Changing view distance to 12, from 10
+[09Dec2026 17:31:04.922] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Changing simulation distance to 8, from 0
+[09Dec2026 17:31:05.231] [progressListener/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Time elapsed: 4400 ms
+[09Dec2026 17:31:05.820] [Server thread/INFO] [net.minecraft.server.players.PlayerList/]: Dev[local:E:5058d8b7] logged in with entity id 26 at (-2.5, 126.0, 0.5)
+[09Dec2026 17:31:05.891] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Dev joined the game
+[09Dec2026 17:31:06.443] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 2 advancements
+[09Dec2026 17:31:11.598] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] monde pret
+[09Dec2026 17:31:11.681] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 05_armures_decor
+[09Dec2026 17:31:14.690] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 07b_orc_3d
+[09Dec2026 17:31:18.254] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 07c_nain_3d
+[09Dec2026 17:31:21.787] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 07d_elfe_3d
+[09Dec2026 17:31:25.360] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 07e_rohan_3d
+[09Dec2026 17:31:28.914] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 07f_gondor_3d
+[09Dec2026 17:31:32.458] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 07g_roi_elfe_3d
+[09Dec2026 17:31:36.015] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 08b_orc_rouille
+[09Dec2026 17:31:39.589] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 08c_nain_rouille
+[09Dec2026 17:31:43.085] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 08d_elfe_rouille
+[09Dec2026 17:31:46.654] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 08e_rohan_rouille
+[09Dec2026 17:31:50.213] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 08f_gondor_rouille
+[09Dec2026 17:31:53.775] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 08g_roi_elfe_rouille
+[09Dec2026 17:31:57.305] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 07h_roi_nain_3d
+[09Dec2026 17:32:00.859] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 08h_roi_nain_rouille
+[09Dec2026 17:32:04.401] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 07i_chevalier_3d
+[09Dec2026 17:32:07.947] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 07j_nazgul_3d
+[09Dec2026 17:32:11.485] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 07k_mithril_3d
+[09Dec2026 17:32:15.036] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 08j_chevalier_rouille
+[09Dec2026 17:32:18.621] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 09h_pieds
+[09Dec2026 17:32:22.193] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 08i_variantes_rouille
+[09Dec2026 17:32:25.688] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 06_support_invisible
+[09Dec2026 17:32:29.242] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene sousbois_1_foret
+[09Dec2026 17:32:29.623] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] sousbois_1_foret en -147 107 -61
+[09Dec2026 17:32:36.335] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene sousbois_2_sol
+[09Dec2026 17:32:36.336] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] sousbois_2_sol en -147 107 -61
+[09Dec2026 17:32:43.358] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene sousbois_3_clairiere
+[09Dec2026 17:32:43.359] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] sousbois_3_clairiere en -147 107 -61
+[09Dec2026 17:32:50.393] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene sousbois_4_prairie
+[09Dec2026 17:32:50.394] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] sousbois_4_prairie en -113 99 111
+[09Dec2026 17:32:57.502] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene sousbois_5_pre_sol
+[09Dec2026 17:32:57.504] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] sousbois_5_pre_sol en -113 99 111
+[09Dec2026 17:33:04.528] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene contrat_1_panneau_edoras
+[09Dec2026 17:33:06.623] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene contrat_2_panneau_comte
+[09Dec2026 17:33:08.655] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene contrat_3_panneau_fondcombe
+[09Dec2026 17:33:10.654] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene contrat_4_journal
+[09Dec2026 17:33:12.778] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene contrat_5_cache_tour_chargement
+[09Dec2026 17:33:13.500] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 0 8
+[09Dec2026 17:33:15.312] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [CACHE] cor_guetteur batie en BlockPos{x=352, y=118, z=840}
+[09Dec2026 17:33:25.299] [Server thread/WARN] [net.minecraft.server.MinecraftServer/]: Can't keep up! Is the server overloaded? Running 12503ms or 250 ticks behind
+[09Dec2026 17:33:42.750] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene contrat_5_cache_tour
+[09Dec2026 17:33:42.752] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] contrat_5_cache_tour en BlockPos{x=360, y=120, z=840}
+[09Dec2026 17:33:54.786] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene contrat_6_cache_cairn_chargement
+[09Dec2026 17:33:55.505] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 10 10
+[09Dec2026 17:33:55.642] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 2 10
+[09Dec2026 17:33:55.800] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 14 0
+[09Dec2026 17:33:55.854] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 7 1
+[09Dec2026 17:33:55.957] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 13 1
+[09Dec2026 17:33:55.995] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 10 10
+[09Dec2026 17:33:56.150] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 2 13
+[09Dec2026 17:33:56.183] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 2 13
+[09Dec2026 17:33:56.254] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 2 10
+[09Dec2026 17:33:56.347] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 10 2
+[09Dec2026 17:33:56.385] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 6 15
+[09Dec2026 17:33:56.390] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 5 9
+[09Dec2026 17:33:56.428] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 10 5
+[09Dec2026 17:33:56.463] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 11 5
+[09Dec2026 17:33:56.562] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 15 9
+[09Dec2026 17:33:56.603] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 10 10
+[09Dec2026 17:33:56.662] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 15 11
+[09Dec2026 17:33:56.782] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 10 15
+[09Dec2026 17:33:57.686] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [CACHE] clef_runique batie en BlockPos{x=-486, y=73, z=-337}
+[09Dec2026 17:34:04.535] [Server thread/WARN] [net.minecraft.server.MinecraftServer/]: Can't keep up! Is the server overloaded? Running 9738ms or 194 ticks behind
+[09Dec2026 17:34:24.847] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene contrat_6_cache_cairn
+[09Dec2026 17:34:24.851] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 10 10
+[09Dec2026 17:34:24.852] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] contrat_6_cache_cairn en BlockPos{x=-470, y=70, z=-342}
+[09Dec2026 17:34:36.931] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene contrat_7_caveau_chargement
+[09Dec2026 17:34:36.946] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 0 8
+[09Dec2026 17:35:06.980] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene contrat_7_caveau
+[09Dec2026 17:35:06.980] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] contrat_7_caveau en BlockPos{x=352, y=115, z=840}
+[09Dec2026 17:35:19.080] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene cite_01_hobbiteville_chargement
+[09Dec2026 17:35:19.381] [worldgen/INFO] [net.ringsofash.RingsOfAsh/]: [CROQUIS] maisonhobbit 66x17x46 en -889,78,-128
+[09Dec2026 17:35:26.849] [Server thread/WARN] [net.minecraft.server.MinecraftServer/]: Can't keep up! Is the server overloaded? Running 7752ms or 155 ticks behind
+[09Dec2026 17:35:32.206] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [ANCIEN] comte : ancien pose en BlockPos{x=-800, y=71, z=-40}
+[09Dec2026 17:35:54.098] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene cite_01_hobbiteville
+[09Dec2026 17:35:54.102] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] cite 01_hobbiteville en -800 72 -40
+[09Dec2026 17:36:07.138] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene cite_02_fondcombe_chargement
+[09Dec2026 17:36:19.805] [Server thread/WARN] [net.minecraft.server.MinecraftServer/]: Can't keep up! Is the server overloaded? Running 12658ms or 253 ticks behind
+[09Dec2026 17:36:24.956] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [ANCIEN] fondcombe : ancien pose en BlockPos{x=-1296, y=89, z=-295}
+[09Dec2026 17:36:42.176] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene cite_02_fondcombe
+[09Dec2026 17:36:42.177] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] cite 02_fondcombe en -1298 88 -295
+[09Dec2026 17:36:55.290] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene cite_03_edoras_chargement
+[09Dec2026 17:37:02.928] [Server thread/WARN] [net.minecraft.server.MinecraftServer/]: Can't keep up! Is the server overloaded? Running 7631ms or 152 ticks behind
+[09Dec2026 17:37:07.734] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [ANCIEN] edoras : ancien pose en BlockPos{x=352, y=103, z=1180}
+[09Dec2026 17:37:30.265] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene cite_03_edoras
+[09Dec2026 17:37:30.267] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] cite 03_edoras en 352 72 1180
+[09Dec2026 17:37:43.298] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene cite_04_minas_tirith_chargement
+[09Dec2026 17:37:53.575] [Server thread/WARN] [net.minecraft.server.MinecraftServer/]: Can't keep up! Is the server overloaded? Running 10229ms or 204 ticks behind
+[09Dec2026 17:38:02.957] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [ANCIEN] minas_terith : ancien pose en BlockPos{x=480, y=196, z=1855}
+[09Dec2026 17:38:18.340] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene cite_04_minas_tirith
+[09Dec2026 17:38:18.340] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] cite 04_minas_tirith en 480 68 1855
+[09Dec2026 17:38:31.398] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene cite_05_gouffre_de_helm_chargement
+[09Dec2026 17:38:39.105] [Server thread/WARN] [net.minecraft.server.MinecraftServer/]: Can't keep up! Is the server overloaded? Running 7659ms or 153 ticks behind
+[09Dec2026 17:38:50.671] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [ANCIEN] gouffre_de_helm : ancien pose en BlockPos{x=-39, y=82, z=1150}
+[09Dec2026 17:39:06.435] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene cite_05_gouffre_de_helm
+[09Dec2026 17:39:06.435] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] cite 05_gouffre_de_helm en -40 82 1150
+[09Dec2026 17:39:19.485] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene cite_06_orthanc_chargement
+[09Dec2026 17:39:23.917] [Server thread/WARN] [net.minecraft.server.MinecraftServer/]: Can't keep up! Is the server overloaded? Running 4420ms or 88 ticks behind
+[09Dec2026 17:39:54.591] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene cite_06_orthanc
+[09Dec2026 17:39:54.592] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] cite 06_orthanc en 308 72 745
+[09Dec2026 17:40:07.646] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene cite_07_esgaroth_chargement
+[09Dec2026 17:40:16.078] [Server thread/WARN] [net.minecraft.server.MinecraftServer/]: Can't keep up! Is the server overloaded? Running 8381ms or 167 ticks behind
+[09Dec2026 17:40:18.601] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [ANCIEN] esgaroth : ancien pose en BlockPos{x=1220, y=78, z=-870}
+[09Dec2026 17:40:42.696] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene cite_07_esgaroth
+[09Dec2026 17:40:42.700] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] cite 07_esgaroth en 1220 75 -870
+[09Dec2026 17:40:55.750] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene cite_08_argonath_chargement
+[09Dec2026 17:41:07.402] [Server thread/WARN] [net.minecraft.server.MinecraftServer/]: Can't keep up! Is the server overloaded? Running 11605ms or 232 ticks behind
+[09Dec2026 17:41:30.736] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene cite_08_argonath
+[09Dec2026 17:41:30.737] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] cite 08_argonath en -310 63 -480
+[09Dec2026 17:41:43.804] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene cite_09_minas_morgul_chargement
+[09Dec2026 17:41:52.676] [Server thread/WARN] [net.minecraft.server.MinecraftServer/]: Can't keep up! Is the server overloaded? Running 8830ms or 176 ticks behind
+[09Dec2026 17:42:18.841] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene cite_09_minas_morgul
+[09Dec2026 17:42:18.841] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] cite 09_minas_morgul en 1368 78 1608
+[09Dec2026 17:42:31.885] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene cite_10_barad_dur_chargement
+[09Dec2026 17:42:36.865] [Server thread/WARN] [net.minecraft.server.MinecraftServer/]: Can't keep up! Is the server overloaded? Running 4968ms or 99 ticks behind
+[09Dec2026 17:43:06.939] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene cite_10_barad_dur
+[09Dec2026 17:43:06.940] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] cite 10_barad_dur en 1712 82 1742
+[09Dec2026 17:43:19.984] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene sousbois_6_abeilles
+[09Dec2026 17:43:26.060] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene troll_taniere0
+[09Dec2026 17:43:26.061] [Render thread/ERROR] [net.minecraft.client.OptionInstance/]: Illegal option value 16.0 for translation{key='options.gamma', args=[]}
+[09Dec2026 17:43:31.755] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] aucun nid d'abeilles autour du spawn
+[09Dec2026 17:43:31.756] [Server thread/WARN] [net.minecraft.server.MinecraftServer/]: Can't keep up! Is the server overloaded? Running 11759ms or 235 ticks behind
+[09Dec2026 17:43:31.763] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 0 0
+[09Dec2026 17:43:31.774] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] taniere 0 en BlockPos{x=96, y=100, z=96}
+[09Dec2026 17:43:34.116] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene troll_taniere1
+[09Dec2026 17:43:34.117] [Render thread/ERROR] [net.minecraft.client.OptionInstance/]: Illegal option value 16.0 for translation{key='options.gamma', args=[]}
+[09Dec2026 17:43:34.123] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 0 0
+[09Dec2026 17:43:34.133] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] taniere 1 en BlockPos{x=144, y=98, z=96}
+[09Dec2026 17:43:42.166] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene troll_taniere2
+[09Dec2026 17:43:42.167] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 0 0
+[09Dec2026 17:43:42.167] [Render thread/ERROR] [net.minecraft.client.OptionInstance/]: Illegal option value 16.0 for translation{key='options.gamma', args=[]}
+[09Dec2026 17:43:42.169] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] taniere 2 en BlockPos{x=192, y=92, z=96}
+[09Dec2026 17:43:50.215] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene troll_taniere3
+[09Dec2026 17:43:50.215] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 0 0
+[09Dec2026 17:43:50.215] [Render thread/ERROR] [net.minecraft.client.OptionInstance/]: Illegal option value 16.0 for translation{key='options.gamma', args=[]}
+[09Dec2026 17:43:50.216] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] taniere 3 en BlockPos{x=240, y=91, z=96}
+[09Dec2026 17:43:58.267] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene mine_salle
+[09Dec2026 17:43:58.268] [Render thread/ERROR] [net.minecraft.client.OptionInstance/]: Illegal option value 16.0 for translation{key='options.gamma', args=[]}
+[09Dec2026 17:43:58.268] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 1 5
+[09Dec2026 17:43:58.269] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 1 1
+[09Dec2026 17:43:58.269] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 9 1
+[09Dec2026 17:43:58.269] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 1 1
+[09Dec2026 17:43:58.269] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 1 1
+[09Dec2026 17:43:58.269] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 1 1
+[09Dec2026 17:43:58.269] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 1 9
+[09Dec2026 17:43:58.270] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 1 1
+[09Dec2026 17:43:58.386] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] mine en BlockPos{x=320, y=1, z=96}
+[09Dec2026 17:44:08.290] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene mine_passerelle
+[09Dec2026 17:44:08.291] [Render thread/ERROR] [net.minecraft.client.OptionInstance/]: Illegal option value 16.0 for translation{key='options.gamma', args=[]}
+[09Dec2026 17:44:14.341] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene mine_haut
+[09Dec2026 17:44:14.342] [Render thread/ERROR] [net.minecraft.client.OptionInstance/]: Illegal option value 16.0 for translation{key='options.gamma', args=[]}
+[09Dec2026 17:44:14.342] [Server thread/ERROR] [net.minecraft.world.level.chunk.ChunkAccess/]: Unprimed heightmap: OCEAN_FLOOR_WG 0 8
+[09Dec2026 17:44:14.343] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] bouche du puits attendue en 1712 111 1384
+[09Dec2026 17:44:14.343] [Server thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] colonne du puits en 1712,1384 : 111=cave_air 109=cave_air
+[09Dec2026 17:44:20.386] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene mine_entree
+[09Dec2026 17:44:20.386] [Render thread/ERROR] [net.minecraft.client.OptionInstance/]: Illegal option value 16.0 for translation{key='options.gamma', args=[]}
+[09Dec2026 17:44:26.439] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene mine_logis
+[09Dec2026 17:44:26.439] [Render thread/ERROR] [net.minecraft.client.OptionInstance/]: Illegal option value 16.0 for translation{key='options.gamma', args=[]}
+[09Dec2026 17:44:32.494] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene troll_soleil
+[09Dec2026 17:44:34.043] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene troll_statue
+[09Dec2026 17:44:35.587] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene armes_00_sac
+[09Dec2026 17:44:37.647] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene armes_01_dague_elfe_face
+[09Dec2026 17:44:39.694] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene armes_02_lance_elfe_face
+[09Dec2026 17:44:41.741] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene armes_03_epee_elfe_face
+[09Dec2026 17:44:43.786] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene armes_04_epee_naine_face
+[09Dec2026 17:44:45.833] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene armes_05_hache_naine_face
+[09Dec2026 17:44:47.896] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene armes_06_marteau_nain_face
+[09Dec2026 17:44:49.942] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene armes_07_zref_face
+[09Dec2026 17:44:49.961] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 4 advancements
+[09Dec2026 17:44:51.989] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene epee3d_onglet
+[09Dec2026 17:44:54.032] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene epee3d_1p
+[09Dec2026 17:44:56.095] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene epee3d_face
+[09Dec2026 17:44:58.141] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene epee3d_monte
+[09Dec2026 17:45:00.182] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene epee3d_zref_1p
+[09Dec2026 17:45:02.239] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene epee3d_zref_face
+[09Dec2026 17:45:04.286] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene epee3d_zref_monte
+[09Dec2026 17:45:06.347] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene ville_comte
+[09Dec2026 17:45:08.899] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene udun_flamme
+[09Dec2026 17:45:11.942] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene ville_carte
+[09Dec2026 17:45:14.491] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene rune_bulle
+[09Dec2026 17:45:14.547] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Saving and pausing game...
+[09Dec2026 17:45:14.551] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[roa_test]'/minecraft:overworld
+[09Dec2026 17:45:14.552] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[roa_test]'/ringsofash:hautemarche
+[09Dec2026 17:45:14.560] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[roa_test]'/minecraft:the_end
+[09Dec2026 17:45:14.560] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[roa_test]'/minecraft:the_nether
+[09Dec2026 17:45:17.044] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene rune_bulle_combo
+[09Dec2026 17:45:19.588] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene rune_bulle_ordre
+[09Dec2026 17:45:22.145] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene rune_bulle_bottes
+[09Dec2026 17:45:24.696] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene rune_table
+[09Dec2026 17:45:27.251] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene rune_table_armure
+[09Dec2026 17:45:29.795] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 95_oeil_sud
+[09Dec2026 17:45:50.841] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 99_oeil_haut
+[09Dec2026 17:46:11.892] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 96_oeil_loin_nuit
+[09Dec2026 17:46:32.952] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 97_oeil_loin_cache
+[09Dec2026 17:46:53.993] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 98_oeil_tres_loin_jour
+[09Dec2026 17:47:15.039] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 399_fondcombe_chargement
+[09Dec2026 17:47:17.682] [Server thread/WARN] [net.minecraft.server.MinecraftServer/]: Can't keep up! Is the server overloaded? Running 2636ms or 52 ticks behind
+[09Dec2026 17:50:15.298] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 401_fondcombe_vue_sud
+[09Dec2026 17:50:36.378] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 402_fondcombe_maison_vallee
+[09Dec2026 17:50:57.434] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 403_fondcombe_promenade
+[09Dec2026 17:51:18.465] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 404_fondcombe_conseil
+[09Dec2026 17:51:39.649] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 405_fondcombe_grande_cascade
+[09Dec2026 17:52:00.684] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 405b_fondcombe_cascade_loin
+[09Dec2026 17:52:21.698] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 406_fondcombe_pont
+[09Dec2026 17:52:42.746] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 414_fondcombe_pont_dessus
+[09Dec2026 17:53:03.798] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 407_fondcombe_tours
+[09Dec2026 17:53:24.857] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 408_fondcombe_pagode
+[09Dec2026 17:53:46.083] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 409_fondcombe_salle
+[09Dec2026 17:54:07.143] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 410_fondcombe_vue_haute
+[09Dec2026 17:54:28.252] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 411_fondcombe_gradin
+[09Dec2026 17:54:49.189] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 412_fondcombe_arcade
+[09Dec2026 17:55:10.348] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 413_fondcombe_coucher
+[09Dec2026 17:55:31.391] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 414b_fondcombe_lac
+[09Dec2026 17:55:52.559] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 415_fondcombe_epaule_est
+[09Dec2026 17:56:13.650] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 416_fondcombe_galerie
+[09Dec2026 17:56:34.733] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 417_fondcombe_pilier_sud
+[09Dec2026 17:56:55.721] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 418_fondcombe_pilier_ouest
+[09Dec2026 17:57:16.783] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 419_fondcombe_pilier_haut
+[09Dec2026 17:57:38.337] [Render thread/INFO] [net.ringsofash.RingsOfAsh/]: [CLIENTTEST] scene 420_fondcombe_pente_ouest
