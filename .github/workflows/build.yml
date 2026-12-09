@@ -11,7 +11,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -52,6 +52,38 @@ jobs:
             for f in run/screenshots/*.png; do convert "$f" -resize 1024x576 -quality 84 "shots/$(basename "${f%.png}").jpg"; done
           fi
           ls shots | wc -l
+      - name: Test client avec shader (Iris)
+        id: shadertest
+        if: steps.build.outcome == 'success' && hashFiles('SHADERTEST') != ''
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb imagemagick libgl1-mesa-dri jq zip > /dev/null
+          rm -rf run/saves run/screenshots run/mods run/shaderpacks
+          mkdir -p run/mods run/shaderpacks run/config
+          # Iris et Sodium pour NeoForge 1.21.1, resolus a la volee
+          IRIS=$(curl -s 'https://api.modrinth.com/v2/project/iris/version?loaders=%5B%22neoforge%22%5D&game_versions=%5B%221.21.1%22%5D' | jq -r '.[0].files[0].url')
+          SODIUM=$(curl -s 'https://api.modrinth.com/v2/project/sodium/version?loaders=%5B%22neoforge%22%5D&game_versions=%5B%221.21.1%22%5D' | jq -r '.[0].files[0].url')
+          echo "iris=$IRIS"; echo "sodium=$SODIUM"
+          curl -sL "$IRIS" -o run/mods/iris.jar
+          curl -sL "$SODIUM" -o run/mods/sodium.jar
+          ls -la run/mods
+          (cd shaderpack && zip -qr ../run/shaderpacks/anneaux.zip shaders README.md)
+          printf 'shaderPack=anneaux.zip\nenableShaders=true\nmaxShadowRenderDistance=32\n' > run/config/iris.properties
+          # rendu logiciel : on baisse ce qui coute cher
+          printf 'shadowMapResolution=512\nshadowDistance=64.0\n' > run/shaderpacks/anneaux.zip.txt
+          printf "onboardAccessibility:false\ntutorialStep:none\nrenderDistance:8\nsimulationDistance:6\nnarrator:0\nsoundCategory_master:0.0\njoinedFirstServer:true\nskipMultiplayerWarning:true\npauseOnLostFocus:false\nmaxFps:30\ngraphicsMode:0\nenableVsync:false\nguiScale:2\nfullscreen:false\noverrideWidth:854\noverrideHeight:480\nrenderClouds:\"false\"\n" > run/options.txt
+          # llvmpipe annonce OpenGL 4.5 ; Sodium en exige 4.6, or le delta ne le concerne pas
+          export LIBGL_ALWAYS_SOFTWARE=1
+          export MESA_GL_VERSION_OVERRIDE=4.6COMPAT
+          export MESA_GLSL_VERSION_OVERRIDE=460
+          export GALLIUM_DRIVER=llvmpipe
+          set -o pipefail
+          timeout 32m xvfb-run -a -s "-screen 0 854x480x24" gradle runClient -Pclienttest 2>&1 | tail -n 500 | tee shadertest.log || true
+          mkdir -p shots
+          if ls run/screenshots/*.png > /dev/null 2>&1; then
+            for f in run/screenshots/*.png; do convert "$f" -resize 1024x576 -quality 86 "shots/shader_$(basename "${f%.png}").jpg"; done
+          fi
+          ls shots | wc -l
       - name: Publier les resultats
         if: always()
         run: |
@@ -65,6 +97,7 @@ jobs:
           cp -r shots /tmp/out/shots 2>/dev/null || true
           grep -E "CLIENTTEST|ERROR|WARN" run/logs/latest.log 2>/dev/null | grep -v "Unprimed" | head -c 300000 > /tmp/out/client.log || true
           cp clienttest.log /tmp/out/ 2>/dev/null || true
+          cp shadertest.log /tmp/out/ 2>/dev/null || true
           echo "${{ github.sha }}" > /tmp/out/COMMIT
           echo "build=${{ steps.build.outcome }} selftest=${{ steps.selftest.outcome }}" > /tmp/out/STATUS
           cd /tmp/out
