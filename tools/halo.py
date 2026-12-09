@@ -77,8 +77,12 @@ def main():
     alpha = np.clip(inten, 0, 1)
     alpha[rr > 1.04] = 0.0
 
+    # Le halo est melange par addition pure (RenderType.eyes fait blendFunc(ONE, ONE)),
+    # donc la couche alpha est ignoree a l'ecran : tout pixel dont le rouge n'est pas nul
+    # s'ajoute, meme invisible dans un editeur d'image. On pre-multiplie donc la couleur
+    # par l'alpha, sinon le carre entier du quad s'allume au lieu du seul disque.
     img = np.zeros((N, N, 4), dtype=np.uint8)
-    img[..., :3] = np.clip(col * 255.0, 0, 255).astype(np.uint8)
+    img[..., :3] = np.clip(col * alpha[..., None] * 255.0, 0, 255).astype(np.uint8)
     img[..., 3] = np.clip(alpha * 255.0, 0, 255).astype(np.uint8)
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
@@ -86,7 +90,7 @@ def main():
     print('ecrit', os.path.normpath(OUT))
 
     # un apercu sur fond noir, pour voir ce que donne le melange additif
-    prev = (np.clip(col * alpha[..., None], 0, 1) * 255).astype(np.uint8)
+    prev = img[..., :3]
     Image.fromarray(prev, 'RGB').resize((N * 2, N * 2), Image.NEAREST).save('/tmp/halo.png')
 
 
