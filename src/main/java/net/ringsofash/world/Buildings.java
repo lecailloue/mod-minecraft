@@ -152,7 +152,7 @@ public final class Buildings {
         b.s(3, 4, 4, hang(Blocks.LANTERN)); b.s(9, 4, 4, hang(Blocks.LANTERN));
         b.s(11, 1, 1, Blocks.CAMPFIRE); b.fill(11, 2, 1, 11, 9, 1, Blocks.AIR); b.fill(11, 5, 1, 11, 9, 1, Blocks.BRICKS); b.s(11, 4, 1, Blocks.AIR);
         b.chest(1, 1, 8, N, "halfling_house");
-        people(b, ModEntities.HALFLING.get(), 6, 1, 4, PeopleEntity.ELDER, 1, 12);
+        people(b, ModEntities.HALFLING.get(), 6, 1, 4, PeopleEntity.CIVIL, 1, 12);   // l'ancien est pose par Elders, au centre du village
         people(b, ModEntities.HALFLING.get(), 9, 1, 7, PeopleEntity.CIVIL, 1, 12);
         people(b, ModEntities.HALFLING.get(), 3, 1, 5, PeopleEntity.CIVIL, 0, 16);
     }

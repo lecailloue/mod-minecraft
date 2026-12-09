@@ -55,6 +55,7 @@ public final class SelfTest {
             step("rarete", () -> rarity(ow));
             step("contrats", SelfTest::contracts);
             step("histoire", SelfTest::story);
+            step("anciens", SelfTest::elders);
             if (lands != null) {
                 step("carte biomes", () -> biomeMap(lands));
                 step("biomes", () -> eachBiome(lands));
@@ -245,6 +246,22 @@ public final class SelfTest {
                 vu = n;
             }
         if (vu != 3) fail("il manque des jalons : " + vu + " sur 3");
+    }
+
+    /**
+     * Chaque village doit se reconnaitre depuis son propre centre : c'est ce que lit le panneau
+     * de l'ancien et la remise d'un contrat. Si Towns.key renvoyait autre chose, parler a l'ancien
+     * ouvrirait le registre d'un autre village, ou rien du tout.
+     */
+    private static void elders() {
+        for (String v : Towns.all()) {
+            int[] c = MapData.place(v);
+            if (c == null) { fail("village " + v + " : centre inconnu"); continue; }
+            String lu = Towns.key(c[0], c[1]);
+            if (!v.equals(lu)) fail("village " + v + " : son centre se lit « " + lu + " »");
+            if (Towns.owner(c[0], c[1]) == null) fail("village " + v + " : aucun peuple");
+        }
+        log("villages verifies : " + Towns.all().size());
     }
 
     private static void rarity(ServerLevel ow) {
