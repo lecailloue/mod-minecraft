@@ -74,7 +74,7 @@ public class QuestScreen extends Screen {
             ItemStack icone = ch.prix().isEmpty() ? new ItemStack(Reg.ASH_RING.get()) : ch.prix().get(0).copy();
             String note = ch.prix().isEmpty() ? "L'histoire se poursuit."
                     : "Et un peu d'estime chez chaque peuple.";
-            l.add(new Q("Chapitre " + (i + 1) + " — " + ch.titre(), ch.texte(), etat, objs, ch.prix(), note, icone,
+            l.add(new Q((i + 1) + ". " + ch.titre(), ch.texte(), etat, objs, ch.prix(), note, icone,
                     i == 0 ? "" : "Terminez « " + chapitres.get(i - 1).titre() + " » pour ouvrir ce chapitre."));
         }
         List<Obj> friends = new ArrayList<>();
