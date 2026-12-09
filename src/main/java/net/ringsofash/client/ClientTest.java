@@ -1357,10 +1357,10 @@ public final class ClientTest {
         lineup("fau_07_canard", 2.6, 18F, 3.0, List.of(ModEntities.DUCK.get()));
         lineup("fau_08_heron", 4.0, 6F, 3.0, List.of(ModEntities.HERON.get()));
         lineup("fau_09_castor", 2.8, 16F, 3.0, List.of(ModEntities.BEAVER.get()));
-        lineup("fau_11_renard", 2.6, 19F, 3.0, List.of(ModEntities.FOX.get()));
-        lineup("fau_12_sanglier", 3.4, 13F, 3.0, List.of(ModEntities.BOAR.get()));
-        lineup("fau_13_mesange", 2.2, 16F, 2.0, List.of(ModEntities.SONGBIRD.get()));
-        lineup("fau_14_nouvelles", 3.8, 12F, 2.2, List.of(ModEntities.FOX.get(), ModEntities.BOAR.get(), ModEntities.SONGBIRD.get()));
+        lineup("fau_11_renard", 2.4, 23F, 3.0, List.of(ModEntities.FOX.get()));
+        lineup("fau_12_sanglier", 3.0, 17F, 3.0, List.of(ModEntities.BOAR.get()));
+        lineup("fau_13_mesange", 1.8, 28F, 2.0, List.of(ModEntities.SONGBIRD.get()));
+        lineup("fau_14_nouvelles", 3.4, 16F, 2.2, List.of(ModEntities.FOX.get(), ModEntities.BOAR.get(), ModEntities.SONGBIRD.get()));
         lineup("fau_10_cote", 5.0, 2F, 2.6, List.of(ModEntities.DEER.get(), ModEntities.STAG.get()));
         // poses des trolls (profil + trois quarts) : course a quatre pattes, poings leves, poings abattus
         {
