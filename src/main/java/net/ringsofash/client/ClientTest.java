@@ -679,7 +679,7 @@ public final class ClientTest {
             int px = b.getX() + net.ringsofash.world.GoblinMineFeature.decalagePuits(), pz = b.getZ();
             int sol = sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG, px, pz);
             log("bouche du puits attendue en " + px + " " + sol + " " + pz);
-            p.teleportTo(sl, px + 5.5, sol + 4.0, pz + 5.5, java.util.Set.of(), -135F, 40F);
+            p.teleportTo(sl, px + 5.5, sol + 4.0, pz + 5.5, java.util.Set.of(), 135F, 27F);
             p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                     net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2400, 0, false, false));
         }));
