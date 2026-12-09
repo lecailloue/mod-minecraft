@@ -191,13 +191,7 @@ public final class GameEvents {
         }
         if (!hasGuide(p)) Travel.give(p, Guide.create(p));
         PlayerLore lore = ModData.lore(p);
-        String hint = switch (lore.quest) {
-            case 0 -> "« On dit qu'un démon de braise garde un anneau maudit au fond des mines naines des Monts de Fer. »";
-            case 1 -> "« Cet anneau... ne le gardez pas. Portez-le au Mont Funeste, dans les Terres de Cendre, et jetez-le au feu. »";
-            case 2 -> "« Le Seigneur de Cendre est sorti de l'ombre. Seule la lame du roi elfe le blesse vraiment. »";
-            default -> "« La Hautemarche vous doit sa paix. Vous serez toujours chez vous ici. »";
-        };
-        p.displayClientMessage(Component.literal(hint).withStyle(ChatFormatting.YELLOW), false);
+        p.displayClientMessage(Component.literal(net.ringsofash.data.Story.indice(lore)).withStyle(ChatFormatting.YELLOW), false);
     }
 
     private static boolean hasItem(Player p, net.minecraft.world.item.Item item) {

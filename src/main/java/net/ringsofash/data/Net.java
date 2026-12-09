@@ -130,7 +130,8 @@ public final class Net {
     }
 
     /** Contrats de village : ce que le joueur a accepte, son avancement, et ce qu'il a rendu. */
-    public record ContractSync(List<String> actifs, List<int[]> avance, List<String> finis) implements CustomPacketPayload {
+    public record ContractSync(List<String> actifs, List<int[]> avance, List<String> finis,
+                               int chapitre, int[] chapitreAv) implements CustomPacketPayload {
         public static final CustomPacketPayload.Type<ContractSync> TYPE = new CustomPacketPayload.Type<>(RingsOfAsh.id("contracts"));
         public static final StreamCodec<FriendlyByteBuf, ContractSync> CODEC = StreamCodec.of(
                 (buf, v) -> {
@@ -141,6 +142,8 @@ public final class Net {
                     }
                     buf.writeVarInt(v.finis.size());
                     for (String f : v.finis) buf.writeUtf(f);
+                    buf.writeVarInt(v.chapitre);
+                    buf.writeVarIntArray(v.chapitreAv);
                 },
                 buf -> {
                     int n = buf.readVarInt();
@@ -150,7 +153,7 @@ public final class Net {
                     int m = buf.readVarInt();
                     List<String> f = new java.util.ArrayList<>(m);
                     for (int i = 0; i < m; i++) f.add(buf.readUtf());
-                    return new ContractSync(a, av, f);
+                    return new ContractSync(a, av, f, buf.readVarInt(), buf.readVarIntArray());
                 });
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
@@ -209,6 +212,9 @@ public final class Net {
         public static final java.util.Map<String, int[]> contrats = new java.util.LinkedHashMap<>();
         /** contrats deja rendus */
         public static final java.util.Set<String> finis = new java.util.LinkedHashSet<>();
+        /** quete principale : chapitre en cours et avancement de ses objectifs */
+        public static int chapitre;
+        public static int[] chapitreAv = new int[0];
         private ClientLore() {}
     }
 
@@ -253,6 +259,8 @@ public final class Net {
             for (int i = 0; i < payload.actifs().size(); i++) ClientLore.contrats.put(payload.actifs().get(i), payload.avance().get(i));
             ClientLore.finis.clear();
             ClientLore.finis.addAll(payload.finis());
+            ClientLore.chapitre = payload.chapitre();
+            ClientLore.chapitreAv = payload.chapitreAv();
         }));
         e.registrar("1").playToClient(AddMarker.TYPE, AddMarker.CODEC, (payload, ctx) -> ctx.enqueueWork(() ->
                 net.ringsofash.client.ClientSetup.addMarker(payload.x(), payload.z(), payload.nom(), payload.couleur())));
@@ -286,7 +294,8 @@ public final class Net {
         List<String> ids = new java.util.ArrayList<>(l.contratsActifs.keySet());
         List<int[]> av = new java.util.ArrayList<>(ids.size());
         for (String id : ids) av.add(l.contratsActifs.get(id).clone());
-        PacketDistributor.sendToPlayer(p, new ContractSync(ids, av, new java.util.ArrayList<>(l.contratsFinis)));
+        PacketDistributor.sendToPlayer(p, new ContractSync(ids, av, new java.util.ArrayList<>(l.contratsFinis),
+                l.chapitre, l.chapitreAv.clone()));
         PacketDistributor.sendToPlayer(p, new RingSync(java.util.stream.IntStream.range(0, PlayerLore.RING_SLOTS).mapToObj(l.rings::getItem).map(ItemStack::copy).toList(), l.activeRing));
     }
 }

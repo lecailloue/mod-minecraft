@@ -40,7 +40,9 @@ public final class Contracts {
          * la cache pour de bon (voir world.Caches) et pose un repere sur la carte du joueur ;
          * l'objectif se compte ensuite comme un « rapporter », sur l'inventaire.
          */
-        TROUVER
+        TROUVER,
+        /** Jalon de la quete principale : le vieux compteur PlayerLore.quest a atteint ce palier. */
+        JALON
     }
 
     /** cible : identifiant d'entite, d'objet, ou cle de lieu selon le genre ; cache : la cle de la cache pour TROUVER */

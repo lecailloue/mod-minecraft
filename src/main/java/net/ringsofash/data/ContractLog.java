@@ -126,6 +126,7 @@ public final class ContractLog {
         if (!(e.getSource().getEntity() instanceof ServerPlayer p)) return;
         Entity mort = e.getEntity();
         String type = EntityType.getKey(mort.getType()).toString();
+        Story.onKill(p, type);
         PlayerLore lore = ModData.lore(p);
         for (var en : lore.contratsActifs.entrySet()) {
             Contrat c = Contracts.get(en.getKey());
@@ -140,6 +141,8 @@ public final class ContractLog {
     private static void onTick(PlayerTickEvent.Post e) {
         if (!(e.getEntity() instanceof ServerPlayer p) || p.tickCount % 40 != 0) return;
         PlayerLore lore = ModData.lore(p);
+        // l'histoire se verifie meme sans contrat en cours : un rapport ou un jalon ne previent personne
+        verifieHistoire(p, lore);
         if (lore.contratsActifs.isEmpty()) return;
         int px = p.getBlockX(), pz = p.getBlockZ();
         for (var en : lore.contratsActifs.entrySet()) {
@@ -156,8 +159,25 @@ public final class ContractLog {
         }
     }
 
+    /** l'histoire regarde ses lieux elle-meme, puis se demande si le chapitre est plein */
+    private static void verifieHistoire(ServerPlayer p, PlayerLore lore) {
+        var ch = Story.courant(lore);
+        if (ch == null) return;
+        int px = p.getBlockX(), pz = p.getBlockZ();
+        for (int i = 0; i < ch.objs().size(); i++) {
+            Obj o = ch.objs().get(i);
+            if (o.kind() != Kind.EXPLORER) continue;
+            int[] lieu = MapData.place(o.cible());
+            if (lieu == null) continue;
+            long dx = px - lieu[0], dz = pz - lieu[1];
+            if (dx * dx + dz * dz <= (long) PORTEE_LIEU * PORTEE_LIEU) Story.onLieu(p, o.cible());
+        }
+        Story.verifie(p, lore);
+    }
+
     /** appele quand le joueur parle a l'ancien d'un village : coche les objectifs « parler » */
     public static void parle(ServerPlayer p, String ville) {
+        Story.onParle(p, ville);
         PlayerLore lore = ModData.lore(p);
         for (var en : lore.contratsActifs.entrySet()) {
             Contrat c = Contracts.get(en.getKey());

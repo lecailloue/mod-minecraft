@@ -44,29 +44,39 @@ public class QuestScreen extends Screen {
         return Math.round(s / (float) People.values().length);
     }
 
+    /** l'etat du joueur reconstitue cote client, pour calculer l'avancement du chapitre */
+    static net.ringsofash.data.PlayerLore lore() {
+        var l = new net.ringsofash.data.PlayerLore();
+        System.arraycopy(ClientLore.rep, 0, l.rep, 0, Math.min(l.rep.length, ClientLore.rep.length));
+        l.quest = ClientLore.quest;
+        l.chapitre = ClientLore.chapitre;
+        l.chapitreAv = ClientLore.chapitreAv;
+        l.contratsActifs.putAll(net.ringsofash.data.Net.ClientLore.contrats);
+        l.contratsFinis.addAll(net.ringsofash.data.Net.ClientLore.finis);
+        return l;
+    }
+
     static List<Q> quests() {
-        int q = ClientLore.quest;
         List<Q> l = new ArrayList<>();
-        l.add(new Q("L'Anneau de Cendre",
-                "On murmure qu'un anneau maudit dort au fond des mines naines des Monts de Fer, gardé par un démon de braise. Il faut le prendre avant que l'Ombre ne le réclame.",
-                q >= 1 ? 2 : 1,
-                List.of(new Obj("Trouver l'Anneau de Cendre dans les mines naines", q >= 1)),
-                List.of(), "Aucune : la quête principale se poursuit.", new ItemStack(Reg.ASH_RING.get()), ""));
-        l.add(new Q("Le Mont Funeste",
-                "Cet anneau ne doit pas rester dans le monde. Portez-le jusqu'au Mont Funeste, dans les Terres de Cendre, et jetez-le dans la lave du cratère.",
-                q >= 2 ? 2 : q == 1 ? 1 : 0,
-                List.of(new Obj("Jeter l'Anneau dans la lave du cratère", q >= 2)),
-                List.of(), "Aucune : mais le maître de l'Anneau viendra le réclamer.", new ItemStack(Items.LAVA_BUCKET), "Terminez « L'Anneau de Cendre » pour débloquer cette quête."));
-        boolean dark = general() < 0;
-        List<ItemStack> rw = dark
-                ? List.of(new ItemStack(Reg.ASHLORD_CHESTPLATE.get()))
-                : List.of(new ItemStack(Reg.ELFKING_CHESTPLATE.get()));
-        l.add(new Q("Le Seigneur de Cendre",
-                "L'Anneau a fondu et son maître est sorti de l'ombre. Descendez l'affronter sur le lac figé.",
-                q >= 3 ? 2 : q == 2 ? 1 : 0,
-                List.of(new Obj("Vaincre le Seigneur de Cendre", q >= 3)),
-                rw, dark ? "Voie de l'ombre : armure complète du Seigneur de Cendre." : "Voie de la lumière : armure du roi elfe, +30 de réputation chez chaque peuple.",
-                new ItemStack(Reg.ASHLORD_CHESTPLATE.get()), "Jetez l'Anneau dans le Mont Funeste pour débloquer cette quête."));
+        var mc = Minecraft.getInstance();
+        var lore = lore();
+        var chapitres = net.ringsofash.data.Story.tous();
+        for (int i = 0; i < chapitres.size(); i++) {
+            var ch = chapitres.get(i);
+            int etat = i < lore.chapitre ? 2 : i == lore.chapitre ? 1 : 0;
+            List<Obj> objs = new ArrayList<>();
+            for (int k = 0; k < ch.objs().size(); k++) {
+                var o = ch.objs().get(k);
+                int n = etat == 2 ? o.n() : etat == 0 || mc.player == null ? 0
+                        : net.ringsofash.data.Story.avancement(mc.player, lore, ch, k);
+                objs.add(new Obj(o.texte() + " (" + n + "/" + o.n() + ")", n >= o.n()));
+            }
+            ItemStack icone = ch.prix().isEmpty() ? new ItemStack(Reg.ASH_RING.get()) : ch.prix().get(0).copy();
+            String note = ch.prix().isEmpty() ? "L'histoire se poursuit."
+                    : "Et un peu d'estime chez chaque peuple.";
+            l.add(new Q("Chapitre " + (i + 1) + " — " + ch.titre(), ch.texte(), etat, objs, ch.prix(), note, icone,
+                    i == 0 ? "" : "Terminez « " + chapitres.get(i - 1).titre() + " » pour ouvrir ce chapitre."));
+        }
         List<Obj> friends = new ArrayList<>();
         boolean all = true;
         for (People p : People.values()) {
@@ -77,7 +87,8 @@ public class QuestScreen extends Screen {
         }
         l.add(new Q("L'amitié des peuples",
                 "Hommes, elfes, nains et semi-hommes jugent vos actes. Aidez-les, ne les frappez pas : leur estime décide de la voie que vous suivrez à la fin.",
-                all ? 2 : 1, friends, List.of(), "Une réputation générale positive ouvre la voie de la lumière.", new ItemStack(Reg.HALFLING_RING.get()), ""));
+                all ? 2 : 1, friends, List.of(), "Une réputation générale positive ouvre la voie de la lumière.",
+                new ItemStack(Reg.HALFLING_RING.get()), ""));
         // les contrats de village prennent place dans le meme journal : en cours d'abord, rendus ensuite
         for (var en : net.ringsofash.data.Net.ClientLore.contrats.entrySet()) {
             Q c = contrat(en.getKey(), en.getValue());

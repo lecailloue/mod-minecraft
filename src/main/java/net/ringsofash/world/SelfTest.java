@@ -54,6 +54,7 @@ public final class SelfTest {
             step("volcan", () -> volcano(ow, ModWorldgen.VOLCANO_STRUCTURE, new BlockPos(640, 0, 640), "volcan"));
             step("rarete", () -> rarity(ow));
             step("contrats", SelfTest::contracts);
+            step("histoire", SelfTest::story);
             if (lands != null) {
                 step("carte biomes", () -> biomeMap(lands));
                 step("biomes", () -> eachBiome(lands));
@@ -197,6 +198,53 @@ public final class SelfTest {
         for (String k : net.ringsofash.world.Caches.cles())
             if (!utilisees.contains(k)) fail("cache " + k + " : aucun contrat ne l'utilise");
         log("caches utilisees : " + utilisees.size());
+    }
+
+    /** Les chapitres de la quete principale : memes pieges que les contrats, memes verifications. */
+    private static void story() {
+        var ch = net.ringsofash.data.Story.tous();
+        log("chapitres : " + ch.size());
+        for (int i = 0; i < ch.size(); i++) {
+            var c = ch.get(i);
+            if (c.objs().isEmpty()) fail("chapitre " + (i + 1) + " : aucun objectif");
+            for (var o : c.objs()) {
+                switch (o.kind()) {
+                    case TUER -> {
+                        var rl = net.minecraft.resources.ResourceLocation.tryParse(o.cible());
+                        if (rl == null || !net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.containsKey(rl))
+                            fail("chapitre " + (i + 1) + " : entite inconnue " + o.cible());
+                    }
+                    case RAPPORTER, TROUVER -> {
+                        var rl = net.minecraft.resources.ResourceLocation.tryParse(o.cible());
+                        if (rl == null || !net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(rl))
+                            fail("chapitre " + (i + 1) + " : objet inconnu " + o.cible());
+                    }
+                    case PARLER -> {
+                        if (!net.ringsofash.world.Towns.all().contains(o.cible()))
+                            fail("chapitre " + (i + 1) + " : village inconnu " + o.cible());
+                    }
+                    case EXPLORER -> {
+                        if (MapData.place(o.cible()) == null) fail("chapitre " + (i + 1) + " : lieu inconnu " + o.cible());
+                    }
+                    case JALON -> {
+                        int n = Integer.parseInt(o.cible());
+                        if (n < 1 || n > 3) fail("chapitre " + (i + 1) + " : jalon hors bornes " + n);
+                    }
+                }
+                if (o.n() <= 0) fail("chapitre " + (i + 1) + " : objectif de quantite nulle");
+            }
+            for (var st : c.prix()) if (st.isEmpty()) fail("chapitre " + (i + 1) + " : recompense vide");
+            log("  " + (i + 1) + ". " + c.titre() + " (" + c.objs().size() + " objectifs)");
+        }
+        // les trois jalons de l'ancien compteur doivent tous etre attendus, et dans l'ordre
+        int vu = 0;
+        for (var c : ch) for (var o : c.objs())
+            if (o.kind() == net.ringsofash.data.Contracts.Kind.JALON) {
+                int n = Integer.parseInt(o.cible());
+                if (n != vu + 1) fail("jalons dans le desordre : " + n + " apres " + vu);
+                vu = n;
+            }
+        if (vu != 3) fail("il manque des jalons : " + vu + " sur 3");
     }
 
     private static void rarity(ServerLevel ow) {

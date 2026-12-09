@@ -22,6 +22,9 @@ public class PlayerLore implements INBTSerializable<CompoundTag> {
     public long overworldPos, landsPos;
     public int quest;
     public boolean rewarded;
+    /** Quete principale : le chapitre en cours et l'avancement de ses objectifs. */
+    public int chapitre;
+    public int[] chapitreAv = new int[0];
     /** Contrats de village : identifiant -> avancement, un compteur par objectif. */
     public final java.util.Map<String, int[]> contratsActifs = new java.util.LinkedHashMap<>();
     /** Contrats deja rendus : ils ne sont plus proposes et ouvrent les suivants. */
@@ -91,6 +94,8 @@ public class PlayerLore implements INBTSerializable<CompoundTag> {
         ListTag cf = new ListTag();
         for (String s : contratsFinis) cf.add(StringTag.valueOf(s));
         t.put("contratsFinis", cf);
+        t.putInt("chapitre", chapitre);
+        t.putIntArray("chapitreAv", chapitreAv);
         t.put("rings", rings.createTag(provider));
         t.putInt("activeRing", activeRing);
         t.putIntArray("jobXp", jobXp);
@@ -126,6 +131,8 @@ public class PlayerLore implements INBTSerializable<CompoundTag> {
         contratsFinis.clear();
         ListTag cf = t.getList("contratsFinis", Tag.TAG_STRING);
         for (int i = 0; i < cf.size(); i++) contratsFinis.add(cf.getString(i));
+        chapitre = t.getInt("chapitre");
+        chapitreAv = t.getIntArray("chapitreAv");
         rings.clearContent();
         if (t.contains("rings", Tag.TAG_LIST)) rings.fromTag(t.getList("rings", Tag.TAG_COMPOUND), provider);
         activeRing = t.contains("activeRing") ? t.getInt("activeRing") : -1;
