@@ -65,7 +65,7 @@ public final class ClientTest {
     /** true : seulement les scenes d armures (iteration rapide) */
     private static final boolean ARMOR_ONLY = false;
     /** si non vide : seules les scenes dont le nom commence par l un de ces prefixes sont jouees (iteration rapide sur les sites) */
-    private static final String[] ONLY = {"troll", "mine_"};
+    private static final String[] ONLY = {"sousbois", "fau_1"};
     private static Runnable hook = null;
     private static BlockPos volcano = BlockPos.ZERO;
     private static int volcanoRim = 0;
@@ -438,9 +438,46 @@ public final class ClientTest {
         }));
     }
 
+    /** cherche en spirale autour du spawn une colonne d'un des biomes demandes */
+    private static int[] cherche(int[] voulus, int portee) {
+        for (int r = 24; r <= portee; r += 24) {
+            for (int a = 0; a < 24; a++) {
+                int x = (int) (Math.cos(a * Math.PI / 12) * r), z = (int) (Math.sin(a * Math.PI / 12) * r);
+                int b = net.ringsofash.world.Zones.biomeFor(net.ringsofash.world.MapData.biome(x, z), x, z);
+                for (int v : voulus) if (b == v) return new int[] {x, z};
+            }
+        }
+        return null;
+    }
+
+    /** une photo prise au ras du sol, dans un biome choisi : c'est le sous-bois qu'on veut voir */
+    private static void dehors(String name, int[] voulus, double hauteur, float pitch, float yaw) {
+        SCENES.add(new Scene(name, 140, p -> {
+            net.minecraft.server.level.ServerLevel sl = p.serverLevel();
+            int[] c = cherche(voulus, 600);
+            if (c == null) { log(name + " : pas trouve de biome"); return; }
+            for (int dx = -2; dx <= 2; dx++)
+                for (int dz = -2; dz <= 2; dz++) sl.getChunk((c[0] >> 4) + dx, (c[1] >> 4) + dz);
+            int y = sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, c[0], c[1]);
+            log(name + " en " + c[0] + " " + y + " " + c[1]);
+            sl.setDayTime(5000);                               // plein jour, sinon on ne voit rien des couleurs
+            p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+            p.teleportTo(sl, c[0] + 0.5, y + hauteur, c[1] + 0.5, java.util.Set.of(), yaw, pitch);
+        }));
+    }
+
     private static void scenes() {
         armourScenes();
         if (ARMOR_ONLY) return;
+        // le sous-bois : trois regards, sous les grands arbres, dans une clairiere et dans la prairie
+        int[] FORETS = {net.ringsofash.world.MapData.B_FORET, net.ringsofash.world.Zones.B_ELVEN, net.ringsofash.world.Zones.B_CYPRESS};
+        int[] CLAIRS = {net.ringsofash.world.MapData.B_CLAIR, net.ringsofash.world.MapData.B_BOSQ};
+        int[] PRES = {0, 1};
+        dehors("sousbois_1_foret", FORETS, 1.8, 14F, 40F);
+        dehors("sousbois_2_sol", FORETS, 3.2, 55F, 120F);
+        dehors("sousbois_3_clairiere", CLAIRS, 1.8, 10F, 200F);
+        dehors("sousbois_4_prairie", PRES, 1.8, 8F, 300F);
+        dehors("sousbois_5_pre_sol", PRES, 3.0, 50F, 20F);
         // l'epee elfique en volume : inventaire, premiere personne, de face
         // dedans une taniere : on en creuse une de chaque caractere pres du
         // spawn, puis on plante la camera au milieu. Loin du spawn les chunks
@@ -1280,6 +1317,10 @@ public final class ClientTest {
         lineup("fau_07_canard", 2.6, 18F, 3.0, List.of(ModEntities.DUCK.get()));
         lineup("fau_08_heron", 4.0, 6F, 3.0, List.of(ModEntities.HERON.get()));
         lineup("fau_09_castor", 2.8, 16F, 3.0, List.of(ModEntities.BEAVER.get()));
+        lineup("fau_11_renard", 3.4, 10F, 3.0, List.of(ModEntities.FOX.get()));
+        lineup("fau_12_sanglier", 4.4, 6F, 3.0, List.of(ModEntities.BOAR.get()));
+        lineup("fau_13_mesange", 1.8, 16F, 2.0, List.of(ModEntities.SONGBIRD.get()));
+        lineup("fau_14_nouvelles", 5.2, 6F, 2.6, List.of(ModEntities.FOX.get(), ModEntities.BOAR.get(), ModEntities.SONGBIRD.get()));
         lineup("fau_10_cote", 5.0, 2F, 2.6, List.of(ModEntities.DEER.get(), ModEntities.STAG.get()));
         // poses des trolls (profil + trois quarts) : course a quatre pattes, poings leves, poings abattus
         {

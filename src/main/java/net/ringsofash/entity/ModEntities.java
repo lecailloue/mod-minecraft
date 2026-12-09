@@ -83,6 +83,9 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<BeastEntity>> DUCK = reg("duck", BeastEntity::new, MobCategory.CREATURE, 0.6F, 0.7F, false);
     public static final DeferredHolder<EntityType<?>, EntityType<BeastEntity>> HERON = reg("heron", BeastEntity::new, MobCategory.CREATURE, 0.6F, 1.5F, false);
     public static final DeferredHolder<EntityType<?>, EntityType<BeastEntity>> BEAVER = reg("beaver", BeastEntity::new, MobCategory.CREATURE, 0.8F, 0.7F, false);
+    public static final DeferredHolder<EntityType<?>, EntityType<BeastEntity>> FOX = reg("fox", BeastEntity::new, MobCategory.CREATURE, 0.6F, 0.6F, false);
+    public static final DeferredHolder<EntityType<?>, EntityType<BeastEntity>> BOAR = reg("boar", BeastEntity::new, MobCategory.CREATURE, 0.9F, 0.9F, false);
+    public static final DeferredHolder<EntityType<?>, EntityType<BeastEntity>> SONGBIRD = reg("songbird", BeastEntity::new, MobCategory.AMBIENT, 0.4F, 0.4F, false);
 
     /** l'Oeil : boite de 12 blocs (il mesure environ 15 blocs de large une fois dessine), visible de tres loin */
     public static final DeferredHolder<EntityType<?>, EntityType<EyeOfSauronEntity>> EYE_OF_SAURON = ENTITIES.register("eye_of_sauron",
@@ -162,6 +165,9 @@ public final class ModEntities {
         e.put(DUCK.get(), mob(4, 1, 0.25, 0));
         e.put(HERON.get(), mob(6, 1, 0.26, 0));
         e.put(BEAVER.get(), mob(8, 1, 0.24, 0));
+        e.put(FOX.get(), mob(10, 2, 0.34, 0));
+        e.put(BOAR.get(), mob(16, 4, 0.27, 0));
+        e.put(SONGBIRD.get(), mob(3, 1, 0.22, 0));
         e.put(EYE_OF_SAURON.get(), Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 20).build());
     }
 
@@ -235,7 +241,8 @@ public final class ModEntities {
                 if (l.getFluidState(p.offset(dx, 0, dz)).is(FluidTags.WATER)) return true;
             return false;
         };
-        for (var t : java.util.List.of(DEER, ROE_DEER, SQUIRREL)) e.register(t.get(), G, H, ANIMAL, OP);
+        for (var t : java.util.List.of(DEER, ROE_DEER, SQUIRREL, FOX, BOAR)) e.register(t.get(), G, H, ANIMAL, OP);
+        e.register(SONGBIRD.get(), G, H, (t, l, r, p, rnd) -> Mob.checkMobSpawnRules(t, l, r, p, rnd), OP);
         for (var t : java.util.List.of(DUCK, HERON, BEAVER)) e.register(t.get(), G, H, WATERSIDE, OP);
     }
 

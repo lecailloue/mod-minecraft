@@ -36,7 +36,7 @@ public final class ClientSetup {
     public static final KeyMapping SKILLS_KEY = new KeyMapping("key.ringsofash.skills", InputConstants.KEY_P, "key.categories.ringsofash");
     public static final KeyMapping SPECIAL_KEY = new KeyMapping("key.ringsofash.special", InputConstants.KEY_V, "key.categories.ringsofash");
     public static final KeyMapping MAP_KEY = new KeyMapping("key.ringsofash.map", InputConstants.KEY_M, "key.categories.ringsofash");
-    private static final String[] GEO = {"troll", "troll_chief", "warg", "stag", "demon", "lurker", "treeman", "eagle", "crow", "deer", "roe_deer", "squirrel", "duck", "heron", "beaver", "war_boar", "giant_arrow", "dragon", "mammoth", "ash_lord", "orc_1_nu", "orc_2_fourrure", "orc_3_mailles", "orc_4_casque", "orc_noir_1_main", "orc_noir_2_fer", "orc_chef", "spectre_epee", "spectre_lance", "spectre_hache", "spectre_dague", "spectre_roi", "ombre_1", "ombre_2", "gobelin_1", "gobelin_2", "gobelin_3", "gobelin_roi", "giant_spider", "sylvestre_ancien", "sylvestre_saule", "racines", "shadow_dragon", "shadow_chief"};
+    private static final String[] GEO = {"troll", "troll_chief", "warg", "stag", "demon", "lurker", "treeman", "eagle", "crow", "deer", "roe_deer", "squirrel", "duck", "heron", "beaver", "fox", "boar", "songbird", "war_boar", "giant_arrow", "dragon", "mammoth", "ash_lord", "orc_1_nu", "orc_2_fourrure", "orc_3_mailles", "orc_4_casque", "orc_noir_1_main", "orc_noir_2_fer", "orc_chef", "spectre_epee", "spectre_lance", "spectre_hache", "spectre_dague", "spectre_roi", "ombre_1", "ombre_2", "gobelin_1", "gobelin_2", "gobelin_3", "gobelin_roi", "giant_spider", "sylvestre_ancien", "sylvestre_saule", "racines", "shadow_dragon", "shadow_chief"};
     private static final String[] HUMAN = {"plain", "elf", "orc", "goblin", "dwarf", "halfling"};
 
     public static ModelLayerLocation layer(String name) { return new ModelLayerLocation(RingsOfAsh.id(name), "main"); }
@@ -446,5 +446,8 @@ public final class ClientSetup {
         e.registerEntityRenderer(ModEntities.DUCK.get(), c -> new Renderers.Geo<>(c, layer("geo_duck"), "duck", 0.35F, 0.30F, f -> "duck", null));
         e.registerEntityRenderer(ModEntities.HERON.get(), c -> new Renderers.Geo<>(c, layer("geo_heron"), "heron", 0.40F, 0.58F, f -> "heron", null));
         e.registerEntityRenderer(ModEntities.BEAVER.get(), c -> new Renderers.Geo<>(c, layer("geo_beaver"), "beaver", 0.50F, 0.35F, f -> "beaver", null));
+        e.registerEntityRenderer(ModEntities.FOX.get(), c -> new Renderers.Geo<>(c, layer("geo_fox"), "fox", 0.45F, 0.34F, f -> "fox", null));
+        e.registerEntityRenderer(ModEntities.BOAR.get(), c -> new Renderers.Geo<>(c, layer("geo_boar"), "boar", 0.60F, 0.46F, f -> "boar", null));
+        e.registerEntityRenderer(ModEntities.SONGBIRD.get(), c -> new Renderers.Geo<>(c, layer("geo_songbird"), "songbird", 0.18F, 0.30F, f -> "songbird", null));
     }
 }

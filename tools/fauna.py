@@ -1,4 +1,4 @@
-"""Faune des bois et des rivieres : cerf, chevreuil, renard, ecureuil, canard, heron, castor.
+"""Faune des bois et des rivieres : cerf, chevreuil, renard, sanglier, ecureuil, mesange, canard, heron, castor.
 Meme chaine que beasts.py (cubes + groupes -> bbmodel -> geo du mod), textures peintes par materiau.
 
     python3 tools/fauna.py                 -> apercus dans /tmp/fauna (4 vues par bete)
@@ -44,6 +44,19 @@ tc.MATS.update({
     'beaver_d':  dict(base=(70, 48, 32), n1=2, n2=2, tint=(1, .96, .9)),
     'beaver_tl': dict(base=(60, 48, 44), n1=2, n2=3, tint=(1, .99, .97)),
     'tooth':     dict(base=(224, 206, 140), n1=2, n2=2, tint=(1, .99, .84)),
+    # sanglier : soies drues gris-brun, groin rose sale, defenses ivoire
+    'boar':      dict(base=(86, 72, 62), n1=3, n2=4, tint=(1, .98, .94)),
+    'boar_d':    dict(base=(58, 48, 42), n1=3, n2=4, tint=(1, .99, .97)),
+    'boar_pale': dict(base=(126, 110, 96), n1=3, n2=4, tint=(1, .99, .96)),
+    'snout':     dict(base=(146, 108, 100), n1=3, n2=4, tint=(1, .94, .92)),
+    'tusk':      dict(base=(226, 218, 190), n1=2, n2=2, tint=(1, .99, .9)),
+    # mesange : calotte noire, joues blanches, dos vert-olive, ventre jaune
+    'tit_cap':   dict(base=(30, 30, 34), n1=2, n2=2, tint=(1, 1, 1.06)),
+    'tit_cheek': dict(base=(240, 240, 236), n1=1, n2=2, tint=(1, 1, 1)),
+    'tit_back':  dict(base=(108, 126, 72), n1=2, n2=2, tint=(.98, 1, .9)),
+    'tit_wing':  dict(base=(96, 112, 140), n1=2, n2=2, tint=(.96, .99, 1.06)),
+    'tit_belly': dict(base=(226, 196, 70), n1=2, n2=2, tint=(1, .98, .78)),
+    'tit_bill':  dict(base=(40, 38, 40), n1=2, n2=2, tint=(1, 1, 1.04)),
 })
 
 def flat(dark, density=22, a=.42, grad=.985):
@@ -84,6 +97,13 @@ tc.DECOR.update({
     'heron_bill': flat((162, 96, 32), 30), 'heron_leg': flat((52, 44, 38), 30),
     'beaver': flat((62, 40, 24)), 'beaver_d': flat((44, 28, 18), 26),
     'beaver_tl': flat((36, 28, 26), 14, .5), 'tooth': flat((186, 166, 100), 34),
+    # le sanglier est hirsute : des soies serrees plutot qu'un pelage lisse
+    'boar': flat((52, 42, 36), 9, .5), 'boar_d': flat((34, 28, 24), 9, .5),
+    'boar_pale': flat((88, 76, 66), 12, .45), 'snout': flat((110, 78, 72), 20),
+    'tusk': flat((190, 180, 150), 34),
+    'tit_cap': flat((16, 16, 20), 30), 'tit_cheek': flat((206, 206, 202), 34),
+    'tit_back': flat((76, 92, 48), 24), 'tit_wing': flat((64, 78, 104), 24),
+    'tit_belly': flat((190, 156, 40), 26), 'tit_bill': flat((22, 20, 22), 34),
 })
 
 MODELS = {}
@@ -245,6 +265,69 @@ def renard():
     return [G('body', (0, 0, 0), children=body + legs + [tail, head])]
 
 
+# ================================================================== sanglier
+@model
+def sanglier():
+    """trapu, l'avant bien plus haut que l'arriere, la crete de soies sur le garrot et deux defenses"""
+    B, G = mkT(0.88)
+    legs = []
+    for nm, s_, z, h, k in (('leg_fr', 1, -5.5, 7.0, 'f'), ('leg_fl', -1, -5.5, 7.0, 'f'),
+                            ('leg_br', 1, 5.0, 6.2, 'h'), ('leg_bl', -1, 5.0, 6.2, 'h')):
+        x = 3.0 * s_
+        legs.append(G(nm, (x, h, z), children=[
+            B(f'{nm}_up', x - 1.7, h - 3.4, z - 2.0, 3.4, 4.2, 4.0, 'boar', key='s_lu' + k),
+            B(f'{nm}_lo', x - 1.3, 0, z - 1.6, 2.6, h - 3.4, 3.2, 'boar_d', key='s_ll' + k)]))
+    body = [
+        B('chest', -4.4, 7, -8, 8.8, 9.0, 7, 'boar', key='s_chest'),      # avant-train massif
+        B('torso', -4.0, 6.6, -2, 8.0, 8.4, 8, 'boar', key='s_torso'),
+        B('rump', -3.4, 6.2, 5.0, 6.8, 7.2, 4.4, 'boar_d', key='s_rump'),
+        B('crest', -1.2, 15.6, -7, 2.4, 1.8, 13, 'boar_d', key='s_crest'),  # la crete de soies
+        B('belly', -3.2, 6.2, -6, 6.4, 1.6, 12, 'boar_pale', key='s_belly'),
+        B('tail', -.6, 9.6, 9.0, 1.2, 1.2, 3.4, 'boar_d', key='s_tail'),
+    ]
+    head = G('head', (0, 12, -8), rot=(4, 0, 0), children=[
+        B('skull', -3.4, 9.2, -13.5, 6.8, 6.6, 6.0, 'boar', key='s_skull',
+          fx=fx_eye(1, 2, col=(24, 16, 12), glint=(236, 214, 150))),
+        B('muzzle', -2.4, 8.6, -17.0, 4.8, 4.4, 4.0, 'boar_pale', key='s_muzzle'),
+        B('nose', -1.9, 9.0, -17.8, 3.8, 3.0, 1.2, 'snout', key='s_nose'),
+        G('tusk_r', (2.2, 9.4, -16.4), rot=(-38, 0, 0), children=[
+            B('tusk_r_b', 1.7, 9.0, -17.2, 1.1, 3.4, 1.1, 'tusk', key='s_tusk')]),
+        G('tusk_l', (-2.2, 9.4, -16.4), rot=(-38, 0, 0), children=[
+            B('tusk_l_b', -2.8, 9.0, -17.2, 1.1, 3.4, 1.1, 'tusk', key='s_tusk')]),
+        G('ear_r', (2.3, 15.2, -11.0), rot=(0, 0, -16), children=[
+            B('ear_r_o', 1.6, 15.2, -11.6, 2.6, 3.2, 1.2, 'boar_d', key='s_ear')]),
+        G('ear_l', (-2.3, 15.2, -11.0), rot=(0, 0, 16), children=[
+            B('ear_l_o', -4.2, 15.2, -11.6, 2.6, 3.2, 1.2, 'boar_d', key='s_ear')]),
+    ])
+    return [G('body', (0, 0, 0), children=body + legs + [head])]
+
+
+# ================================================================== mesange
+@model
+def mesange():
+    """un petit oiseau de branche : calotte noire, joues blanches, ventre jaune"""
+    B, G = mkT(0.80)
+    body = [
+        B('body', -1.7, 3.2, -2.8, 3.4, 3.8, 5.8, 'tit_back', key='m_body'),       # le corps olive
+        B('breast', -1.5, 3.0, -3.2, 3.0, 2.6, 4.0, 'tit_belly', key='m_breast'),  # la poitrine jaune devant et dessous
+        B('wing_r', 1.72, 4.3, -2.4, .5, 2.4, 4.6, 'tit_wing', key='m_wing'),      # ailes plaquees au corps
+        B('wing_l', -2.22, 4.3, -2.4, .5, 2.4, 4.6, 'tit_wing', key='m_wing'),
+        B('tail', -.85, 4.6, 2.8, 1.7, .6, 4.2, 'tit_wing', key='m_tail'),
+        B('leg_r', .5, 1.7, -.6, .7, 1.6, .7, 'tit_bill', key='m_leg'),
+        B('leg_l', -1.2, 1.7, -.6, .7, 1.6, .7, 'tit_bill', key='m_leg'),
+        B('foot_r', .25, 1.3, -1.4, 1.2, .5, 2.0, 'tit_bill', key='m_foot'),
+        B('foot_l', -1.45, 1.3, -1.4, 1.2, .5, 2.0, 'tit_bill', key='m_foot'),
+    ]
+    head = G('head', (0, 6.9, -2.6), rot=(0, 0, 0), children=[
+        B('skull', -1.45, 5.9, -5.4, 2.9, 2.9, 2.9, 'tit_cap', key='m_skull',
+          fx=fx_eye(1, 1, col=(14, 12, 12), glint=(250, 250, 250))),
+        B('cheek_r', 1.42, 6.0, -5.1, .4, 1.7, 2.1, 'tit_cheek', key='m_cheek'),
+        B('cheek_l', -1.82, 6.0, -5.1, .4, 1.7, 2.1, 'tit_cheek', key='m_cheek'),
+        B('bill', -.45, 6.8, -6.1, .9, .8, 1.0, 'tit_bill', key='m_bill'),
+    ])
+    return [G('body', (0, 0, 0), children=body + [head])]
+
+
 # ================================================================== ecureuil
 @model
 def ecureuil():
@@ -380,9 +463,10 @@ def castor():
 
 
 # ------------------------------------------------------------------ apercus et export
-PSCALE = {'cerf': 9.0, 'chevreuil': 10.0, 'renard': 14.0, 'ecureuil': 20.0, 'canard': 20.0, 'heron': 12.0, 'castor': 14.0}
-MODNAME = {'cerf': 'deer', 'chevreuil': 'roe_deer', 'renard': 'fox', 'ecureuil': 'squirrel',
-           'canard': 'duck', 'heron': 'heron', 'castor': 'beaver'}
+PSCALE = {'cerf': 9.0, 'chevreuil': 10.0, 'renard': 14.0, 'sanglier': 11.0, 'ecureuil': 20.0,
+          'mesange': 30.0, 'canard': 20.0, 'heron': 12.0, 'castor': 14.0}
+MODNAME = {'cerf': 'deer', 'chevreuil': 'roe_deer', 'renard': 'fox', 'sanglier': 'boar',
+           'ecureuil': 'squirrel', 'mesange': 'songbird', 'canard': 'duck', 'heron': 'heron', 'castor': 'beaver'}
 
 
 def gen():

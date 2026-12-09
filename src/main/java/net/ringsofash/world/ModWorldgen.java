@@ -45,6 +45,7 @@ public final class ModWorldgen {
     public static final DeferredHolder<Feature<?>, GoblinMineFeature> GOBLIN_MINE = FEATURES.register("goblin_mine", GoblinMineFeature::new);
     public static final DeferredHolder<Feature<?>, ZoneDecorFeature> CYPRESS_DECOR = FEATURES.register("cypress_decor", () -> new ZoneDecorFeature(ZoneDecorFeature.CYPRESS));
     public static final DeferredHolder<Feature<?>, BigTreeFeature> BIG_TREE = FEATURES.register("big_tree", BigTreeFeature::new);
+    public static final DeferredHolder<Feature<?>, SousBoisFeature> SOUS_BOIS = FEATURES.register("sous_bois", SousBoisFeature::new);
 
     public static final DeferredHolder<StructureType<?>, StructureType<VolcanoStructure>> VOLCANO =
             STRUCTURE_TYPES.register("volcano", () -> (StructureType<VolcanoStructure>) () -> VolcanoStructure.CODEC);

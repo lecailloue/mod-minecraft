@@ -24,11 +24,13 @@ import net.minecraft.world.phys.Vec3;
 import net.ringsofash.item.RingItem;
 
 /** Bete passive : le corbeau espion (il ne se pose jamais et alerte les ennemis s'il voit un porteur d'anneau),
- *  et toute la faune des bois et des rivieres (cerf, chevreuil, ecureuil, canard, heron, castor). */
+ *  et toute la faune des bois et des rivieres (cerf, chevreuil, renard, sanglier, ecureuil, mesange, canard, heron, castor).
+ *  Deux d'entre elles ne sont pas tout a fait paisibles : le renard chasse les petites proies,
+ *  et le sanglier charge qui le blesse au lieu de fuir. */
 public class BeastEntity extends PathfinderMob {
     public BeastEntity(EntityType<? extends BeastEntity> type, Level level) {
         super(type, level);
-        if (isCrow()) { this.moveControl = new FlyingMoveControl(this, 12, true); setNoGravity(true); }
+        if (vole()) { this.moveControl = new FlyingMoveControl(this, 12, true); setNoGravity(true); }
         if (swims()) { setPathfindingMalus(PathType.WATER, 0.0F); setPathfindingMalus(PathType.WATER_BORDER, 0.0F); }
     }
 
@@ -37,9 +39,18 @@ public class BeastEntity extends PathfinderMob {
         return getType() == ModEntities.DUCK.get() || getType() == ModEntities.BEAVER.get() || getType() == ModEntities.HERON.get();
     }
 
+    /** les oiseaux qui passent leur vie en l'air : le corbeau et la mesange */
+    public boolean vole() { return isCrow() || isSongbird(); }
+
+    public boolean isSongbird() { return getType() == ModEntities.SONGBIRD.get(); }
+
+    public boolean isFox() { return getType() == ModEntities.FOX.get(); }
+
+    public boolean isBoar() { return getType() == ModEntities.BOAR.get(); }
+
     @Override
     protected PathNavigation createNavigation(Level level) {
-        if (isCrow()) return Flight.navigation(this, level);
+        if (vole()) return Flight.navigation(this, level);
         if (floats()) {
             // oiseaux d'eau : ils marchent au sol et pagaient en surface, jamais dessous
             var n = new net.minecraft.world.entity.ai.navigation.GroundPathNavigation(this, level);
@@ -152,17 +163,33 @@ public class BeastEntity extends PathfinderMob {
 
     @Override
     protected void registerGoals() {
-        if (isCrow()) {
-            goalSelector.addGoal(1, new Flight.FleeGoal(this, 7.0, 0.7));
-            goalSelector.addGoal(5, new WaterAvoidingRandomFlyingGoal(this, 0.4));
+        if (vole()) {
+            goalSelector.addGoal(1, new Flight.FleeGoal(this, isSongbird() ? 5.0 : 7.0, isSongbird() ? 0.9 : 0.7));
+            goalSelector.addGoal(5, new WaterAvoidingRandomFlyingGoal(this, isSongbird() ? 0.6 : 0.4));
             goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 12.0F));
             goalSelector.addGoal(7, new RandomLookAroundGoal(this));
             return;
         }
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new PanicGoal(this, 1.6));
+        if (isBoar()) {
+            // le sanglier ne detale pas : blesse, il charge
+            goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.MeleeAttackGoal(this, 1.5, true));
+            targetSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal(this));
+        } else {
+            goalSelector.addGoal(1, new PanicGoal(this, 1.6));
+        }
+        if (isFox()) {
+            // le renard chasse ce qui est plus petit que lui
+            goalSelector.addGoal(2, new net.minecraft.world.entity.ai.goal.MeleeAttackGoal(this, 1.4, true));
+            targetSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal<>(
+                    this, net.minecraft.world.entity.animal.Rabbit.class, false));
+            targetSelector.addGoal(2, new net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal<>(
+                    this, net.minecraft.world.entity.animal.Chicken.class, false));
+            targetSelector.addGoal(3, new net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal<>(
+                    this, BeastEntity.class, 10, false, false, e -> e instanceof BeastEntity b && b.isSquirrel()));
+        }
         if (isSquirrel()) goalSelector.addGoal(1, new ClimbTreeGoal(this));
-        goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Player.class, swims() ? 5.0F : 8.0F, 1.2, 1.6));
+        if (!isBoar()) goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Player.class, swims() ? 5.0F : isFox() ? 10.0F : 8.0F, 1.2, 1.6));
         goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Monster.class, 12.0F, 1.3, 1.7));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.8));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 12.0F));
@@ -180,6 +207,7 @@ public class BeastEntity extends PathfinderMob {
             setDeltaMovement(m.x * 0.92, Math.min(m.y * 0.6 + monte, 0.07), m.z * 0.92);
             resetFallDistance();
         }
+        if (isSongbird()) setNoGravity(true);
         if (isCrow()) {
             setNoGravity(true);
             if (!level().isClientSide && tickCount % 100 == 0) {
@@ -196,13 +224,15 @@ public class BeastEntity extends PathfinderMob {
 
     @Override
     public boolean causeFallDamage(float dist, float mult, DamageSource source) {
-        // le corbeau vole, l'ecureuil retombe toujours sur ses pattes
-        return !isCrow() && !isSquirrel() && super.causeFallDamage(dist, mult, source);
+        // les oiseaux volent, l'ecureuil et le renard retombent toujours sur leurs pattes
+        return !vole() && !isSquirrel() && !isFox() && super.causeFallDamage(dist, mult, source);
     }
     @Override
     protected SoundEvent getAmbientSound() {
-        if (isCrow()) return SoundEvents.PARROT_AMBIENT;
+        if (isCrow() || isSongbird()) return SoundEvents.PARROT_AMBIENT;
         var t = getType();
+        if (t == ModEntities.FOX.get()) return SoundEvents.FOX_AMBIENT;
+        if (t == ModEntities.BOAR.get()) return SoundEvents.PIG_AMBIENT;
         if (t == ModEntities.DUCK.get() || t == ModEntities.HERON.get()) return SoundEvents.CHICKEN_AMBIENT;
         if (t == ModEntities.SQUIRREL.get() || t == ModEntities.BEAVER.get()) return SoundEvents.RABBIT_AMBIENT;
         if (t == ModEntities.DEER.get() || t == ModEntities.ROE_DEER.get()) return SoundEvents.GOAT_AMBIENT;
@@ -210,16 +240,20 @@ public class BeastEntity extends PathfinderMob {
     }
     @Override
     protected SoundEvent getHurtSound(DamageSource s) {
-        if (isCrow()) return SoundEvents.PARROT_HURT;
+        if (isCrow() || isSongbird()) return SoundEvents.PARROT_HURT;
         var t = getType();
+        if (t == ModEntities.FOX.get()) return SoundEvents.FOX_HURT;
+        if (t == ModEntities.BOAR.get()) return SoundEvents.PIG_HURT;
         if (t == ModEntities.DUCK.get() || t == ModEntities.HERON.get()) return SoundEvents.CHICKEN_HURT;
         if (t == ModEntities.SQUIRREL.get() || t == ModEntities.BEAVER.get()) return SoundEvents.RABBIT_HURT;
         return SoundEvents.GOAT_HURT;
     }
     @Override
     protected SoundEvent getDeathSound() {
-        if (isCrow()) return SoundEvents.PARROT_DEATH;
+        if (isCrow() || isSongbird()) return SoundEvents.PARROT_DEATH;
         var t = getType();
+        if (t == ModEntities.FOX.get()) return SoundEvents.FOX_DEATH;
+        if (t == ModEntities.BOAR.get()) return SoundEvents.PIG_DEATH;
         if (t == ModEntities.DUCK.get() || t == ModEntities.HERON.get()) return SoundEvents.CHICKEN_DEATH;
         if (t == ModEntities.SQUIRREL.get() || t == ModEntities.BEAVER.get()) return SoundEvents.RABBIT_DEATH;
         return SoundEvents.GOAT_DEATH;
@@ -228,6 +262,8 @@ public class BeastEntity extends PathfinderMob {
     public float getVoicePitch() {
         if (isCrow()) return 0.5F;
         var t = getType();
+        if (t == ModEntities.SONGBIRD.get()) return 1.8F;       // un pepiement, pas un cri de perroquet
+        if (t == ModEntities.BOAR.get()) return 0.7F;
         if (t == ModEntities.SQUIRREL.get()) return 1.5F;
         if (t == ModEntities.HERON.get()) return 0.6F;
         if (t == ModEntities.DEER.get()) return 0.7F;

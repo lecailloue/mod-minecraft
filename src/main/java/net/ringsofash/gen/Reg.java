@@ -677,6 +677,9 @@ public final class Reg {
     public static final DeferredItem<Item> DUCK_SPAWN_EGG = ITEMS.register("duck_spawn_egg", () -> new DeferredSpawnEggItem(ModEntities.DUCK, 0x2c6a44, 0xc8a53c, props()));
     public static final DeferredItem<Item> HERON_SPAWN_EGG = ITEMS.register("heron_spawn_egg", () -> new DeferredSpawnEggItem(ModEntities.HERON, 0xb8bec6, 0x24242a, props()));
     public static final DeferredItem<Item> BEAVER_SPAWN_EGG = ITEMS.register("beaver_spawn_egg", () -> new DeferredSpawnEggItem(ModEntities.BEAVER, 0x6a4426, 0x2e2018, props()));
+    public static final DeferredItem<Item> FOX_SPAWN_EGG = ITEMS.register("fox_spawn_egg", () -> new DeferredSpawnEggItem(ModEntities.FOX, 0xc0642a, 0xeae4da, props()));
+    public static final DeferredItem<Item> BOAR_SPAWN_EGG = ITEMS.register("boar_spawn_egg", () -> new DeferredSpawnEggItem(ModEntities.BOAR, 0x56483e, 0x92604a, props()));
+    public static final DeferredItem<Item> SONGBIRD_SPAWN_EGG = ITEMS.register("songbird_spawn_egg", () -> new DeferredSpawnEggItem(ModEntities.SONGBIRD, 0x1e1e22, 0xe2c446, props()));
     public static final DeferredItem<Item> EYE_OF_SAURON_SPAWN_EGG = ITEMS.register("eye_of_sauron_spawn_egg", () -> new DeferredSpawnEggItem(ModEntities.EYE_OF_SAURON, 0x1a0a06, 0xff8a1a, props()));
     private Reg() {}
 }
