@@ -538,6 +538,23 @@ public final class ClientTest {
         }
     }
 
+    /** une photo d'une cache de contrat : on la fait batir, puis on se poste devant ou dedans */
+    private static void cache(String nom, String cle, double recul, double haut, float pitch) {
+        SCENES.add(new Scene(nom, 200, p -> {
+            net.minecraft.server.level.ServerLevel sl = p.serverLevel();
+            net.minecraft.core.BlockPos b = net.ringsofash.world.Caches.assure(sl, cle, net.minecraft.world.item.ItemStack.EMPTY);
+            if (b == null) { log(nom + " : cache introuvable"); return; }
+            for (int dx = -1; dx <= 1; dx++)
+                for (int dz = -1; dz <= 1; dz++) sl.getChunk((b.getX() >> 4) + dx, (b.getZ() >> 4) + dz);
+            log(nom + " en " + b);
+            sl.setDayTime(recul > 0 ? 5000 : 18000);
+            p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+            p.teleportTo(sl, b.getX() + 0.5, b.getY() + haut, b.getZ() + recul, java.util.Set.of(), 180F, pitch);
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.NIGHT_VISION, 4800, 0, false, false));
+        }));
+    }
+
     private static void scenes() {
         armourScenes();
         if (ARMOR_ONLY) return;
@@ -557,6 +574,10 @@ public final class ClientTest {
         SCENES.add(new Scene("contrat_2_panneau_comte", 40, p -> { }));
         SCENES.add(new Scene("contrat_3_panneau_fondcombe", 40, p -> { }));
         SCENES.add(new Scene("contrat_4_journal", 40, p -> { }));
+        // les caches des expeditions : la ruine vue de l'exterieur, puis le caveau
+        cache("contrat_5_cache_tour", "cor_guetteur", 9.0, 3.0, 14F);
+        cache("contrat_6_cache_cairn", "clef_runique", 8.0, 3.0, 16F);
+        cache("contrat_7_caveau", "cor_guetteur", 0.0, -4.4, 0F);
 
         // les villes, vues de loin, avec le soleil bas pour que les ombres portent
         ville("comte", "01_hobbiteville", 95, 38, 150, 1600);

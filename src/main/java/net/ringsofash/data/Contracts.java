@@ -34,11 +34,17 @@ public final class Contracts {
         /** aller parler a l'ancien d'un autre village */
         PARLER,
         /** se rendre sur un lieu de la carte */
-        EXPLORER
+        EXPLORER,
+        /**
+         * Mettre la main sur un objet precis cache dans le monde. A l'acceptation le mod batit
+         * la cache pour de bon (voir world.Caches) et pose un repere sur la carte du joueur ;
+         * l'objectif se compte ensuite comme un « rapporter », sur l'inventaire.
+         */
+        TROUVER
     }
 
-    /** cible : identifiant d'entite, d'objet, ou cle de lieu selon le genre */
-    public record Obj(Kind kind, String cible, int n, String texte) {}
+    /** cible : identifiant d'entite, d'objet, ou cle de lieu selon le genre ; cache : la cle de la cache pour TROUVER */
+    public record Obj(Kind kind, String cible, int n, String texte, String cache) {}
 
     public record Contrat(String id, String ville, String rendu, People peuple, int rang,
                           String titre, String intro, String fin,
@@ -50,10 +56,11 @@ public final class Contracts {
     }
 
     // ------------------------------------------------------------------ petites fabriques
-    private static Obj tuer(String e, int n, String t) { return new Obj(Kind.TUER, e, n, t); }
-    private static Obj rapporter(Item i, int n, String t) { return new Obj(Kind.RAPPORTER, id(i), n, t); }
-    private static Obj parler(String ville, String t) { return new Obj(Kind.PARLER, ville, 1, t); }
-    private static Obj explorer(String lieu, String t) { return new Obj(Kind.EXPLORER, lieu, 1, t); }
+    private static Obj tuer(String e, int n, String t) { return new Obj(Kind.TUER, e, n, t, ""); }
+    private static Obj rapporter(Item i, int n, String t) { return new Obj(Kind.RAPPORTER, id(i), n, t, ""); }
+    private static Obj parler(String ville, String t) { return new Obj(Kind.PARLER, ville, 1, t, ""); }
+    private static Obj explorer(String lieu, String t) { return new Obj(Kind.EXPLORER, lieu, 1, t, ""); }
+    private static Obj trouver(Item i, String cache, String t) { return new Obj(Kind.TROUVER, id(i), 1, t, cache); }
 
     public static String id(Item i) { return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(i).toString(); }
 
@@ -387,6 +394,77 @@ public final class Contracts {
                         rapporter(Reg.DEMON_HEART.get(), 1, "Rapporter son cœur de braise")),
                 List.of(), List.of(st(Reg.DWARFKING_HELMET, 1), st(Reg.EMBER_CORE, 2)), 90, 22, 700, 30, "erebor_4");
 
+        // ================================================= les expeditions (rang 4)
+        // Ce sont les contrats longs : un objet precis, cache quelque part pour de bon, qu'il
+        // faut aller chercher et souvent rapporter a un autre village que celui qui l'a demande.
+
+        ajoute(l, "exp_cor", "edoras", "edoras", H, 4,
+                "Le cor du dernier guetteur",
+                "« Au nord, une tour de guet est tombée il y a cent ans. Son capitaine y a laissé son cor. Rapportez-le : tant qu'il sonnera, Edoras tiendra. »",
+                "« Il sonne encore. Montez sur le mur ce soir, vous l'entendrez. »",
+                List.of(trouver(Reg.WAR_HORN.get(), "cor_guetteur", "Trouver le cor de guerre dans la tour en ruine"),
+                        tuer("ringsofash:dead_soldier", 6, "Faire taire les gardiens de la tour")),
+                List.of(st(Items.TORCH, 16)), List.of(st(Reg.ROHAN_LEGGINGS, 1), st(Reg.RUNE_PROTECTION_2, 1)), 60, 16, 460, 20, "edoras_4");
+
+        ajoute(l, "exp_sceau", "montagne_solitaire", "montagne_solitaire", D, 4,
+                "Le sceau des anciens rois",
+                "« Une galerie s'est effondrée sur le sceau de nos rois. Les gobelins y sont depuis. Reprenez-le, et nous vous devrons plus que de l'or. »",
+                "« Le sceau est rentré sous la montagne. Vous avez la parole des nains. »",
+                List.of(trouver(Reg.DWARVEN_SIGNET.get(), "sceau_nain", "Trouver le sceau nain dans la galerie effondrée"),
+                        tuer("ringsofash:goblin", 15, "Nettoyer la galerie de ses gobelins")),
+                List.of(st(Items.TORCH, 16)), List.of(st(Reg.DWARVEN_LEGGINGS, 1), st(Reg.DWARVEN_HAMMER, 1)), 65, 17, 480, 20, "erebor_4");
+
+        ajoute(l, "exp_pierre", "argonath", "minas_terith", H, 4,
+                "La pierre de vision",
+                "« Sous les falaises dort une pierre de vision. Nous n'en voulons pas ici. Trouvez-la et portez-la à Minas Tirith : qu'ils en fassent ce qu'ils voudront. »",
+                "« Une pierre de vision, et intacte. L'Intendant voudra vous voir. »",
+                List.of(trouver(Reg.SEEING_STONE.get(), "pierre_vision", "Trouver la pierre de vision dans le caveau des falaises"),
+                        parler("minas_terith", "La remettre en main propre à l'ancien de Minas Tirith")),
+                List.of(st(Items.TORCH, 16)), List.of(st(Reg.KNIGHT_BOOTS, 1), st(Reg.SIGHT_RUNE, 1)), 70, 18, 520, 15, "argonath_3");
+
+        ajoute(l, "exp_registre", "gouffre_de_helm", "montagne_solitaire", H, 4,
+                "Le registre de la mine perdue",
+                "« Un poste éboulé au nord-ouest garde le registre d'une mine que personne ne retrouve. Les nains le cherchent depuis vingt ans : portez-le-leur, et faites-nous un ami de plus. »",
+                "« Vingt ans que nous le cherchons. Les hommes du Gouffre viennent de gagner notre amitié, et vous la nôtre. »",
+                List.of(trouver(Reg.DWARVEN_LEDGER.get(), "registre_mine", "Trouver le registre dans le poste éboulé"),
+                        parler("montagne_solitaire", "Le remettre à l'ancien de la Montagne Solitaire")),
+                List.of(st(Items.TORCH, 16)), List.of(st(Reg.DWARVEN_WAR_PICK, 1), st(Reg.MINER_HELMET, 1)), 60, 16, 460, 15, "helm_4");
+
+        ajoute(l, "exp_broche", "fondcombe", "comte", E, 4,
+                "La broche de celle qui est partie",
+                "« Une des nôtres est morte sous les arbres au sud-est, il y a longtemps. Sa broche est restée dans son cairn. Rapportez-la, puis portez-la à la Comté : c'est là qu'elle allait. »",
+                "« Alors c'est ici qu'elle venait. Nous la garderons dans la salle commune, et son nom avec. »",
+                List.of(trouver(Reg.ELVEN_BROOCH.get(), "broche_elfique", "Trouver la broche elfique dans le cairn"),
+                        tuer("ringsofash:giant_spider", 6, "Écarter les araignées du cairn"),
+                        parler("comte", "Porter la broche à l'ancien de la Comté")),
+                List.of(), List.of(st(Reg.ELVEN_BOOTS, 1), st(Reg.MIRUVOR, 3)), 58, 16, 440, 20, "fondcombe_4");
+
+        ajoute(l, "exp_clef", "comte", "fondcombe", S, 4,
+                "La clé que personne ne sait lire",
+                "« Un tertre au nord-est cache une clé couverte de signes. Nous ne savons pas les lire ; les elfes, oui. Allez la chercher, puis montez à Fondcombe. »",
+                "« Une clé runique. Nous savons quelle porte elle ouvre, et ce n'est pas une bonne nouvelle. Merci de l'avoir apportée. »",
+                List.of(trouver(Reg.RUNE_KEY.get(), "clef_runique", "Trouver la clé runique dans le tertre"),
+                        tuer("ringsofash:warg", 5, "Chasser les wargs qui rôdent autour"),
+                        parler("fondcombe", "Montrer la clé à l'ancien de Fondcombe")),
+                List.of(st(Items.TORCH, 16)), List.of(st(Reg.RUNE_MAGIC, 1), st(Reg.ELVEN_CORDIAL, 2)), 55, 15, 420, 20, "comte_4");
+
+        ajoute(l, "exp_parchemin", "esgaroth", "esgaroth", H, 4,
+                "Ce que les orques transportaient",
+                "« Un campement orque abandonné au sud-ouest. Ils y ont laissé un parchemin, et nous voulons savoir ce qu'il dit avant eux. »",
+                "« Des ordres, et une date. Nous avons trois semaines. Merci de nous les avoir données. »",
+                List.of(trouver(Reg.ANCIENT_SCROLL.get(), "parchemin_ancien", "Trouver le parchemin dans le campement"),
+                        tuer("ringsofash:orc", 14, "Disperser ceux qui y campent encore")),
+                List.of(), List.of(st(Reg.MAN_BOW, 1), st(Reg.RUNE_DAMAGE_2, 1)), 56, 15, 440, 20, "esgaroth_4");
+
+        ajoute(l, "exp_dent", "minas_terith", "esgaroth", H, 4,
+                "La dent du ver",
+                "« Dans une crypte au nord-est dort une dent de dragon. Esgaroth jure qu'un ver vit encore au nord ; qu'ils la comparent, et qu'ils cessent de nous écrire. »",
+                "« La même dent, exactement. Alors il vit. Prévenez le sud, et prévenez-vous vous-même. »",
+                List.of(trouver(Reg.DRAGON_TOOTH.get(), "dent_dragon", "Trouver la dent de dragon dans la crypte"),
+                        tuer("ringsofash:war_orc", 10, "Franchir les collines tenues par les orques"),
+                        parler("esgaroth", "Porter la dent à l'ancien d'Esgaroth")),
+                List.of(st(Items.TORCH, 16)), List.of(st(Reg.MITHRIL_BOOTS, 1), st(Reg.RUNE_FIRE, 1)), 85, 20, 640, 25, "tirith_4");
+
         return l;
     }
 
@@ -433,7 +511,7 @@ public final class Contracts {
         if (lore.contratsFinis.contains(c.id()) || lore.contratsActifs.containsKey(c.id())) return false;
         if (lore.rep(c.peuple()) < c.repMin()) return false;
         for (String a : c.apres()) if (!lore.contratsFinis.contains(a)) return false;
-        return rendus(lore, c.ville()) >= (c.rang() - 1) * 2;
+        return rendus(lore, c.ville()) >= palier(c.rang());
     }
 
     /** la raison pour laquelle il n'est pas encore offert, pour l'afficher au joueur */
@@ -444,11 +522,14 @@ public final class Contracts {
             Contrat p = get(a);
             if (p != null && !lore.contratsFinis.contains(a)) return "Terminez d'abord « " + p.titre() + " »";
         }
-        int faut = (c.rang() - 1) * 2;
+        int faut = palier(c.rang());
         if (rendus(lore, c.ville()) < faut)
             return "Rendez " + faut + " contrats à ce village (vous : " + rendus(lore, c.ville()) + ")";
         return "";
     }
+
+    /** combien de contrats rendus ce village exige avant d'ouvrir ce rang (il n'en offre que cinq d'ordinaires) */
+    public static int palier(int rang) { return Math.min((rang - 1) * 2, 4); }
 
     /** tous les identifiants, dans un ordre stable : sert a encoder l'etat sur le reseau */
     public static List<String> ids() { charge(); return List.copyOf(tous.keySet()); }

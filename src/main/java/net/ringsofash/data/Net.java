@@ -163,6 +163,15 @@ public final class Net {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** Un repere a poser sur la carte du joueur (cache d'un contrat d'expedition). */
+    public record AddMarker(int x, int z, String nom, int couleur) implements CustomPacketPayload {
+        public static final CustomPacketPayload.Type<AddMarker> TYPE = new CustomPacketPayload.Type<>(RingsOfAsh.id("add_marker"));
+        public static final StreamCodec<FriendlyByteBuf, AddMarker> CODEC = StreamCodec.of(
+                (buf, v) -> { buf.writeVarInt(v.x); buf.writeVarInt(v.z); buf.writeUtf(v.nom); buf.writeInt(v.couleur); },
+                buf -> new AddMarker(buf.readVarInt(), buf.readVarInt(), buf.readUtf(), buf.readInt()));
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     /** Le joueur agit sur un contrat : 0 accepter, 1 abandonner, 2 rendre. */
     public record ContractAction(int action, String id) implements CustomPacketPayload {
         public static final CustomPacketPayload.Type<ContractAction> TYPE = new CustomPacketPayload.Type<>(RingsOfAsh.id("contract_action"));
@@ -245,6 +254,8 @@ public final class Net {
             ClientLore.finis.clear();
             ClientLore.finis.addAll(payload.finis());
         }));
+        e.registrar("1").playToClient(AddMarker.TYPE, AddMarker.CODEC, (payload, ctx) -> ctx.enqueueWork(() ->
+                net.ringsofash.client.ClientSetup.addMarker(payload.x(), payload.z(), payload.nom(), payload.couleur())));
         e.registrar("1").playToClient(OpenBoard.TYPE, OpenBoard.CODEC, (payload, ctx) -> ctx.enqueueWork(() ->
                 net.ringsofash.client.ClientSetup.openBoard(payload.ville())));
         e.registrar("1").playToServer(ContractAction.TYPE, ContractAction.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> {

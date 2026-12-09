@@ -73,6 +73,15 @@ public final class SelfTest {
                 step("sol des scenes", () -> {
                     for (int[] c : new int[][] {{-1520, -75}, {-1510, -78}, {-1450, -244}, {-768, -704}}) census(lands, c[0], c[1]);
                 });
+                step("caches", () -> {
+                    for (String k : net.ringsofash.world.Caches.cles()) {
+                        BlockPos p = net.ringsofash.world.Caches.assure(lands, k, net.minecraft.world.item.ItemStack.EMPTY);
+                        if (p == null) { fail("cache " + k + " : impossible a placer"); continue; }
+                        boolean tonneau = lands.getBlockState(p.offset(0, -5, 0)).is(net.minecraft.world.level.block.Blocks.BARREL);
+                        if (!tonneau) fail("cache " + k + " en " + p + " : pas de tonneau au fond");
+                        log("  " + k + " en " + p.getX() + " " + p.getY() + " " + p.getZ() + (tonneau ? "" : " (SANS TONNEAU)"));
+                    }
+                });
                 step("arrivee", () -> log("arrivee: " + Travel.arrival(server, lands)));
                 step("carte", () -> mapCheck(lands));
             }
@@ -164,6 +173,14 @@ public final class SelfTest {
                     case EXPLORER -> {
                         if (MapData.place(o.cible()) == null) fail("contrat " + c.id() + " : lieu inconnu " + o.cible());
                     }
+                    case TROUVER -> {
+                        var rl = net.minecraft.resources.ResourceLocation.tryParse(o.cible());
+                        if (rl == null || !net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(rl))
+                            fail("contrat " + c.id() + " : objet inconnu " + o.cible());
+                        var ca = net.ringsofash.world.Caches.get(o.cache());
+                        if (ca == null) fail("contrat " + c.id() + " : cache inconnue " + o.cache());
+                        else if (MapData.place(ca.ancre()) == null) fail("cache " + o.cache() + " : ancre inconnue " + ca.ancre());
+                    }
                 }
                 if (o.n() <= 0) fail("contrat " + c.id() + " : objectif de quantite nulle");
             }
@@ -175,6 +192,11 @@ public final class SelfTest {
         // chaque village cite doit pouvoir etre atteint : un contrat a rendre ailleurs sans village la-bas est un cul-de-sac
         for (String v : net.ringsofash.world.Towns.all())
             if (!parVille.containsKey(v)) log("  (" + v + " n'offre aucun contrat)");
+        java.util.Set<String> utilisees = new java.util.HashSet<>();
+        for (var c : tous) for (var o : c.objs()) if (!o.cache().isEmpty()) utilisees.add(o.cache());
+        for (String k : net.ringsofash.world.Caches.cles())
+            if (!utilisees.contains(k)) fail("cache " + k + " : aucun contrat ne l'utilise");
+        log("caches utilisees : " + utilisees.size());
     }
 
     private static void rarity(ServerLevel ow) {

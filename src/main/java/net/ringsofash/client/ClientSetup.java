@@ -451,6 +451,12 @@ public final class ClientSetup {
         e.registerEntityRenderer(ModEntities.SONGBIRD.get(), c -> new Renderers.Geo<>(c, layer("geo_songbird"), "songbird", 0.18F, 0.30F, f -> "songbird", null));
     }
 
+    /** Le serveur a pose un repere : il apparait sur la carte et dans la boussole du haut de l'ecran. */
+    public static void addMarker(int x, int z, String nom, int couleur) {
+        for (var m : MapScreen.markers()) if (m.x == x && m.z == z) return;
+        MapScreen.addMarker(x, z, nom, 0xFF000000 | couleur);
+    }
+
     /** Le serveur a dit d'ouvrir le panneau de l'ancien : on ne le fait que si le joueur est bien en jeu. */
     public static void openBoard(String ville) {
         Minecraft mc = Minecraft.getInstance();

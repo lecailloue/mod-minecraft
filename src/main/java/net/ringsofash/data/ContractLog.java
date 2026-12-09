@@ -53,6 +53,17 @@ public final class ContractLog {
         }
         lore.contratsActifs.put(id, new int[c.objs().size()]);
         for (ItemStack s : c.fourni()) net.ringsofash.world.Travel.give(p, s.copy());
+        // les contrats d'expedition font batir leur cache pour de bon, et posent un repere sur la carte
+        for (Obj o : c.objs()) {
+            if (o.kind() != Kind.TROUVER || o.cache().isEmpty()) continue;
+            var ca = net.ringsofash.world.Caches.get(o.cache());
+            var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(o.cible()));
+            net.minecraft.core.BlockPos ou = net.ringsofash.world.Caches.assure(p.serverLevel(), o.cache(), new ItemStack(item));
+            if (ou == null || ca == null) continue;
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p,
+                    new Net.AddMarker(ou.getX(), ou.getZ(), c.titre(), 0xE0A030));
+            p.displayClientMessage(Component.literal(ca.indice() + " Un repère est posé sur votre carte.").withStyle(ChatFormatting.AQUA), false);
+        }
         p.displayClientMessage(Component.literal("Contrat accepté : " + c.titre()).withStyle(ChatFormatting.GOLD), false);
         if (c.voyage())
             p.displayClientMessage(Component.literal("À rendre à " + nom(c.rendu()) + ".").withStyle(ChatFormatting.YELLOW), false);
@@ -84,7 +95,7 @@ public final class ContractLog {
     /** l'avancement d'un objectif, tel qu'on doit l'afficher */
     public static int avancement(Player p, Contrat c, int[] etat, int i) {
         Obj o = c.objs().get(i);
-        if (o.kind() == Kind.RAPPORTER) return Math.min(o.n(), enMain(p, o.cible()));
+        if (o.kind() == Kind.RAPPORTER || o.kind() == Kind.TROUVER) return Math.min(o.n(), enMain(p, o.cible()));
         return i < etat.length ? Math.min(o.n(), etat[i]) : 0;
     }
 
@@ -185,7 +196,7 @@ public final class ContractLog {
 
         // on prend ce qui etait demande
         for (Obj o : c.objs()) {
-            if (o.kind() != Kind.RAPPORTER) continue;
+            if (o.kind() != Kind.RAPPORTER && o.kind() != Kind.TROUVER) continue;
             var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(o.cible()));
             int reste = o.n();
             var inv = p.getInventory();
