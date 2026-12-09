@@ -115,8 +115,8 @@ public class BoardScreen extends Screen {
             int col = st == 0 ? 0xFF8CE08C : st == 1 ? 0xFFEBD28A : 0xFF7A6B50;
             Ui.icon(g, st == 0 ? Ui.I_CHECK : st == 1 ? Ui.I_FLAG : Ui.I_LOCK, lx + 12, ry + 11, col);
             String t = c.titre();
-            while (font.width(t) > lw - 30 && t.length() > 4) t = t.substring(0, t.length() - 2);
-            g.drawString(font, t, lx + 20, ry + 7, col, true);
+            if (font.width(t) > lw - 32) t = font.plainSubstrByWidth(t, lw - 38) + "…";
+            g.drawString(font, t, lx + 22, ry + 7, col, true);
         }
         if (total() == 0) g.drawString(font, "Rien à faire ici pour l'instant.", lx + 8, y0 + 40, 0xFF9A8A66, true);
 
@@ -155,8 +155,8 @@ public class BoardScreen extends Screen {
                 boolean ok = n >= o.n();
                 String txt = o.texte() + (o.n() > 1 || av != null ? "  " + n + "/" + o.n() : "");
                 Ui.icon(g, ok ? Ui.I_CHECK : Ui.I_TARGET, dx + 12, y + 4, ok ? 0xFF2F6B2F : 0xFF6B5A38);
-                for (FormattedCharSequence s : font.split(Component.literal(txt), dw - 32)) {
-                    g.drawString(font, s, dx + 20, y, ok ? 0xFF2F6B2F : 0xFF4A3A1E, false);
+                for (FormattedCharSequence s : font.split(Component.literal(txt), dw - 40)) {
+                    g.drawString(font, s, dx + 24, y, ok ? 0xFF2F6B2F : 0xFF4A3A1E, false);
                     y += 9;
                 }
             }
