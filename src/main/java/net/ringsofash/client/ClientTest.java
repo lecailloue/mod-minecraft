@@ -65,7 +65,7 @@ public final class ClientTest {
     /** true : seulement les scenes d armures (iteration rapide) */
     private static final boolean ARMOR_ONLY = false;
     /** si non vide : seules les scenes dont le nom commence par l un de ces prefixes sont jouees (iteration rapide sur les sites) */
-    private static final String[] ONLY = {"oeil_01", "sousbois_1", "sousbois_3", "sousbois_4"};
+    private static final String[] ONLY = {"ville_"};
     private static Runnable hook = null;
     private static BlockPos volcano = BlockPos.ZERO;
     private static int volcanoRim = 0;
@@ -503,6 +503,36 @@ public final class ClientTest {
         }));
     }
 
+    /**
+     * Une ville vue de loin. Deux scenes : la premiere force la generation des chunks
+     * (elle bloque le fil serveur, parfois une minute) et ne sert qu'a cela ; la seconde
+     * prend la photo, une fois que le client a eu le temps de monter ses maillages.
+     * angle : 0 = au sud de la ville, 90 = a l'ouest.
+     */
+    private static void ville(String cle, String nom, double dist, double haut, double angle, int heure) {
+        for (int pass = 0; pass < 2; pass++) {
+            final boolean photo = pass == 1;
+            SCENES.add(new Scene("ville_" + nom + (photo ? "" : "_chargement"), photo ? 260 : 700, p -> {
+                ServerLevel lands = p.server.getLevel(ModWorldgen.LANDS);
+                int[] pl = net.ringsofash.world.MapData.place(cle);
+                if (pl == null) { log("ville " + nom + " : lieu inconnu"); return; }
+                if (!photo) {
+                    for (int dx = -11; dx <= 11; dx++)
+                        for (int dz = -11; dz <= 11; dz++) lands.getChunk((pl[0] >> 4) + dx, (pl[1] >> 4) + dz);
+                }
+                int py = net.ringsofash.world.SiteHeight.py(lands, pl[0], pl[1]);
+                double a = Math.toRadians(angle);
+                double cx = pl[0] + Math.sin(a) * dist, cz = pl[1] + Math.cos(a) * dist, cy = py + haut;
+                double ddx = pl[0] - cx, ddy = (py + 12) - cy, ddz = pl[1] - cz;
+                float yaw = (float) Math.toDegrees(Math.atan2(-ddx, ddz));
+                float pitch = (float) -Math.toDegrees(Math.atan2(ddy, Math.sqrt(ddx * ddx + ddz * ddz)));
+                lands.setDayTime(heure);
+                if (photo) log("ville " + nom + " en " + pl[0] + " " + py + " " + pl[1]);
+                view(p, lands, cx + 0.5, cy, cz + 0.5, yaw, pitch);
+            }));
+        }
+    }
+
     private static void scenes() {
         armourScenes();
         if (ARMOR_ONLY) return;
@@ -516,6 +546,18 @@ public final class ClientTest {
         dehors("sousbois_3_clairiere", CLAIRS, 1.7, 20F, 200F);
         dehors("sousbois_4_prairie", PRES, 1.7, 18F, 300F);
         dehors("sousbois_5_pre_sol", PRES, 2.4, 40F, 20F);
+
+        // les villes, vues de loin, avec le soleil bas pour que les ombres portent
+        ville("comte", "01_hobbiteville", 95, 38, 150, 1600);
+        ville("fondcombe", "02_fondcombe", 135, 58, 200, 1600);
+        ville("edoras", "03_edoras", 160, 62, 150, 1600);
+        ville("minas_terith", "04_minas_tirith", 235, 95, 150, 1600);
+        ville("gouffre_de_helm", "05_gouffre_de_helm", 165, 58, 180, 1600);
+        ville("orthanc", "06_orthanc", 145, 58, 150, 1600);
+        ville("esgaroth", "07_esgaroth", 145, 48, 150, 1600);
+        ville("argonath", "08_argonath", 165, 42, 180, 1600);
+        ville("minas_morgul", "09_minas_morgul", 175, 62, 150, 13500);
+        ville("barad_dur", "10_barad_dur", 225, 95, 150, 1600);
         // les nids d'abeilles : on en cherche un autour du spawn pour verifier qu'il s'en pose bien
         SCENES.add(new Scene("sousbois_6_abeilles", 120, p -> {
             net.minecraft.server.level.ServerLevel sl = p.serverLevel();
