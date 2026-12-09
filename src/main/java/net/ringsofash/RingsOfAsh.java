@@ -47,6 +47,7 @@ public class RingsOfAsh {
         net.ringsofash.world.TownRespect.init(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         net.ringsofash.item.UdunFire.init(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         net.ringsofash.entity.Fauna.init(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
+        net.ringsofash.data.ContractLog.register(modBus);
         net.ringsofash.effect.ModEffects.EFFECTS.register(modBus);
         net.ringsofash.fluid.ModFluids.register(modBus);
         ModWorldgen.register(modBus);

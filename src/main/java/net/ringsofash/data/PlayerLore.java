@@ -22,6 +22,10 @@ public class PlayerLore implements INBTSerializable<CompoundTag> {
     public long overworldPos, landsPos;
     public int quest;
     public boolean rewarded;
+    /** Contrats de village : identifiant -> avancement, un compteur par objectif. */
+    public final java.util.Map<String, int[]> contratsActifs = new java.util.LinkedHashMap<>();
+    /** Contrats deja rendus : ils ne sont plus proposes et ouvrent les suivants. */
+    public final Set<String> contratsFinis = new java.util.LinkedHashSet<>();
     public int grow;
     public final Set<String> bestiary = new HashSet<>();
     /** Onglet d'anneaux : 10 emplacements ; un seul anneau est actif a la fois (-1 = aucun). */
@@ -76,6 +80,17 @@ public class PlayerLore implements INBTSerializable<CompoundTag> {
         ListTag l = new ListTag();
         for (String s : bestiary) l.add(StringTag.valueOf(s));
         t.put("bestiary", l);
+        ListTag ca = new ListTag();
+        for (var e : contratsActifs.entrySet()) {
+            CompoundTag c = new CompoundTag();
+            c.putString("id", e.getKey());
+            c.putIntArray("av", e.getValue());
+            ca.add(c);
+        }
+        t.put("contrats", ca);
+        ListTag cf = new ListTag();
+        for (String s : contratsFinis) cf.add(StringTag.valueOf(s));
+        t.put("contratsFinis", cf);
         t.put("rings", rings.createTag(provider));
         t.putInt("activeRing", activeRing);
         t.putIntArray("jobXp", jobXp);
@@ -102,6 +117,15 @@ public class PlayerLore implements INBTSerializable<CompoundTag> {
         bestiary.clear();
         ListTag l = t.getList("bestiary", Tag.TAG_STRING);
         for (int i = 0; i < l.size(); i++) bestiary.add(l.getString(i));
+        contratsActifs.clear();
+        ListTag ca = t.getList("contrats", Tag.TAG_COMPOUND);
+        for (int i = 0; i < ca.size(); i++) {
+            CompoundTag c = ca.getCompound(i);
+            contratsActifs.put(c.getString("id"), c.getIntArray("av"));
+        }
+        contratsFinis.clear();
+        ListTag cf = t.getList("contratsFinis", Tag.TAG_STRING);
+        for (int i = 0; i < cf.size(); i++) contratsFinis.add(cf.getString(i));
         rings.clearContent();
         if (t.contains("rings", Tag.TAG_LIST)) rings.fromTag(t.getList("rings", Tag.TAG_COMPOUND), provider);
         activeRing = t.contains("activeRing") ? t.getInt("activeRing") : -1;

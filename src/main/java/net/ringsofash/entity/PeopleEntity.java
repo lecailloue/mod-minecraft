@@ -167,7 +167,17 @@ public class PeopleEntity extends AbstractVillager {
             playSound(SoundEvents.VILLAGER_NO, 1.0F, getVoicePitch());
             return InteractionResult.CONSUME;
         }
-        if (role() == ELDER && player instanceof ServerPlayer sp) net.ringsofash.GameEvents.onElderTalk(sp, this);
+        if (role() == ELDER && player instanceof ServerPlayer sp) {
+            net.ringsofash.GameEvents.onElderTalk(sp, this);
+            // l'ancien tient le registre des contrats du village : c'est lui qu'on vient voir
+            String ville = net.ringsofash.world.Towns.key(blockPosition().getX(), blockPosition().getZ());
+            if (ville != null) {
+                net.ringsofash.data.ContractLog.parle(sp, ville);
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, new net.ringsofash.data.Net.OpenBoard(ville));
+                playSound(SoundEvents.VILLAGER_TRADE, 1.0F, getVoicePitch());
+                return InteractionResult.CONSUME;
+            }
+        }
         if (role() == GUARD) {
             player.displayClientMessage(Component.literal(rep >= 50 ? "« Honneur à vous, ami du village. »" : "« Circulez, et pas d'histoires. »"), true);
             return InteractionResult.CONSUME;

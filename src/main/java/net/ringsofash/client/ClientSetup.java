@@ -450,4 +450,10 @@ public final class ClientSetup {
         e.registerEntityRenderer(ModEntities.BOAR.get(), c -> new Renderers.Geo<>(c, layer("geo_boar"), "boar", 0.60F, 0.46F, f -> "boar", null));
         e.registerEntityRenderer(ModEntities.SONGBIRD.get(), c -> new Renderers.Geo<>(c, layer("geo_songbird"), "songbird", 0.18F, 0.30F, f -> "songbird", null));
     }
+
+    /** Le serveur a dit d'ouvrir le panneau de l'ancien : on ne le fait que si le joueur est bien en jeu. */
+    public static void openBoard(String ville) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null) mc.setScreen(new BoardScreen(ville));
+    }
 }

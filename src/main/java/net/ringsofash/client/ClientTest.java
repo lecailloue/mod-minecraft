@@ -65,7 +65,7 @@ public final class ClientTest {
     /** true : seulement les scenes d armures (iteration rapide) */
     private static final boolean ARMOR_ONLY = false;
     /** si non vide : seules les scenes dont le nom commence par l un de ces prefixes sont jouees (iteration rapide sur les sites) */
-    private static final String[] ONLY = {"ville_"};
+    private static final String[] ONLY = {"contrat_"};
     private static Runnable hook = null;
     private static BlockPos volcano = BlockPos.ZERO;
     private static int volcanoRim = 0;
@@ -129,6 +129,11 @@ public final class ClientTest {
                     if (s.name.contains("roue")) { mc.options.hideGui = false; RingWheel.keepOpen = true; mc.setScreen(new RingWheel()); }
                     if (s.name.contains("ville_carte")) { mc.options.hideGui = false; mc.setScreen(new MapScreen()); }
                     else if (s.name.contains("ville")) { mc.options.hideGui = false; mc.setScreen(new TownScreen("comte", net.ringsofash.world.MapData.places().get("comte")[0], net.ringsofash.world.MapData.places().get("comte")[1])); }
+                    if (s.name.contains("panneau")) {
+                        mc.options.hideGui = false;
+                        mc.setScreen(new BoardScreen(s.name.endsWith("comte") ? "comte" : s.name.endsWith("fondcombe") ? "fondcombe" : "edoras"));
+                    }
+                    if (s.name.contains("journal")) { mc.options.hideGui = false; QuestScreen.tracked = 0; mc.setScreen(new QuestScreen(0)); }
                     if (s.name.contains("rune_table")) { mc.options.hideGui = false; mc.setScreen(runicTable(mc, s.name.endsWith("armure"))); }
                     if (s.name.contains("rune_bulle")) { mc.options.hideGui = false; mc.setScreen(new RuneTooltip(s.name.endsWith("bottes") ? 3 : s.name.endsWith("ordre") ? 2 : s.name.endsWith("combo") ? 1 : 0)); }
                     if (s.name.contains("anneaux") || s.name.contains("artefacts")) mc.options.hideGui = false;
@@ -512,10 +517,10 @@ public final class ClientTest {
     private static void ville(String cle, String nom, double dist, double haut, double angle, int heure) {
         for (int pass = 0; pass < 2; pass++) {
             final boolean photo = pass == 1;
-            SCENES.add(new Scene("ville_" + nom + (photo ? "" : "_chargement"), photo ? 260 : 700, p -> {
+            SCENES.add(new Scene("cite_" + nom + (photo ? "" : "_chargement"), photo ? 260 : 700, p -> {
                 ServerLevel lands = p.server.getLevel(ModWorldgen.LANDS);
                 int[] pl = net.ringsofash.world.MapData.place(cle);
-                if (pl == null) { log("ville " + nom + " : lieu inconnu"); return; }
+                if (pl == null) { log("cite " + nom + " : lieu inconnu"); return; }
                 if (!photo) {
                     for (int dx = -11; dx <= 11; dx++)
                         for (int dz = -11; dz <= 11; dz++) lands.getChunk((pl[0] >> 4) + dx, (pl[1] >> 4) + dz);
@@ -527,7 +532,7 @@ public final class ClientTest {
                 float yaw = (float) Math.toDegrees(Math.atan2(-ddx, ddz));
                 float pitch = (float) -Math.toDegrees(Math.atan2(ddy, Math.sqrt(ddx * ddx + ddz * ddz)));
                 lands.setDayTime(heure);
-                if (photo) log("ville " + nom + " en " + pl[0] + " " + py + " " + pl[1]);
+                if (photo) log("cite " + nom + " en " + pl[0] + " " + py + " " + pl[1]);
                 view(p, lands, cx + 0.5, cy, cz + 0.5, yaw, pitch);
             }));
         }
@@ -546,6 +551,12 @@ public final class ClientTest {
         dehors("sousbois_3_clairiere", CLAIRS, 1.7, 20F, 200F);
         dehors("sousbois_4_prairie", PRES, 1.7, 18F, 300F);
         dehors("sousbois_5_pre_sol", PRES, 2.4, 40F, 20F);
+
+        // les contrats : le panneau de trois anciens, puis le journal
+        SCENES.add(new Scene("contrat_1_panneau_edoras", 40, p -> { }));
+        SCENES.add(new Scene("contrat_2_panneau_comte", 40, p -> { }));
+        SCENES.add(new Scene("contrat_3_panneau_fondcombe", 40, p -> { }));
+        SCENES.add(new Scene("contrat_4_journal", 40, p -> { }));
 
         // les villes, vues de loin, avec le soleil bas pour que les ombres portent
         ville("comte", "01_hobbiteville", 95, 38, 150, 1600);

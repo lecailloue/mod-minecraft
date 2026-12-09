@@ -129,6 +129,49 @@ public final class Net {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** Contrats de village : ce que le joueur a accepte, son avancement, et ce qu'il a rendu. */
+    public record ContractSync(List<String> actifs, List<int[]> avance, List<String> finis) implements CustomPacketPayload {
+        public static final CustomPacketPayload.Type<ContractSync> TYPE = new CustomPacketPayload.Type<>(RingsOfAsh.id("contracts"));
+        public static final StreamCodec<FriendlyByteBuf, ContractSync> CODEC = StreamCodec.of(
+                (buf, v) -> {
+                    buf.writeVarInt(v.actifs.size());
+                    for (int i = 0; i < v.actifs.size(); i++) {
+                        buf.writeUtf(v.actifs.get(i));
+                        buf.writeVarIntArray(v.avance.get(i));
+                    }
+                    buf.writeVarInt(v.finis.size());
+                    for (String f : v.finis) buf.writeUtf(f);
+                },
+                buf -> {
+                    int n = buf.readVarInt();
+                    List<String> a = new java.util.ArrayList<>(n);
+                    List<int[]> av = new java.util.ArrayList<>(n);
+                    for (int i = 0; i < n; i++) { a.add(buf.readUtf()); av.add(buf.readVarIntArray()); }
+                    int m = buf.readVarInt();
+                    List<String> f = new java.util.ArrayList<>(m);
+                    for (int i = 0; i < m; i++) f.add(buf.readUtf());
+                    return new ContractSync(a, av, f);
+                });
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Le serveur demande au client d'ouvrir le panneau de l'ancien de ce village. */
+    public record OpenBoard(String ville) implements CustomPacketPayload {
+        public static final CustomPacketPayload.Type<OpenBoard> TYPE = new CustomPacketPayload.Type<>(RingsOfAsh.id("open_board"));
+        public static final StreamCodec<FriendlyByteBuf, OpenBoard> CODEC = StreamCodec.of(
+                (buf, v) -> buf.writeUtf(v.ville), buf -> new OpenBoard(buf.readUtf()));
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Le joueur agit sur un contrat : 0 accepter, 1 abandonner, 2 rendre. */
+    public record ContractAction(int action, String id) implements CustomPacketPayload {
+        public static final CustomPacketPayload.Type<ContractAction> TYPE = new CustomPacketPayload.Type<>(RingsOfAsh.id("contract_action"));
+        public static final StreamCodec<FriendlyByteBuf, ContractAction> CODEC = StreamCodec.of(
+                (buf, v) -> { buf.writeVarInt(v.action); buf.writeUtf(v.id); },
+                buf -> new ContractAction(buf.readVarInt(), buf.readUtf()));
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     /** Copie cote client des metiers. */
     public static final class ClientJobs {
         public static int[] xp = new int[3];
@@ -153,6 +196,10 @@ public final class Net {
         public static int eyeX, eyeY = -1, eyeZ;
         /** /anneaux map : toute la carte est devoilee, et tous les lieux nommes */
         public static boolean mapRevealed;
+        /** contrats acceptes : identifiant -> avancement */
+        public static final java.util.Map<String, int[]> contrats = new java.util.LinkedHashMap<>();
+        /** contrats deja rendus */
+        public static final java.util.Set<String> finis = new java.util.LinkedHashSet<>();
         private ClientLore() {}
     }
 
@@ -192,6 +239,23 @@ public final class Net {
             ClientLore.eyeX = payload.x(); ClientLore.eyeY = payload.y(); ClientLore.eyeZ = payload.z();
         });
         e.registrar("1").playToClient(RevealMap.TYPE, RevealMap.CODEC, (payload, ctx) -> ClientLore.mapRevealed = true);
+        e.registrar("1").playToClient(ContractSync.TYPE, ContractSync.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> {
+            ClientLore.contrats.clear();
+            for (int i = 0; i < payload.actifs().size(); i++) ClientLore.contrats.put(payload.actifs().get(i), payload.avance().get(i));
+            ClientLore.finis.clear();
+            ClientLore.finis.addAll(payload.finis());
+        }));
+        e.registrar("1").playToClient(OpenBoard.TYPE, OpenBoard.CODEC, (payload, ctx) -> ctx.enqueueWork(() ->
+                net.ringsofash.client.ClientSetup.openBoard(payload.ville())));
+        e.registrar("1").playToServer(ContractAction.TYPE, ContractAction.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> {
+            if (!(ctx.player() instanceof ServerPlayer sp)) return;
+            switch (payload.action()) {
+                case 0 -> ContractLog.accepter(sp, payload.id());
+                case 1 -> ContractLog.abandonner(sp, payload.id());
+                case 2 -> ContractLog.rendre(sp, payload.id());
+                default -> { }
+            }
+        }));
         e.registrar("1").playToServer(MapTeleport.TYPE, MapTeleport.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer sp) net.ringsofash.world.MapTravel.teleport(sp, payload.x(), payload.z());
         }));
@@ -208,6 +272,10 @@ public final class Net {
         l.fixActiveRing();
         int[] eye = p.level().dimension() == net.ringsofash.world.ModWorldgen.LANDS ? net.ringsofash.world.EyeOfSauron.pos(p.serverLevel()) : null;
         PacketDistributor.sendToPlayer(p, eye == null ? new EyePos(0, -1, 0) : new EyePos(eye[0], eye[1], eye[2]));
+        List<String> ids = new java.util.ArrayList<>(l.contratsActifs.keySet());
+        List<int[]> av = new java.util.ArrayList<>(ids.size());
+        for (String id : ids) av.add(l.contratsActifs.get(id).clone());
+        PacketDistributor.sendToPlayer(p, new ContractSync(ids, av, new java.util.ArrayList<>(l.contratsFinis)));
         PacketDistributor.sendToPlayer(p, new RingSync(java.util.stream.IntStream.range(0, PlayerLore.RING_SLOTS).mapToObj(l.rings::getItem).map(ItemStack::copy).toList(), l.activeRing));
     }
 }

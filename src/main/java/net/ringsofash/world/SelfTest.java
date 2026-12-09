@@ -53,6 +53,7 @@ public final class SelfTest {
             if (lands == null) fail("dimension hautemarche absente");
             step("volcan", () -> volcano(ow, ModWorldgen.VOLCANO_STRUCTURE, new BlockPos(640, 0, 640), "volcan"));
             step("rarete", () -> rarity(ow));
+            step("contrats", SelfTest::contracts);
             if (lands != null) {
                 step("carte biomes", () -> biomeMap(lands));
                 step("biomes", () -> eachBiome(lands));
@@ -125,6 +126,55 @@ public final class SelfTest {
         if (n < 50) fail("la lave du cratere ne s'est pas eveillee (" + n + ")");
         if (!level.getBlockState(piece.lakeCenter()).is(Reg.PALE_LAVA.get())) fail("pas de lave pale au centre");
         topDown(level, piece.center().getX() - 24, piece.center().getZ() - 24, piece.center().getX() + 24, piece.center().getZ() + 24, new File(OUT, name + "_cratere.png"), 6);
+    }
+
+    /**
+     * Le catalogue de contrats : une cible mal orthographiee ne se voit pas en jeu, elle rend
+     * simplement l'objectif impossible. On verifie donc ici que chaque entite, chaque objet,
+     * chaque village et chaque prealable cites existent bel et bien.
+     */
+    private static void contracts() {
+        var tous = net.ringsofash.data.Contracts.tous();
+        log("contrats charges : " + tous.size());
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        for (var c : tous) ids.add(c.id());
+        java.util.Map<String, Integer> parVille = new java.util.TreeMap<>();
+        for (var c : tous) {
+            parVille.merge(c.ville(), 1, Integer::sum);
+            if (Towns.radius(c.ville()) == 0 && !c.ville().equals("comte")) fail("contrat " + c.id() + " : village inconnu " + c.ville());
+            if (Towns.radius(c.rendu()) == 0 && !c.rendu().equals("comte")) fail("contrat " + c.id() + " : rendu dans un village inconnu " + c.rendu());
+            for (String a : c.apres()) if (!ids.contains(a)) fail("contrat " + c.id() + " : prealable inconnu " + a);
+            if (c.objs().isEmpty()) fail("contrat " + c.id() + " : aucun objectif");
+            for (var o : c.objs()) {
+                switch (o.kind()) {
+                    case TUER -> {
+                        var rl = net.minecraft.resources.ResourceLocation.tryParse(o.cible());
+                        if (rl == null || !net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.containsKey(rl))
+                            fail("contrat " + c.id() + " : entite inconnue " + o.cible());
+                    }
+                    case RAPPORTER -> {
+                        var rl = net.minecraft.resources.ResourceLocation.tryParse(o.cible());
+                        if (rl == null || !net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(rl))
+                            fail("contrat " + c.id() + " : objet inconnu " + o.cible());
+                    }
+                    case PARLER -> {
+                        if (!net.ringsofash.world.Towns.all().contains(o.cible()))
+                            fail("contrat " + c.id() + " : village inconnu " + o.cible());
+                    }
+                    case EXPLORER -> {
+                        if (MapData.place(o.cible()) == null) fail("contrat " + c.id() + " : lieu inconnu " + o.cible());
+                    }
+                }
+                if (o.n() <= 0) fail("contrat " + c.id() + " : objectif de quantite nulle");
+            }
+            if (c.prix().isEmpty() && c.pieces() == 0) fail("contrat " + c.id() + " : aucune recompense");
+            for (var st : c.prix()) if (st.isEmpty()) fail("contrat " + c.id() + " : recompense vide");
+            for (var st : c.fourni()) if (st.isEmpty()) fail("contrat " + c.id() + " : fourniture vide");
+        }
+        for (var e : parVille.entrySet()) log("  " + e.getKey() + " : " + e.getValue() + " contrats");
+        // chaque village cite doit pouvoir etre atteint : un contrat a rendre ailleurs sans village la-bas est un cul-de-sac
+        for (String v : net.ringsofash.world.Towns.all())
+            if (!parVille.containsKey(v)) log("  (" + v + " n'offre aucun contrat)");
     }
 
     private static void rarity(ServerLevel ow) {

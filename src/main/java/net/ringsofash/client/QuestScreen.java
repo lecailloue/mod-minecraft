@@ -78,7 +78,38 @@ public class QuestScreen extends Screen {
         l.add(new Q("L'amitié des peuples",
                 "Hommes, elfes, nains et semi-hommes jugent vos actes. Aidez-les, ne les frappez pas : leur estime décide de la voie que vous suivrez à la fin.",
                 all ? 2 : 1, friends, List.of(), "Une réputation générale positive ouvre la voie de la lumière.", new ItemStack(Reg.HALFLING_RING.get()), ""));
+        // les contrats de village prennent place dans le meme journal : en cours d'abord, rendus ensuite
+        for (var en : net.ringsofash.data.Net.ClientLore.contrats.entrySet()) {
+            Q c = contrat(en.getKey(), en.getValue());
+            if (c != null) l.add(c);
+        }
+        for (String id : net.ringsofash.data.Net.ClientLore.finis) {
+            Q c = contrat(id, null);
+            if (c != null) l.add(c);
+        }
         return l;
+    }
+
+    /** un contrat de village, mis en forme comme une quete du journal ; avance = null s'il est deja rendu */
+    private static Q contrat(String id, int[] avance) {
+        var c = net.ringsofash.data.Contracts.get(id);
+        if (c == null) return null;
+        var mc = Minecraft.getInstance();
+        List<Obj> objs = new ArrayList<>();
+        for (int i = 0; i < c.objs().size(); i++) {
+            var o = c.objs().get(i);
+            int n = avance == null || mc.player == null ? o.n()
+                    : net.ringsofash.data.ContractLog.avancement(mc.player, c, avance, i);
+            objs.add(new Obj(o.texte() + " (" + n + "/" + o.n() + ")", n >= o.n()));
+        }
+        List<ItemStack> prix = new ArrayList<>(c.prix());
+        if (c.pieces() > 0) prix.add(net.ringsofash.data.Contracts.piece(c.peuple(), c.pieces()));
+        String desc = c.intro() + (c.voyage() ? "\n\nÀ rendre à " + net.ringsofash.data.ContractLog.nom(c.rendu()) + "." : "");
+        String note = "+" + c.rep() + " de réputation chez les " + c.peuple().label
+                + (c.xp() > 0 ? ", " + c.xp() + " points d'expérience de guerrier." : ".");
+        ItemStack icone = prix.isEmpty() ? new ItemStack(Reg.ANCIENT_SCROLL.get()) : prix.get(0).copy();
+        return new Q(net.ringsofash.data.ContractLog.nom(c.ville()) + " — " + c.titre(), desc,
+                avance == null ? 2 : 1, objs, prix, note, icone, "");
     }
 
     /** Lignes du suivi de quete affichees en jeu : {titre, objectif} ou null. */
