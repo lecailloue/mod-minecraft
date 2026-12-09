@@ -65,7 +65,7 @@ public final class ClientTest {
     /** true : seulement les scenes d armures (iteration rapide) */
     private static final boolean ARMOR_ONLY = false;
     /** si non vide : seules les scenes dont le nom commence par l un de ces prefixes sont jouees (iteration rapide sur les sites) */
-    private static final String[] ONLY = {"contrat_"};
+    private static final String[] ONLY = {"armes_"};
     private static Runnable hook = null;
     private static BlockPos volcano = BlockPos.ZERO;
     private static int volcanoRim = 0;
@@ -150,6 +150,7 @@ public final class ClientTest {
                     if (s.name.contains("_1p")) mc.options.hideGui = false;
                     mc.options.keyUse.setDown(s.name.contains("arc_bande"));            // clic droit maintenu : l'arc reste bande
                     if (s.name.contains("arme_face")) mc.options.hideGui = true;      // F1 cache aussi la main
+                    if (s.name.startsWith("armes_") && !s.name.contains("_sac")) mc.options.hideGui = true;
                     if (s.name.contains("coup_face")) mc.options.hideGui = true;
                     mc.options.setCameraType(s.name.contains("monte") ? net.minecraft.client.CameraType.THIRD_PERSON_BACK : (s.name.contains("face")) ? net.minecraft.client.CameraType.THIRD_PERSON_FRONT : net.minecraft.client.CameraType.FIRST_PERSON);
                     wait = s.ticks; state = 3;
@@ -563,6 +564,11 @@ public final class ClientTest {
         }
     }
 
+    /** le joueur tient cette arme, vu de face : c'est ainsi qu'on juge le bloc display */
+    private static void enMain(String nom, net.minecraft.world.item.Item it) {
+        SCENES.add(new Scene(nom, 40, p -> p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(it))));
+    }
+
     private static void scenes() {
         armourScenes();
         if (ARMOR_ONLY) return;
@@ -692,6 +698,22 @@ public final class ClientTest {
             lv.addFreshEntity(t);
             t.petrify();
         }));
+        // les six textures fournies a la main : d'abord dans la barre, puis chacune en main
+        SCENES.add(new Scene("armes_00_sac", 40, p -> {
+            p.getInventory().clearContent();
+            var six = List.of(Reg.ELVEN_DAGGER.get(), Reg.ELVEN_SPEAR.get(), Reg.ELVEN_SWORD.get(),
+                    Reg.DWARVEN_SWORD.get(), Reg.DWARVEN_AXE.get(), Reg.DWARVEN_HAMMER.get());
+            for (int i = 0; i < six.size(); i++) p.getInventory().items.set(i, new ItemStack(six.get(i)));
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(six.get(0)));
+        }));
+        enMain("armes_01_dague_elfe_face", Reg.ELVEN_DAGGER.get());
+        enMain("armes_02_lance_elfe_face", Reg.ELVEN_SPEAR.get());
+        enMain("armes_03_epee_elfe_face", Reg.ELVEN_SWORD.get());
+        enMain("armes_04_epee_naine_face", Reg.DWARVEN_SWORD.get());
+        enMain("armes_05_hache_naine_face", Reg.DWARVEN_AXE.get());
+        enMain("armes_06_marteau_nain_face", Reg.DWARVEN_HAMMER.get());
+        enMain("armes_07_zref_face", net.minecraft.world.item.Items.IRON_SWORD);
+
         SCENES.add(new Scene("epee3d_onglet", 40, p -> {
             p.getInventory().clearContent();
             p.getInventory().items.set(0, new ItemStack(Reg.ELVEN_SWORD.get()));

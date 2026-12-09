@@ -443,12 +443,10 @@ def uruk_mace():
 # elven_sword n'est plus dans la liste : sa texture est fournie par
 # l'utilisateur, le generateur ne doit pas l'ecraser. La recette reste
 # au-dessus si on veut la reprendre un jour.
+# Six armes ne sont plus la : leurs textures ont ete fournies a la main et posees par
+# tools/poser_textures.py. Les laisser ici les ferait ecraser au premier « armes.py gen ».
+# Leurs recettes restent plus haut, au cas ou il faudrait un jour y revenir.
 ARMES = {
-    "elven_dagger": elven_dagger,
-    "elven_spear": elven_spear,
-    "dwarven_sword": dwarven_sword,
-    "dwarven_hammer": dwarven_hammer,
-    "dwarven_axe": dwarven_axe,
     "dwarven_war_pick": dwarven_war_pick,
     "man_sword": man_sword,
     "man_greatsword": man_greatsword,
