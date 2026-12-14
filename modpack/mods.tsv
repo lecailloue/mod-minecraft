@@ -1,0 +1,12 @@
+# Les mods tiers du pack. Une ligne par mod, trois colonnes separees par une tabulation :
+#
+#   identifiant Modrinth <TAB> contrainte de version <TAB> pourquoi il est la
+#
+# La contrainte est une expression reguliere comparee au numero de version Modrinth ;
+# laissee vide, on prend la derniere version compatible 1.21.1 / NeoForge.
+# Les dependances obligatoires sont ajoutees toutes seules, pas la peine de les lister.
+#
+# Les lignes commencant par # sont des commentaires.
+
+iris	^1\.8\.12	Lit le shaderpack des Anneaux de cendre. Sans lui, pas d'oeil rouge ni de ciel de Mordor.
+sodium	^mc1\.21\.1-0\.6\.	Iris s'appuie dessus pour le rendu. La lignee 0.8 exige NeoForge 21.1.262, le mod vise 21.1.243.

@@ -85,11 +85,21 @@ jobs:
             for f in run/screenshots/*.png; do convert "$f" -resize 1024x576 -quality 86 "shots/shader_$(basename "${f%.png}").jpg"; done
           fi
           ls shots | wc -l
+      - name: Assembler le pack de mods
+        id: modpack
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python3 -I tools/modpack.py "$(ls build/libs/*.jar | grep -v sources | head -1)" \
+            pack/anneaux-de-cendre-pack.zip 2>&1 | tee modpack.log
       - name: Publier les resultats
         if: always()
         run: |
           mkdir -p /tmp/out
           cp build.log /tmp/out/ 2>/dev/null || true
+          cp pack/*.zip /tmp/out/ 2>/dev/null || true
+          cp modpack.log /tmp/out/ 2>/dev/null || true
           tail -c 600000 selftest.log > /tmp/out/selftest.log 2>/dev/null || true
           cp build/libs/*.jar /tmp/out/ 2>/dev/null || true
           cp -r run/selftest /tmp/out/selftest 2>/dev/null || true
