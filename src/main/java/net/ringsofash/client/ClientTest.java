@@ -58,28 +58,27 @@ import java.util.function.Consumer;
 public final class ClientTest {
     private ClientTest() {}
 
+    private static final java.util.Map<String, net.minecraft.world.level.levelgen.structure.BoundingBox>
+            BOITES = new java.util.HashMap<>();
+
     /**
-     * Cherche autour d'un point un meuble pose par les maisons : d'abord un bloc de Dusty
-     * Decorations, et a defaut un de nos replis de Minecraft. On compte au passage ce qu'on
-     * voit, c'est ce comptage qui dit si le meublage a vraiment pris.
+     * Fouille un village a la recherche d'un meuble de Dusty Decorations, et compte ce qu'il
+     * trouve : c'est ce comptage qui dit si le meublage a pris, la photo ne montre qu'un coin.
      */
-    private static BlockPos chercheMeuble(ServerLevel sl, int cx, int cz, int rayon) {
+    private static BlockPos chercheMeuble(ServerLevel sl, net.minecraft.world.level.levelgen.structure.BoundingBox bb) {
         BlockPos premier = null;
         java.util.TreeMap<String, Integer> vus = new java.util.TreeMap<>();
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        for (int dx = -rayon; dx <= rayon; dx++)
-            for (int dz = -rayon; dz <= rayon; dz++) {
-                int sol = sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                        cx + dx, cz + dz);
-                for (int y = sol - 12; y <= sol + 4; y++) {
-                    p.set(cx + dx, y, cz + dz);
+        for (int x = bb.minX(); x <= bb.maxX(); x++)
+            for (int z = bb.minZ(); z <= bb.maxZ(); z++)
+                for (int y = bb.minY(); y <= bb.maxY(); y++) {
+                    p.set(x, y, z);
                     var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK
                             .getKey(sl.getBlockState(p).getBlock());
                     if (id == null || !id.getNamespace().equals("dustydecorations")) continue;
                     vus.merge(id.getPath(), 1, Integer::sum);
                     if (premier == null) premier = p.immutable();
                 }
-            }
         log("meubles trouves : " + (vus.isEmpty() ? "aucun" : vus.toString()));
         return premier;
     }
@@ -729,31 +728,43 @@ public final class ClientTest {
                     net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2400, 0, false, false));
         }));
 
-        // les maisons meublees. Deux temps : on force d'abord la generation du village, puis on
-        // cherche un meuble et on se place devant. Les coordonnees exactes d'une maison dependent
-        // du tirage du village ; mieux vaut chercher que deviner.
-        for (String ou : new String[]{"comte", "edoras"}) {
-            SCENES.add(new Scene("deco_0_" + ou, 900, p -> {
-                // les villages sont dans la dimension de la carte, pas dans l'overworld
+        // les maisons meublees. On pose un village pour de bon, comme le fait l'autotest, puis on
+        // fouille sa boite englobante : viser le centre nomme sur la carte ne tombe pas forcement
+        // sur une maison, les champs du Comte s'etendent loin.
+        for (String[] v : new String[][]{{"halfling_village", "plaines_vertes"}, {"human_village", "plaines_jaunes"}}) {
+            String nom = v[0], biome = v[1];
+            SCENES.add(new Scene("deco_0_" + nom, 900, p -> {
                 ServerLevel sl = p.server.getLevel(ModWorldgen.LANDS);
-                int[] c = net.ringsofash.world.MapData.place(ou);
-                if (c == null) { log("lieu " + ou + " inconnu"); return; }
+                var bkey = ModWorldgen.biome(biome);
+                var trouve = sl.findClosestBiome3d(h -> h.is(bkey), new BlockPos(0, 80, 0), 2400, 64, 64);
+                if (trouve == null) { log("deco " + nom + " : biome " + biome + " introuvable"); return; }
+                var key = net.minecraft.resources.ResourceKey.create(Registries.STRUCTURE, RingsOfAsh.id(nom));
+                net.minecraft.world.level.levelgen.structure.StructureStart start = null;
+                for (int i = 0; i < 60 && start == null; i++) {
+                    BlockPos at = trouve.getFirst().offset((i % 8 - 3) * 40, 0, (i / 8 - 3) * 40);
+                    if (!sl.getUncachedNoiseBiome(at.getX() >> 2, 20, at.getZ() >> 2).is(bkey)) continue;
+                    start = net.ringsofash.world.SelfTest.place(sl, key, at);
+                }
+                if (start == null) { log("deco " + nom + " : aucun emplacement"); return; }
+                BOITES.put(nom, start.getBoundingBox());
+                log("deco " + nom + " pose en " + start.getBoundingBox());
                 p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
-                view(p, sl, c[0] + 0.5, 150, c[1] + 0.5, 0F, 20F);
-                for (int dx = -5; dx <= 5; dx++)
-                    for (int dz = -5; dz <= 5; dz++) sl.getChunk((c[0] >> 4) + dx, (c[1] >> 4) + dz);
+                var bb = start.getBoundingBox();
+                view(p, sl, bb.getCenter().getX() + 0.5, 150, bb.getCenter().getZ() + 0.5, 0F, 30F);
+                for (int cx = bb.minX() - 16; cx <= bb.maxX() + 16; cx += 16)
+                    for (int cz = bb.minZ() - 16; cz <= bb.maxZ() + 16; cz += 16) sl.getChunk(cx >> 4, cz >> 4);
             }));
-            SCENES.add(new Scene("deco_" + ou, 140, p -> {
+            SCENES.add(new Scene("deco_" + nom, 140, p -> {
                 ServerLevel sl = p.server.getLevel(ModWorldgen.LANDS);
-                int[] c = net.ringsofash.world.MapData.place(ou);
-                if (c == null) return;
-                net.minecraft.core.BlockPos trouve = chercheMeuble(sl, c[0], c[1], 72);
-                if (trouve == null) { log("deco " + ou + " : aucun meuble trouve"); return; }
-                log("deco " + ou + " : meuble en " + trouve + " = "
+                var bb = BOITES.get(nom);
+                if (bb == null) { log("deco " + nom + " : rien de pose"); return; }
+                BlockPos trouve = chercheMeuble(sl, bb);
+                if (trouve == null) return;
+                log("deco " + nom + " : meuble en " + trouve + " = "
                         + net.minecraft.core.registries.BuiltInRegistries.BLOCK
                                 .getKey(sl.getBlockState(trouve).getBlock()));
                 p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
-                view(p, sl, trouve.getX() + 0.5, trouve.getY() + 1.6, trouve.getZ() + 3.5, 180F, 22F);
+                view(p, sl, trouve.getX() + 0.5, trouve.getY() + 1.4, trouve.getZ() + 3.5, 180F, 18F);
                 p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                         net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2400, 0, false, false));
             }));
