@@ -10,3 +10,4 @@
 
 iris	^1\.8\.12	Lit le shaderpack des Anneaux de cendre. Sans lui, pas d'oeil rouge ni de ciel de Mordor.
 sodium	^mc1\.21\.1-0\.6\.	Iris s'appuie dessus pour le rendu. La lignee 0.8 exige NeoForge 21.1.262, le mod vise 21.1.243.
+upgrade-aquatic	^7\.	Ses poissons, nautiles et thrashers peuplent la mer Grise et les rivieres. Pris pour ses creatures et ses objets ; sa decoration sous-marine, elle, ne nous atteint pas, nos biomes ne portant pas les etiquettes vanille d' ocean.
