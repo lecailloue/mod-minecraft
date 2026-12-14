@@ -84,6 +84,7 @@ public final class SelfTest {
                         log("  " + k + " en " + p.getX() + " " + p.getY() + " " + p.getZ() + (tonneau ? "" : " (SANS TONNEAU)"));
                     }
                 });
+                step("mods du pack", () -> modsDuPack(lands));
                 step("arrivee", () -> log("arrivee: " + Travel.arrival(server, lands)));
                 step("carte", () -> mapCheck(lands));
             }
@@ -122,6 +123,44 @@ public final class SelfTest {
         ChunkPos.rangeClosed(c1, c2).forEach(cp -> start.placeInChunk(level, level.structureManager(), gen, level.getRandom(),
                 new BoundingBox(cp.getMinBlockX(), level.getMinBuildHeight(), cp.getMinBlockZ(), cp.getMaxBlockX(), level.getMaxBuildHeight(), cp.getMaxBlockZ()), cp));
         return start;
+    }
+
+    /**
+     * Les creatures des mods du pack arrivent-elles bien dans nos eaux ?
+     *
+     * Upgrade Aquatic fait passer ses apparitions par ses propres etiquettes de biomes, qui ne
+     * nomment que des biomes de Minecraft. Nos biomes sont les notres : sans les inscrire dans
+     * ces etiquettes, pas un seul de ses poissons ne naitrait ici. On inscrit, et on verifie.
+     *
+     * Le mod n'est pas la lors d'une execution ordinaire de la CI ; le controle se tait alors,
+     * plutot que d'echouer sur une absence qui est normale.
+     */
+    private static void modsDuPack(ServerLevel lands) {
+        if (!net.neoforged.fml.ModList.get().isLoaded("upgrade_aquatic")) {
+            log("upgrade_aquatic absent de cette execution : apparitions non verifiees");
+            return;
+        }
+        String[][] attendu = {
+                {"mer_grise", "nautilus", "thrasher"},
+                {"riviere", "pike", "perch"},
+                {"marais_des_morts", "pike", "perch"},
+        };
+        var registre = lands.registryAccess().registryOrThrow(Registries.BIOME);
+        for (String[] a : attendu) {
+            Biome b = registre.get(ResourceKey.create(Registries.BIOME,
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("ringsofash", a[0])));
+            if (b == null) { fail("biome " + a[0] + " introuvable"); continue; }
+            java.util.Set<String> vus = new java.util.TreeSet<>();
+            for (net.minecraft.world.entity.MobCategory cat : net.minecraft.world.entity.MobCategory.values())
+                for (net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData d
+                        : b.getMobSettings().getMobs(cat).unwrap()) {
+                    var id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(d.type);
+                    if (id != null && id.getNamespace().equals("upgrade_aquatic")) vus.add(id.getPath());
+                }
+            log(a[0] + " : " + (vus.isEmpty() ? "aucune creature d'Upgrade Aquatic" : String.join(", ", vus)));
+            for (int i = 1; i < a.length; i++)
+                if (!vus.contains(a[i])) fail(a[0] + " : " + a[i] + " n'y apparait pas");
+        }
     }
 
     private static void volcano(ServerLevel level, ResourceKey<Structure> key, BlockPos pos, String name) throws Exception {

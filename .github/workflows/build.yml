@@ -11,7 +11,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 110
+    timeout-minutes: 140
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -26,6 +26,14 @@ jobs:
         run: |
           set -o pipefail
           gradle build --stacktrace 2>&1 | tee build.log
+      - name: Assembler le pack de mods
+        id: modpack
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python3 -I tools/modpack.py "$(ls build/libs/*.jar | grep -v sources | head -1)" \
+            pack/anneaux-de-cendre-pack.zip 2>&1 | tee modpack.log
       - name: Self test (serveur)
         id: selftest
         if: steps.build.outcome == 'success' && hashFiles('SELFTEST') != ''
@@ -35,13 +43,34 @@ jobs:
           printf "max-tick-time=-1\nlevel-seed=20261111\nonline-mode=false\nspawn-protection=0\n" > run/server.properties
           timeout 25m gradle runServer -Pselftest --stacktrace 2>&1 | tee selftest.log
           grep -q "RESULTAT: OK" selftest.log
+      - name: Self test avec les mods du pack
+        id: selftestpack
+        if: steps.modpack.outcome == 'success' && hashFiles('SELFTEST') != ''
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          rm -rf run/saves run/mods pack-mods
+          mkdir -p run/mods pack-mods
+          unzip -q -o pack/anneaux-de-cendre-pack.zip 'mods/*' -d pack-mods
+          # le notre est deja charge par Gradle ; Iris et Sodium sont cote client
+          for f in pack-mods/mods/*.jar; do
+            case "$(basename "$f")" in
+              anneaux-de-cendre*|iris*|sodium*) ;;
+              *) cp "$f" run/mods/ ;;
+            esac
+          done
+          ls run/mods
+          echo "eula=true" > run/eula.txt
+          printf "max-tick-time=-1\nlevel-seed=20261111\nonline-mode=false\nspawn-protection=0\n" > run/server.properties
+          timeout 20m gradle runServer -Pselftest --stacktrace 2>&1 | tee selftestpack.log
+          grep -q "RESULTAT: OK" selftestpack.log
       - name: Test client (captures d'ecran)
         id: clienttest
         if: steps.build.outcome == 'success' && hashFiles('CLIENTTEST') != ''
         continue-on-error: true
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb imagemagick libgl1-mesa-dri > /dev/null
-          rm -rf run/saves run/screenshots
+          rm -rf run/saves run/screenshots run/mods
           mkdir -p run
           printf "onboardAccessibility:false\ntutorialStep:none\nrenderDistance:12\nsimulationDistance:8\nnarrator:0\nsoundCategory_master:0.0\njoinedFirstServer:true\nskipMultiplayerWarning:true\npauseOnLostFocus:false\nmaxFps:60\ngraphicsMode:0\nenableVsync:false\nguiScale:2\nfullscreen:false\noverrideWidth:1280\noverrideHeight:720\nrenderClouds:\"false\"\n" > run/options.txt
           export LIBGL_ALWAYS_SOFTWARE=1
@@ -85,14 +114,6 @@ jobs:
             for f in run/screenshots/*.png; do convert "$f" -resize 1024x576 -quality 86 "shots/shader_$(basename "${f%.png}").jpg"; done
           fi
           ls shots | wc -l
-      - name: Assembler le pack de mods
-        id: modpack
-        if: steps.build.outcome == 'success'
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          python3 -I tools/modpack.py "$(ls build/libs/*.jar | grep -v sources | head -1)" \
-            pack/anneaux-de-cendre-pack.zip 2>&1 | tee modpack.log
       - name: Publier les resultats
         if: always()
         run: |
@@ -100,6 +121,7 @@ jobs:
           cp build.log /tmp/out/ 2>/dev/null || true
           cp pack/*.zip /tmp/out/ 2>/dev/null || true
           cp modpack.log /tmp/out/ 2>/dev/null || true
+          tail -c 400000 selftestpack.log > /tmp/out/selftestpack.log 2>/dev/null || true
           tail -c 600000 selftest.log > /tmp/out/selftest.log 2>/dev/null || true
           cp build/libs/*.jar /tmp/out/ 2>/dev/null || true
           cp -r run/selftest /tmp/out/selftest 2>/dev/null || true
@@ -110,7 +132,7 @@ jobs:
           cp clienttest.log /tmp/out/ 2>/dev/null || true
           cp shadertest.log /tmp/out/ 2>/dev/null || true
           echo "${{ github.sha }}" > /tmp/out/COMMIT
-          echo "build=${{ steps.build.outcome }} selftest=${{ steps.selftest.outcome }}" > /tmp/out/STATUS
+          echo "build=${{ steps.build.outcome }} selftest=${{ steps.selftest.outcome }} selftestpack=${{ steps.selftestpack.outcome }}" > /tmp/out/STATUS
           cd /tmp/out
           git init -q -b ci-results
           git config user.name "ci"
