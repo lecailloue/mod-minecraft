@@ -63,7 +63,7 @@ public final class ClientTest {
      * Decorations, et a defaut un de nos replis de Minecraft. On compte au passage ce qu'on
      * voit, c'est ce comptage qui dit si le meublage a vraiment pris.
      */
-    private static BlockPos chercheMeuble(net.minecraft.server.level.ServerLevel sl, int cx, int cz, int rayon) {
+    private static BlockPos chercheMeuble(ServerLevel sl, int cx, int cz, int rayon) {
         BlockPos premier = null;
         java.util.TreeMap<String, Integer> vus = new java.util.TreeMap<>();
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
@@ -734,16 +734,17 @@ public final class ClientTest {
         // du tirage du village ; mieux vaut chercher que deviner.
         for (String ou : new String[]{"comte", "edoras"}) {
             SCENES.add(new Scene("deco_0_" + ou, 900, p -> {
-                net.minecraft.server.level.ServerLevel sl = p.serverLevel();
+                // les villages sont dans la dimension de la carte, pas dans l'overworld
+                ServerLevel sl = p.server.getLevel(ModWorldgen.LANDS);
                 int[] c = net.ringsofash.world.MapData.place(ou);
                 if (c == null) { log("lieu " + ou + " inconnu"); return; }
                 p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
-                p.teleportTo(sl, c[0] + 0.5, 150, c[1] + 0.5, java.util.Set.of(), 0F, 20F);
+                view(p, sl, c[0] + 0.5, 150, c[1] + 0.5, 0F, 20F);
                 for (int dx = -5; dx <= 5; dx++)
                     for (int dz = -5; dz <= 5; dz++) sl.getChunk((c[0] >> 4) + dx, (c[1] >> 4) + dz);
             }));
             SCENES.add(new Scene("deco_" + ou, 140, p -> {
-                net.minecraft.server.level.ServerLevel sl = p.serverLevel();
+                ServerLevel sl = p.server.getLevel(ModWorldgen.LANDS);
                 int[] c = net.ringsofash.world.MapData.place(ou);
                 if (c == null) return;
                 net.minecraft.core.BlockPos trouve = chercheMeuble(sl, c[0], c[1], 72);
@@ -752,8 +753,7 @@ public final class ClientTest {
                         + net.minecraft.core.registries.BuiltInRegistries.BLOCK
                                 .getKey(sl.getBlockState(trouve).getBlock()));
                 p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
-                p.teleportTo(sl, trouve.getX() + 0.5, trouve.getY() + 1.6, trouve.getZ() + 3.5,
-                        java.util.Set.of(), 180F, 22F);
+                view(p, sl, trouve.getX() + 0.5, trouve.getY() + 1.6, trouve.getZ() + 3.5, 180F, 22F);
                 p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                         net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2400, 0, false, false));
             }));
