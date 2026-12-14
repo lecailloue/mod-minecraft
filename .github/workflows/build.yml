@@ -84,6 +84,9 @@ jobs:
             esac
           done
           ls run/mods
+          # Dusty Decorations montre un ecran de migration tant que ce numero n'est pas a jour
+          mkdir -p run/config
+          printf 'configSchemaVersion = 1\n' > run/config/dustydecorations-client.toml
           printf "onboardAccessibility:false\ntutorialStep:none\nrenderDistance:12\nsimulationDistance:8\nnarrator:0\nsoundCategory_master:0.0\njoinedFirstServer:true\nskipMultiplayerWarning:true\npauseOnLostFocus:false\nmaxFps:60\ngraphicsMode:0\nenableVsync:false\nguiScale:2\nfullscreen:false\noverrideWidth:1280\noverrideHeight:720\nrenderClouds:\"false\"\n" > run/options.txt
           export LIBGL_ALWAYS_SOFTWARE=1
           set -o pipefail

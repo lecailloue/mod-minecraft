@@ -86,7 +86,7 @@ public final class ClientTest {
 
     private record Scene(String name, int ticks, Consumer<ServerPlayer> setup) {}
     private static final List<Scene> SCENES = new ArrayList<>();
-    private static int state = 0, wait = 0, index = 0;
+    private static int state = 0, wait = 0, index = 0, chasses = 0;
     private static final int SX = 0, SY = 200, SZ = 0;
     /** true : seulement les scenes d armures (iteration rapide) */
     private static final boolean ARMOR_ONLY = false;
@@ -115,8 +115,19 @@ public final class ClientTest {
                                 new GameRules(), WorldDataConfiguration.DEFAULT), new WorldOptions(20261111L, true, false), WorldPresets::createNormalWorldDimensions, mc.screen);
                     } else if (!(mc.screen instanceof TitleScreen) && mc.screen != null && mc.getOverlay() == null && ++wait > 400) {
                         log("ecran inattendu au demarrage : " + mc.screen.getClass().getName());
-                        mc.setScreen(new TitleScreen());
-                        wait = 0;
+                        // Un mod peut remettre son ecran a chaque fois qu'on le chasse — Dusty
+                        // Decorations le fait avec son avertissement de migration. Au bout de
+                        // quelques essais on passe outre et on cree le monde par-dessus.
+                        if (++chasses >= 3) {
+                            log("on passe outre et on cree le monde");
+                            wait = 0; state = 1;
+                            mc.options.renderDistance().set(12);
+                            mc.createWorldOpenFlows().createFreshLevel("roa_test", new LevelSettings("roa_test", GameType.CREATIVE, false, Difficulty.NORMAL, true,
+                                    new GameRules(), WorldDataConfiguration.DEFAULT), new WorldOptions(20261111L, true, false), WorldPresets::createNormalWorldDimensions, mc.screen);
+                        } else {
+                            mc.setScreen(new TitleScreen());
+                            wait = 0;
+                        }
                     }
                 }
                 case 1 -> {
