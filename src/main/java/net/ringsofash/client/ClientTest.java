@@ -58,6 +58,32 @@ import java.util.function.Consumer;
 public final class ClientTest {
     private ClientTest() {}
 
+    /**
+     * Cherche autour d'un point un meuble pose par les maisons : d'abord un bloc de Dusty
+     * Decorations, et a defaut un de nos replis de Minecraft. On compte au passage ce qu'on
+     * voit, c'est ce comptage qui dit si le meublage a vraiment pris.
+     */
+    private static BlockPos chercheMeuble(net.minecraft.server.level.ServerLevel sl, int cx, int cz, int rayon) {
+        BlockPos premier = null;
+        java.util.TreeMap<String, Integer> vus = new java.util.TreeMap<>();
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int dx = -rayon; dx <= rayon; dx++)
+            for (int dz = -rayon; dz <= rayon; dz++) {
+                int sol = sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                        cx + dx, cz + dz);
+                for (int y = sol - 12; y <= sol + 4; y++) {
+                    p.set(cx + dx, y, cz + dz);
+                    var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                            .getKey(sl.getBlockState(p).getBlock());
+                    if (id == null || !id.getNamespace().equals("dustydecorations")) continue;
+                    vus.merge(id.getPath(), 1, Integer::sum);
+                    if (premier == null) premier = p.immutable();
+                }
+            }
+        log("meubles trouves : " + (vus.isEmpty() ? "aucun" : vus.toString()));
+        return premier;
+    }
+
     private record Scene(String name, int ticks, Consumer<ServerPlayer> setup) {}
     private static final List<Scene> SCENES = new ArrayList<>();
     private static int state = 0, wait = 0, index = 0;
@@ -65,7 +91,7 @@ public final class ClientTest {
     /** true : seulement les scenes d armures (iteration rapide) */
     private static final boolean ARMOR_ONLY = false;
     /** si non vide : seules les scenes dont le nom commence par l un de ces prefixes sont jouees (iteration rapide sur les sites) */
-    private static final String[] ONLY = {};
+    private static final String[] ONLY = {"deco_", "troll_taniere"};
     private static Runnable hook = null;
     private static BlockPos volcano = BlockPos.ZERO;
     private static int volcanoRim = 0;
@@ -691,6 +717,36 @@ public final class ClientTest {
             p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                     net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2400, 0, false, false));
         }));
+
+        // les maisons meublees. Deux temps : on force d'abord la generation du village, puis on
+        // cherche un meuble et on se place devant. Les coordonnees exactes d'une maison dependent
+        // du tirage du village ; mieux vaut chercher que deviner.
+        for (String ou : new String[]{"comte", "edoras"}) {
+            SCENES.add(new Scene("deco_0_" + ou, 900, p -> {
+                net.minecraft.server.level.ServerLevel sl = p.serverLevel();
+                int[] c = net.ringsofash.world.MapData.place(ou);
+                if (c == null) { log("lieu " + ou + " inconnu"); return; }
+                p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+                p.teleportTo(sl, c[0] + 0.5, 150, c[1] + 0.5, java.util.Set.of(), 0F, 20F);
+                for (int dx = -5; dx <= 5; dx++)
+                    for (int dz = -5; dz <= 5; dz++) sl.getChunk((c[0] >> 4) + dx, (c[1] >> 4) + dz);
+            }));
+            SCENES.add(new Scene("deco_" + ou, 140, p -> {
+                net.minecraft.server.level.ServerLevel sl = p.serverLevel();
+                int[] c = net.ringsofash.world.MapData.place(ou);
+                if (c == null) return;
+                net.minecraft.core.BlockPos trouve = chercheMeuble(sl, c[0], c[1], 72);
+                if (trouve == null) { log("deco " + ou + " : aucun meuble trouve"); return; }
+                log("deco " + ou + " : meuble en " + trouve + " = "
+                        + net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                                .getKey(sl.getBlockState(trouve).getBlock()));
+                p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+                p.teleportTo(sl, trouve.getX() + 0.5, trouve.getY() + 1.6, trouve.getZ() + 3.5,
+                        java.util.Set.of(), 180F, 22F);
+                p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2400, 0, false, false));
+            }));
+        }
 
         // l'arrivee du puits d'entree sur la galerie du haut : c'est la que tout bloquait
         SCENES.add(new Scene("mine_entree", 120, p -> {

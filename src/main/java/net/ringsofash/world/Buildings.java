@@ -26,6 +26,22 @@ import static net.ringsofash.world.Build.stairs;
 public final class Buildings {
     private Buildings() {}
 
+    // ---------------------------------------------------- meubles de Dusty Decorations
+    // Chacun porte son repli de Minecraft : sans le mod, la maison reste meublee, autrement.
+    private static final String DD = "dustydecorations:";
+    private static BlockState cruches()   { return Tiers.ou(DD + "jars", Blocks.FLOWER_POT); }
+    private static BlockState casseroles() { return Tiers.ou(DD + "pots_and_pans", Blocks.CAULDRON); }
+    private static BlockState marmite()   { return Tiers.ou(DD + "big_cooking_pot", Blocks.CAULDRON); }
+    private static BlockState billot()    { return Tiers.ou(DD + "knife_and_cutting_board", Blocks.AIR); }
+    private static BlockState ecuelle()   { return Tiers.ou(DD + "decorative_bowl", Blocks.AIR); }
+    private static BlockState panier(String quoi) { return Tiers.ou(DD + quoi + "_wicker_basket", Blocks.COMPOSTER); }
+    private static BlockState sac()       { return Tiers.ou(DD + "burlap_sack", Blocks.HAY_BLOCK); }
+    private static BlockState tapis()     { return Tiers.ou(DD + "cowhide_rug", Blocks.BROWN_CARPET); }
+    private static BlockState tonnelet()  { return Tiers.ou(DD + "empty_barrel", Blocks.BARREL); }
+    private static BlockState rayon(String bois) { return Tiers.ou(DD + bois + "_large_shelf", Blocks.BOOKSHELF); }
+    private static BlockState livres()    { return Tiers.ou(DD + "book_stack", Blocks.BOOKSHELF); }
+    private static BlockState cordage()   { return Tiers.ou(DD + "coiled_rope", Blocks.AIR); }
+
     private static BlockState hang(Block lantern) { return lantern.defaultBlockState().setValue(LanternBlock.HANGING, true); }
     private static BlockState ladder(Direction f) { return Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, f); }
     private static BlockState log(Block b, Direction.Axis a) { return b.defaultBlockState().setValue(RotatedPillarBlock.AXIS, a); }
@@ -106,6 +122,10 @@ public final class Buildings {
         b.chest(2, 1, 8, N, "halfling_house");
         b.s(2, 1, 2, Blocks.CRAFTING_TABLE); b.s(8, 1, 2, Blocks.FURNACE); b.s(3, 1, 8, Blocks.BARREL);
         b.s(5, 3, 5, hang(Blocks.LANTERN));
+        // un hobbit tient garde-manger : paniers, cruches et provisions avant tout
+        b.s(7, 1, 2, casseroles()); b.s(4, 1, 2, cruches()); b.s(6, 1, 2, panier("apple"));
+        b.s(2, 1, 5, livres()); b.s(8, 1, 7, sac()); b.s(6, 1, 8, tapis());
+        b.s(2, 1, 7, panier("sweet_berries"));
         b.s(8, 1, 5, Blocks.SPRUCE_FENCE); b.s(8, 2, 5, Blocks.SPRUCE_PRESSURE_PLATE);
         people(b, ModEntities.HALFLING.get(), 5, 1, 5, PeopleEntity.CIVIL, b.rnd.nextInt(3), 20);
         if (b.rnd.nextBoolean()) people(b, ModEntities.HALFLING.get(), 4, 1, 4, PeopleEntity.CIVIL, b.rnd.nextInt(3), 20);
@@ -150,6 +170,9 @@ public final class Buildings {
             b.s(c[0] + 1, 1, c[1], stairs(Blocks.SPRUCE_STAIRS, E, false)); b.s(c[0] - 1, 1, c[1], stairs(Blocks.SPRUCE_STAIRS, W, false));
         }
         b.s(3, 4, 4, hang(Blocks.LANTERN)); b.s(9, 4, 4, hang(Blocks.LANTERN));
+        // sur le comptoir, et le fourniment de la salle
+        b.s(9, 2, 6, casseroles()); b.s(10, 2, 6, cruches()); b.s(8, 2, 6, ecuelle());
+        b.s(10, 1, 1, marmite()); b.s(1, 1, 5, tonnelet()); b.s(2, 1, 8, sac());
         b.s(11, 1, 1, Blocks.CAMPFIRE); b.fill(11, 2, 1, 11, 9, 1, Blocks.AIR); b.fill(11, 5, 1, 11, 9, 1, Blocks.BRICKS); b.s(11, 4, 1, Blocks.AIR);
         b.chest(1, 1, 8, N, "halfling_house");
         people(b, ModEntities.HALFLING.get(), 6, 1, 4, PeopleEntity.CIVIL, 1, 12);   // l'ancien est pose par Elders, au centre du village
@@ -175,6 +198,9 @@ public final class Buildings {
         b.chest(1, 1, 7, N, "human_house");
         b.s(1, 1, 1, Blocks.CRAFTING_TABLE); b.s(5, 1, 1, Blocks.FURNACE); b.s(3, 4, 4, hang(Blocks.LANTERN));
         b.s(1, 1, 4, Blocks.OAK_FENCE); b.s(1, 2, 4, Blocks.OAK_PRESSURE_PLATE);
+        // le coin cuisine, puis le vivre : on laisse l'allee centrale libre, l'habitant y marche
+        b.s(4, 1, 1, casseroles()); b.s(2, 1, 1, billot()); b.s(2, 1, 2, cruches());
+        b.s(5, 1, 4, panier("carrot")); b.s(1, 1, 5, sac()); b.s(2, 1, 6, tapis());
         people(b, ModEntities.HUMAN.get(), 3, 1, 4, PeopleEntity.CIVIL, aux % 4, 20);
     }
 
@@ -196,6 +222,8 @@ public final class Buildings {
         b.fill(6, 1, 17, 8, 1, 18, Blocks.POLISHED_ANDESITE); b.s(7, 2, 18, stairs(Blocks.QUARTZ_STAIRS, N, false));
         b.s(6, 2, 18, Blocks.GOLD_BLOCK); b.s(8, 2, 18, Blocks.GOLD_BLOCK);
         b.chest(2, 2, 18, N, "human_house"); b.chest(12, 2, 18, N, "human_house");
+        b.s(4, 2, 18, rayon("oak")); b.s(10, 2, 18, rayon("spruce"));
+        b.s(3, 2, 10, tonnelet()); b.s(11, 2, 10, cordage());
         people(b, ModEntities.HUMAN.get(), 7, 2, 15, PeopleEntity.CIVIL, 3, 10);
         people(b, ModEntities.HUMAN.get(), 5, 2, 4, PeopleEntity.GUARD, -1, 16);
         people(b, ModEntities.HUMAN.get(), 9, 2, 4, PeopleEntity.GUARD, -1, 16);

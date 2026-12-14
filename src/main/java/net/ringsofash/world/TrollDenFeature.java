@@ -196,11 +196,14 @@ public class TrollDenFeature extends Feature<NoneFeatureConfiguration> {
         switch (caractere) {
             case 1 -> {                                       // le garde-manger
                 for (int i = 0; i < 3; i++) semer(l, cx, cy, cz, r, Blocks.HAY_BLOCK.defaultBlockState());
-                semer(l, cx, cy, cz, r, Blocks.CAULDRON.defaultBlockState());
+                semer(l, cx, cy, cz, r, marmite());
+                for (int i = 0; i < 3; i++) semer(l, cx, cy, cz, r, viande());
+                semer(l, cx, cy, cz, r, sac());
             }
             case 2 -> {                                       // le trou humide
                 for (int i = 0; i < 9; i++) semer(l, cx, cy, cz, r, Blocks.COBWEB.defaultBlockState());
                 for (int i = 0; i < 5; i++) semer(l, cx, cy, cz, r, Blocks.BROWN_MUSHROOM.defaultBlockState());
+                for (int i = 0; i < 4; i++) semer(l, cx, cy, cz, r, aretes());
                 for (int i = 0; i < 6; i++) {                 // des stalactites au plafond
                     int dx = r.nextInt(9) - 4, dz = r.nextInt(9) - 4;
                     if (dx * dx + dz * dz > 18) continue;
@@ -219,12 +222,43 @@ public class TrollDenFeature extends Feature<NoneFeatureConfiguration> {
             case 3 -> {                                       // le campement : du bois tire dehors
                 for (int i = 0; i < 4; i++) semer(l, cx, cy, cz, r, Blocks.OAK_LOG.defaultBlockState());
                 for (int i = 0; i < 3; i++) semer(l, cx, cy, cz, r, Blocks.COBBLESTONE_SLAB.defaultBlockState());
+                semer(l, cx, cy, cz, r, marmite());
+                semer(l, cx, cy, cz, r, cordage());
+                for (int i = 0; i < 2; i++) semer(l, cx, cy, cz, r, sac());
             }
             default -> {                                      // le charnier : des restes ronges et de la mousse
                 for (int i = 0; i < 7; i++) semer(l, cx, cy, cz, r, Blocks.MOSSY_COBBLESTONE.defaultBlockState());
-                for (int i = 0; i < 6; i++) semer(l, cx, cy, cz, r, Blocks.BONE_BLOCK.defaultBlockState());
+                for (int i = 0; i < 3; i++) semer(l, cx, cy, cz, r, Blocks.BONE_BLOCK.defaultBlockState());
+                // ce que le troll n'a pas fini : betail et chevaux pris sur la route
+                for (int i = 0; i < 5; i++) semer(l, cx, cy, cz, r, crane(r));
+                for (int i = 0; i < 2; i++) semer(l, cx, cy, cz, r, aretes());
+                // et le magot, au fond : trois trolls en avaient un, dans le livre
+                if (r.nextInt(3) == 0)
+                    for (int i = 0; i < 2 + r.nextInt(3); i++) semer(l, cx, cy, cz, r, pieces(r));
             }
         }
+    }
+
+    // ------------------------------------------------ les restes, chez Dusty Decorations
+    // Le mod doit marcher sans lui : chaque bloc a son repli de Minecraft. Voir Tiers.
+    private static final String DD = "dustydecorations:";
+
+    /** un crane sur le sol : du betail, un chien de ferme, un cheval de poste */
+    private static BlockState crane(RandomSource r) {
+        String[] bete = {"bovine_skull", "canine_skull", "equine_skull"};
+        return Tiers.ou(DD + bete[r.nextInt(bete.length)], "face", "floor", Blocks.BONE_BLOCK);
+    }
+
+    private static BlockState aretes()  { return Tiers.ou(DD + "fish_bones", Blocks.BONE_BLOCK); }
+    private static BlockState viande()  { return Tiers.ou(DD + "wrapped_meat", Blocks.HAY_BLOCK); }
+    private static BlockState marmite() { return Tiers.ou(DD + "big_cooking_pot", Blocks.CAULDRON); }
+    private static BlockState sac()     { return Tiers.ou(DD + "burlap_sack", Blocks.HAY_BLOCK); }
+    private static BlockState cordage() { return Tiers.ou(DD + "coiled_rope", Blocks.AIR); }
+
+    /** un petit tas de pieces, plus ou moins haut */
+    private static BlockState pieces(RandomSource r) {
+        return Tiers.ou(DD + "gold_coins", "layers", String.valueOf(1 + r.nextInt(4)),
+                Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE);
     }
 
     /** pose un bloc a une place libre du sol de la salle */

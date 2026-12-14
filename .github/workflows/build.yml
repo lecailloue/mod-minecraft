@@ -58,6 +58,7 @@ jobs:
           for f in pack-mods/mods/*.jar; do
             case "$(basename "$f")" in
               anneaux-de-cendre*|iris*|sodium*) ;;
+              dustydecorations*) ;;   # il plante un serveur dedie : « Tried to load a client config »
               *) cp "$f" run/mods/ ;;
             esac
           done
@@ -72,8 +73,17 @@ jobs:
         continue-on-error: true
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb imagemagick libgl1-mesa-dri > /dev/null
-          rm -rf run/saves run/screenshots run/mods
-          mkdir -p run
+          rm -rf run/saves run/screenshots run/mods pack-mods
+          mkdir -p run run/mods pack-mods
+          # les mods du pack, pour voir le meublage et les tanieres telles qu'elles seront
+          unzip -q -o pack/anneaux-de-cendre-pack.zip 'mods/*' -d pack-mods || true
+          for f in pack-mods/mods/*.jar; do
+            case "$(basename "$f")" in
+              anneaux-de-cendre*|iris*|sodium*) ;;
+              *) cp "$f" run/mods/ ;;
+            esac
+          done
+          ls run/mods
           printf "onboardAccessibility:false\ntutorialStep:none\nrenderDistance:12\nsimulationDistance:8\nnarrator:0\nsoundCategory_master:0.0\njoinedFirstServer:true\nskipMultiplayerWarning:true\npauseOnLostFocus:false\nmaxFps:60\ngraphicsMode:0\nenableVsync:false\nguiScale:2\nfullscreen:false\noverrideWidth:1280\noverrideHeight:720\nrenderClouds:\"false\"\n" > run/options.txt
           export LIBGL_ALWAYS_SOFTWARE=1
           set -o pipefail
