@@ -66,7 +66,7 @@ public final class ClientTest {
      * trouve : c'est ce comptage qui dit si le meublage a pris, la photo ne montre qu'un coin.
      */
     private static BlockPos chercheMeuble(ServerLevel sl, net.minecraft.world.level.levelgen.structure.BoundingBox bb) {
-        BlockPos premier = null;
+        java.util.List<BlockPos> tous = new java.util.ArrayList<>();
         java.util.TreeMap<String, Integer> vus = new java.util.TreeMap<>();
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (int x = bb.minX(); x <= bb.maxX(); x++)
@@ -77,10 +77,40 @@ public final class ClientTest {
                             .getKey(sl.getBlockState(p).getBlock());
                     if (id == null || !id.getNamespace().equals("dustydecorations")) continue;
                     vus.merge(id.getPath(), 1, Integer::sum);
-                    if (premier == null) premier = p.immutable();
+                    tous.add(p.immutable());
                 }
         log("meubles trouves : " + (vus.isEmpty() ? "aucun" : vus.toString()));
-        return premier;
+        if (tous.isEmpty()) return null;
+        // le coin le mieux garni : une cuisine vaut mieux qu'un rayonnage isole au bout d'une salle
+        BlockPos meilleur = tous.get(0);
+        int mieux = -1;
+        for (BlockPos a : tous) {
+            int n = 0;
+            for (BlockPos b : tous) if (a.distSqr(b) <= 36) n++;
+            if (n > mieux) { mieux = n; meilleur = a; }
+        }
+        return meilleur;
+    }
+
+    /**
+     * Se placer pour photographier un bloc sans finir dans un mur : on essaie les quatre cotes
+     * et on garde le premier ou la camera et la vue sont degagees.
+     */
+    private static void cadrer(ServerPlayer p, ServerLevel sl, BlockPos cible) {
+        int[][] cotes = {{0, 3}, {3, 0}, {0, -3}, {-3, 0}};
+        for (int[] c : cotes) {
+            boolean libre = true;
+            for (int d = 1; d <= 3 && libre; d++) {
+                BlockPos q = cible.offset(c[0] * d / 3, 1, c[1] * d / 3);
+                if (!sl.getBlockState(q).isAir()) libre = false;
+            }
+            if (!libre) continue;
+            float lacet = (float) -Math.toDegrees(Math.atan2(-c[0], -c[1]));
+            view(p, sl, cible.getX() + 0.5 + c[0], cible.getY() + 1.3, cible.getZ() + 0.5 + c[1], lacet, 12F);
+            return;
+        }
+        // tout est bouche : on regarde d'en haut, de biais
+        view(p, sl, cible.getX() + 2.5, cible.getY() + 3.0, cible.getZ() + 2.5, -135F, 40F);
     }
 
     private record Scene(String name, int ticks, Consumer<ServerPlayer> setup) {}
@@ -90,7 +120,7 @@ public final class ClientTest {
     /** true : seulement les scenes d armures (iteration rapide) */
     private static final boolean ARMOR_ONLY = false;
     /** si non vide : seules les scenes dont le nom commence par l un de ces prefixes sont jouees (iteration rapide sur les sites) */
-    private static final String[] ONLY = {"deco_", "troll_taniere"};
+    private static final String[] ONLY = {};
     private static Runnable hook = null;
     private static BlockPos volcano = BlockPos.ZERO;
     private static int volcanoRim = 0;
@@ -764,7 +794,7 @@ public final class ClientTest {
                         + net.minecraft.core.registries.BuiltInRegistries.BLOCK
                                 .getKey(sl.getBlockState(trouve).getBlock()));
                 p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
-                view(p, sl, trouve.getX() + 0.5, trouve.getY() + 1.4, trouve.getZ() + 3.5, 180F, 18F);
+                cadrer(p, sl, trouve);
                 p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                         net.minecraft.world.effect.MobEffects.NIGHT_VISION, 2400, 0, false, false));
             }));
