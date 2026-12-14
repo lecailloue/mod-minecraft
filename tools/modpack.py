@@ -37,6 +37,15 @@ def jsonde(url):
     return json.loads(joindre(url))
 
 
+def projet_info(projet):
+    """Le titre, la licence et l'adresse d'un projet : de quoi crediter ses auteurs."""
+    d = jsonde('%s/project/%s' % (API, projet))
+    lic = d.get('license') or {}
+    return {'titre': d.get('title') or projet,
+            'licence': lic.get('name') or lic.get('id') or 'licence non declaree',
+            'lien': 'https://modrinth.com/mod/%s' % (d.get('slug') or projet)}
+
+
 def versions(projet):
     """Les versions d'un projet compatibles 1.21.1 / NeoForge, la plus recente d'abord."""
     q = urllib.parse.urlencode({'loaders': json.dumps([LOADER]),
@@ -144,6 +153,10 @@ Ce qu'il y a dedans
 -------------------
 {liste}
 
+Chaque mod reste l'oeuvre de ses auteurs, sous sa propre licence, rappelee ci-dessus
+avec le lien vers sa page. Ce zip est monte pour ton usage : si tu veux le diffuser,
+passe par un .mrpack, qui renvoie vers les mods au lieu de les emporter.
+
 Si Minecraft refuse de demarrer, le fichier .minecraft/logs/latest.log dit pourquoi
 a la derniere ligne qui commence par « Caused by ».
 """
@@ -163,9 +176,11 @@ def main():
     lignes, rangees = [], []
     for slug, v, raison in sorted(choisies.values(), key=lambda x: x[0]):
         f = fichier(v)
+        info = projet_info(slug)
         print('  %-24s %-28s %s' % (slug, v['version_number'], raison))
         rangees.append((f['filename'], telecharger(f)))
-        lignes.append('- %s %s\n  %s' % (slug, v['version_number'], raison))
+        lignes.append('- %s %s — %s\n  %s\n  %s'
+                      % (info['titre'], v['version_number'], info['licence'], raison, info['lien']))
 
     neo = 'inconnue'
     for ligne in open(os.path.join(RACINE, 'gradle.properties'), encoding='utf-8'):

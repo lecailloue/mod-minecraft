@@ -49,7 +49,9 @@ jobs:
         continue-on-error: true
         run: |
           set -o pipefail
-          rm -rf run/saves run/mods pack-mods
+          # le serveur ecrit dans run/world, pas run/saves : sans ca le second passage
+          # reprenait le monde du premier, caches deja poses compris
+          rm -rf run/world run/saves run/mods pack-mods
           mkdir -p run/mods pack-mods
           unzip -q -o pack/anneaux-de-cendre-pack.zip 'mods/*' -d pack-mods
           # le notre est deja charge par Gradle ; Iris et Sodium sont cote client
