@@ -92,6 +92,22 @@ public final class ClientTest {
         return meilleur;
     }
 
+    /** ce que la taniere contient comme blocs de Dusty Decorations, autour de son centre */
+    private static String recense(ServerLevel sl, BlockPos centre, int rayon) {
+        java.util.TreeMap<String, Integer> vus = new java.util.TreeMap<>();
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int dx = -rayon; dx <= rayon; dx++)
+            for (int dy = -3; dy <= 6; dy++)
+                for (int dz = -rayon; dz <= rayon; dz++) {
+                    p.set(centre.getX() + dx, centre.getY() + dy, centre.getZ() + dz);
+                    var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                            .getKey(sl.getBlockState(p).getBlock());
+                    if (id != null && id.getNamespace().equals("dustydecorations"))
+                        vus.merge(id.getPath(), 1, Integer::sum);
+                }
+        return vus.isEmpty() ? "aucun meuble" : vus.toString();
+    }
+
     /**
      * Se placer pour photographier un bloc sans finir dans un mur : on essaie les quatre cotes
      * et on garde le premier ou la camera et la vue sont degagees.
@@ -120,7 +136,7 @@ public final class ClientTest {
     /** true : seulement les scenes d armures (iteration rapide) */
     private static final boolean ARMOR_ONLY = false;
     /** si non vide : seules les scenes dont le nom commence par l un de ces prefixes sont jouees (iteration rapide sur les sites) */
-    private static final String[] ONLY = {};
+    private static final String[] ONLY = {"troll_taniere"};
     private static Runnable hook = null;
     private static BlockPos volcano = BlockPos.ZERO;
     private static int volcanoRim = 0;
@@ -703,6 +719,7 @@ public final class ClientTest {
                 net.minecraft.core.BlockPos b = net.ringsofash.world.TrollDenFeature
                         .creuserPourTest(sl, x, z, car);
                 log("taniere " + car + " en " + b);
+                log("taniere " + car + " : " + recense(sl, b, 10));
                 p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
                 p.teleportTo(sl, b.getX() + 0.5, b.getY() - 0.9, b.getZ() + 5.5,
                         java.util.Set.of(), 180F, 6F);
