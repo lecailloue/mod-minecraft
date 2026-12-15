@@ -498,7 +498,7 @@ public final class Contracts {
                 "« De l'herbe de la Comté ! Il y a des mois qu'on l'attend. Dites-leur que le lac tient bon. »",
                 List.of(rapporter(Reg.BI_PIPEWEED.get(), 12, "Livrer 12 herbes à pipe à Esgaroth"),
                         parler("esgaroth", "Parler à l'ancien d'Esgaroth")),
-                List.of(st(Reg.BI_PIPEWEED, 12)), List.of(st(Reg.SMOKED_VENISON, 4), st(Reg.ROPE, 4)), 30, 10, 230, 5, "comte_3");
+                List.of(st(Reg.BI_PIPEWEED, 12)), List.of(st(Reg.SMOKED_VENISON, 4), st(Items.STRING, 16)), 30, 10, 230, 5, "comte_3");
 
         ajoute(l, "comte_b5", "comte", "comte", S, 4,
                 "Le renard qui n'en est pas un",
@@ -651,7 +651,7 @@ public final class Contracts {
                 "« De quoi tenir la semaine. On vous servira une assiette, vous l'avez gagnée. »",
                 List.of(rapporter(Items.COD, 24, "Rapporter 24 morues"),
                         rapporter(Items.STRING, 16, "Rapporter 16 fils pour les filets")),
-                List.of(), List.of(st(Reg.SMOKED_VENISON, 4), st(Reg.ROPE, 6)), 12, 6, 100, -10);
+                List.of(), List.of(st(Reg.SMOKED_VENISON, 4), st(Items.STRING, 24)), 12, 6, 100, -10);
 
         ajoute(l, "esgaroth_b2", "esgaroth", "esgaroth", H, 3,
                 "Ce qui déchire les filets",
@@ -698,8 +698,8 @@ public final class Contracts {
         ajoute(l, "esgaroth_b7", "esgaroth", "esgaroth", H, 5,
                 "Le feu sous le lac",
                 "« Il y a une chaleur sous l'eau à l'est, là où rien ne gèle jamais. Mes pêcheurs ont peur. Allez voir, et rapportez-moi ce qui chauffe. »",
-                "« Du feu d'Udûn, sous notre lac. Alors ils creusent déjà sous nos pieds. Il faut le dire au sud. »",
-                List.of(rapporter(Reg.UDUN_FIRE.get(), 2, "Rapporter 2 feux d'Udûn"),
+                "« Des cœurs de braise, sous notre lac. C'est le feu d'Udûn, celui des profondeurs. Il faut le dire au sud. »",
+                List.of(rapporter(Reg.EMBER_CORE.get(), 2, "Rapporter 2 cœurs de braise"),
                         tuer("ringsofash:fire_demon", 3, "Abattre 3 démons de feu"),
                         rapporter(Reg.DEMON_HEART.get(), 1, "Rapporter un cœur de démon")),
                 List.of(st(Reg.WATER_PHIAL, 2)), List.of(st(Reg.MITHRIL_HELMET, 1), st(Reg.RUNE_ICE, 1)), 85, 22, 650, 30, "esgaroth_b5");
