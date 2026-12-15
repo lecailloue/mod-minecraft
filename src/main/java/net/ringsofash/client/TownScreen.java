@@ -40,6 +40,9 @@ public class TownScreen extends Screen {
     private static final int BAR_X = 13, BAR_Y = 144, BAR_W = 150, BAR_H = 9;
     /** la colonne des quetes s'arrete la : en dessous commence le bas du cadre */
     private static final int BAS = 130;
+    /** l'echelle d'ecriture de la colonne, et la hauteur d'une ligne qui en decoule */
+    private static final float ECH = 0.75F;
+    private static final int PAS = 7;
     /** le remplissage laisse voir les graduations de la barre */
     private static final int FILL = 0xB4C9A04A;
     /** cote de la texture du plan : assez grand pour tenir un bloc par pixel */
@@ -116,35 +119,47 @@ public class TownScreen extends Screen {
         if (cs.isEmpty()) return;
         int finis = 0;
         for (Contrat c : cs) if (ClientLore.finis.contains(c.id())) finis++;
-        String n = finis + "/" + cs.size();
-        g.drawString(this.font, n, x0 + QUEST_X + QUEST_W - this.font.width(n), y0 + TITLE_Y + 1, 0xFF8C7A52, false);
+        String n = finis + " sur " + cs.size();
+        petit(g, n, x0 + QUEST_X + QUEST_W - (int) (this.font.width(n) * ECH), y0 + TITLE_Y + 11, 0xFF8C7A52);
     }
 
     /** dessine la colonne et rend le contrat survole, que l'appelant affichera en dernier */
     private Contrat quests(GuiGraphics g, int mx, int my) {
         List<Object[]> entrees = entrees();
-        // on compte d'abord toutes les lignes pour borner le defilement, puis on dessine
-        List<Object[]> lignes = new ArrayList<>();
-        for (Object[] e : entrees)
-            for (var ligne : this.font.split(Component.literal((String) e[0]), QUEST_W))
-                lignes.add(new Object[]{ligne, e[1], e[2]});
-        int haut = (BAS - QUEST_Y) / 9;
-        defil = Math.max(0, Math.min(defil, Math.max(0, lignes.size() - haut)));
+        // une seule ligne par quete, tronquee : la colonne fait cinquante pixels et treize
+        // titres replies sur trois lignes chacun n'en laissaient voir que trois. Le titre
+        // entier, et tout le reste, sont dans l'infobulle.
+        int haut = (BAS - QUEST_Y) / PAS;
+        defil = Math.max(0, Math.min(defil, Math.max(0, entrees.size() - haut)));
 
         int y = y0 + QUEST_Y;
         Contrat survole = null;
-        for (int i = defil; i < lignes.size() && y + 9 <= y0 + BAS; i++, y += 9) {
-            Object[] l = lignes.get(i);
-            g.drawString(this.font, (net.minecraft.util.FormattedCharSequence) l[0],
-                    x0 + QUEST_X, y, (Integer) l[1] | 0xFF000000, false);
-            if (mx >= x0 + QUEST_X && mx < x0 + QUEST_X + QUEST_W && my >= y && my < y + 9)
-                survole = (Contrat) l[2];
+        for (int i = defil; i < entrees.size() && i < defil + haut; i++, y += PAS) {
+            Object[] e = entrees.get(i);
+            petit(g, tronque((String) e[0]), x0 + QUEST_X, y, (Integer) e[1] | 0xFF000000);
+            if (mx >= x0 + QUEST_X && mx < x0 + QUEST_X + QUEST_W && my >= y && my < y + PAS)
+                survole = (Contrat) e[2];
         }
-        // la liste est plus longue que le cadre : deux chevrons disent qu'il y a autre chose
-        if (defil > 0) g.drawString(this.font, "\u25B4", x0 + QUEST_X + QUEST_W - 5, y0 + QUEST_Y - 8, 0xFF8C7A52, false);
-        if (defil + haut < lignes.size()) g.drawString(this.font, "\u25BE", x0 + QUEST_X + QUEST_W - 5, y0 + BAS, 0xFF8C7A52, false);
-
+        // la liste depasse le cadre : deux chevrons disent qu'il y a autre chose
+        if (defil > 0) petit(g, "\u25B4", x0 + QUEST_X + QUEST_W - 4, y0 + QUEST_Y - 7, 0xFF8C7A52);
+        if (defil + haut < entrees.size()) petit(g, "\u25BE", x0 + QUEST_X + QUEST_W - 4, y0 + BAS, 0xFF8C7A52);
         return survole;
+    }
+
+    /** la colonne est etroite : on ecrit plus petit, sinon rien n'y tient */
+    private void petit(GuiGraphics g, String texte, int x, int y, int couleur) {
+        g.pose().pushPose();
+        g.pose().translate(x, y, 0);
+        g.pose().scale(ECH, ECH, 1F);
+        g.drawString(this.font, texte, 0, 0, couleur, false);
+        g.pose().popPose();
+    }
+
+    /** coupe au dernier mot qui tient dans la colonne, et marque la coupe */
+    private String tronque(String t) {
+        int large = (int) (QUEST_W / ECH);
+        if (this.font.width(t) <= large) return t;
+        return this.font.plainSubstrByWidth(t, large - this.font.width("\u2026")) + "\u2026";
     }
 
     /** une ligne par contrat du village, avec sa marque et sa couleur selon l'etat */
