@@ -37,7 +37,8 @@ public class BoardScreen extends Screen {
     @Override public boolean isPauseScreen() { return false; }
 
     /** l'etat du joueur vu du client : on reconstruit un carnet a partir de ce que le serveur a envoye */
-    private static PlayerLore faux() {
+    /** l'etat du joueur reconstruit cote client : la fenetre de la ville s'en sert aussi */
+    static PlayerLore faux() {
         PlayerLore l = new PlayerLore();
         System.arraycopy(Net.ClientLore.rep, 0, l.rep, 0, Math.min(l.rep.length, Net.ClientLore.rep.length));
         l.contratsActifs.putAll(Net.ClientLore.contrats);

@@ -3,6 +3,13 @@ package net.ringsofash.client;
 import java.util.ArrayList;
 import java.util.List;
 
+import net.minecraft.network.chat.Style;
+import net.minecraft.world.item.ItemStack;
+import net.ringsofash.data.Contracts;
+import net.ringsofash.data.Contracts.Contrat;
+import net.ringsofash.data.Contracts.Obj;
+import net.ringsofash.data.PlayerLore;
+
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -31,6 +38,8 @@ public class TownScreen extends Screen {
     private static final int QUEST_X = 121, QUEST_Y = 26, QUEST_W = 50;
     private static final int TITLE_X = 121, TITLE_Y = 8;        // a la place du mot efface
     private static final int BAR_X = 13, BAR_Y = 144, BAR_W = 150, BAR_H = 9;
+    /** la colonne des quetes s'arrete la : en dessous commence le bas du cadre */
+    private static final int BAS = 130;
     /** le remplissage laisse voir les graduations de la barre */
     private static final int FILL = 0xB4C9A04A;
     /** cote de la texture du plan : assez grand pour tenir un bloc par pixel */
@@ -40,6 +49,8 @@ public class TownScreen extends Screen {
     private final int wx, wz;
     private final People who;
     private int x0, y0;
+    /** premiere ligne affichee de la colonne : la liste depasse toujours la hauteur du cadre */
+    private int defil;
 
     public TownScreen(String key, int wx, int wz) {
         super(Component.literal(MapScreen.pretty(key)));
@@ -63,8 +74,9 @@ public class TownScreen extends Screen {
         plan(g);
         name(g);
         title(g);
-        quests(g);
+        Contrat survole = quests(g, mx, my);
         bar(g);
+        if (survole != null) g.renderComponentTooltip(this.font, detail(survole), mx, my);
     }
 
     /** le plan de la ville : au bloc pres, dessine a part pour cette fenetre */
@@ -93,26 +105,108 @@ public class TownScreen extends Screen {
         g.pose().popPose();
     }
 
-    /** « Quêtes », dans la meme ecriture que le nom de la ville */
+    /** « Quêtes », dans la meme ecriture que le nom de la ville, avec le compte des rendues */
     private void title(GuiGraphics g) {
         g.pose().pushPose();
         g.pose().translate(x0 + TITLE_X, y0 + TITLE_Y, 0);
         g.pose().scale(1.25F, 1.25F, 1F);
         g.drawString(this.font, "Quêtes", 0, 0, 0xFFC9A04A, false);
         g.pose().popPose();
+        List<Contrat> cs = Contracts.ville(key);
+        if (cs.isEmpty()) return;
+        int finis = 0;
+        for (Contrat c : cs) if (ClientLore.finis.contains(c.id())) finis++;
+        String n = finis + "/" + cs.size();
+        g.drawString(this.font, n, x0 + QUEST_X + QUEST_W - this.font.width(n), y0 + TITLE_Y + 1, 0xFF8C7A52, false);
     }
 
-    private void quests(GuiGraphics g) {
+    /** dessine la colonne et rend le contrat survole, que l'appelant affichera en dernier */
+    private Contrat quests(GuiGraphics g, int mx, int my) {
+        List<Object[]> entrees = entrees();
+        // on compte d'abord toutes les lignes pour borner le defilement, puis on dessine
+        List<Object[]> lignes = new ArrayList<>();
+        for (Object[] e : entrees)
+            for (var ligne : this.font.split(Component.literal((String) e[0]), QUEST_W))
+                lignes.add(new Object[]{ligne, e[1], e[2]});
+        int haut = (BAS - QUEST_Y) / 9;
+        defil = Math.max(0, Math.min(defil, Math.max(0, lignes.size() - haut)));
+
         int y = y0 + QUEST_Y;
-        for (String[] q : list()) {
-            if (y > y0 + 130) break;
-            for (var line : this.font.split(Component.literal(q[0]), QUEST_W)) {
-                if (y > y0 + 130) break;
-                g.drawString(this.font, line, x0 + QUEST_X, y, Integer.parseInt(q[1], 16) | 0xFF000000, false);
-                y += 9;
-            }
-            y += 2;
+        Contrat survole = null;
+        for (int i = defil; i < lignes.size() && y + 9 <= y0 + BAS; i++, y += 9) {
+            Object[] l = lignes.get(i);
+            g.drawString(this.font, (net.minecraft.util.FormattedCharSequence) l[0],
+                    x0 + QUEST_X, y, (Integer) l[1] | 0xFF000000, false);
+            if (mx >= x0 + QUEST_X && mx < x0 + QUEST_X + QUEST_W && my >= y && my < y + 9)
+                survole = (Contrat) l[2];
         }
+        // la liste est plus longue que le cadre : deux chevrons disent qu'il y a autre chose
+        if (defil > 0) g.drawString(this.font, "\u25B4", x0 + QUEST_X + QUEST_W - 5, y0 + QUEST_Y - 8, 0xFF8C7A52, false);
+        if (defil + haut < lignes.size()) g.drawString(this.font, "\u25BE", x0 + QUEST_X + QUEST_W - 5, y0 + BAS, 0xFF8C7A52, false);
+
+        return survole;
+    }
+
+    /** une ligne par contrat du village, avec sa marque et sa couleur selon l'etat */
+    private List<Object[]> entrees() {
+        List<Object[]> out = new ArrayList<>();
+        // la quete principale commence dans les mines naines des Monts de Fer
+        if (key.equals("montagne_solitaire") && ClientLore.quest < 1)
+            out.add(new Object[]{"\u00BB L'Anneau de Cendre", 0xFFD86A, null});
+        PlayerLore lore = BoardScreen.faux();
+        for (Contrat c : Contracts.ville(key)) {
+            int etat = etat(lore, c);
+            out.add(new Object[]{MARQUES[etat] + " " + c.titre(), COULEURS[etat], c});
+        }
+        if (out.isEmpty()) out.add(new Object[]{"Rien à faire ici pour l'instant.", 0x7A7266, null});
+        return out;
+    }
+
+    /** 0 rendu, 1 en cours, 2 a prendre, 3 verrouille */
+    private int etat(PlayerLore lore, Contrat c) {
+        if (ClientLore.finis.contains(c.id())) return 0;
+        if (ClientLore.contrats.containsKey(c.id())) return 1;
+        return Contracts.offert(lore, c) ? 2 : 3;
+    }
+
+    private static final String[] MARQUES = {"\u00B7", "\u00BB", "+", "\u00D7"};
+    private static final int[] COULEURS = {0x7FA86A, 0xFFD86A, 0xD8CCA8, 0x7A7266};
+    private static final String[] ETATS = {"Rendue", "En cours", "À prendre", "Verrouillée"};
+
+    /**
+     * Le detail d'un contrat, au survol : son etat, ses objectifs avec l'avancement, sa
+     * recompense. On n'y touche a rien — la fenetre de la ville montre, c'est l'ancien du
+     * village qui donne et qui reprend.
+     */
+    private List<Component> detail(Contrat c) {
+        List<Component> out = new ArrayList<>();
+        PlayerLore lore = BoardScreen.faux();
+        int etat = etat(lore, c);
+        out.add(Component.literal(c.titre()).withStyle(Style.EMPTY.withColor(0xFFD86A)));
+        out.add(Component.literal(ETATS[etat]).withStyle(Style.EMPTY.withColor(COULEURS[etat])));
+        if (etat == 3) {
+            String pourquoi = Contracts.verrou(lore, c);
+            if (!pourquoi.isEmpty()) out.add(Component.literal(pourquoi).withStyle(Style.EMPTY.withColor(0x9A8F7A)));
+        }
+        if (c.voyage())
+            out.add(Component.literal("À rendre à " + MapScreen.pretty(c.rendu()))
+                    .withStyle(Style.EMPTY.withColor(0xB0A182)));
+        int[] av = ClientLore.contrats.get(c.id());
+        for (int i = 0; i < c.objs().size(); i++) {
+            Obj o = c.objs().get(i);
+            String t = "- " + o.texte();
+            if (av != null && i < av.length && o.n() > 1) t += " (" + Math.min(av[i], o.n()) + "/" + o.n() + ")";
+            out.add(Component.literal(t).withStyle(Style.EMPTY.withColor(0xD8CCA8)));
+        }
+        StringBuilder r = new StringBuilder();
+        if (c.pieces() > 0) r.append(c.pieces()).append(" pièces");
+        for (ItemStack st : c.prix()) {
+            if (r.length() > 0) r.append(", ");
+            r.append(st.getCount()).append(" ").append(st.getHoverName().getString());
+        }
+        if (r.length() > 0) out.add(Component.literal("Récompense : " + r)
+                .withStyle(Style.EMPTY.withColor(0x7FA86A)));
+        return out;
     }
 
     /** la barre du bas se remplit avec la reputation du peuple qui habite ici */
@@ -125,29 +219,14 @@ public class TownScreen extends Screen {
         g.drawString(this.font, txt, x0 + BAR_X + (BAR_W - this.font.width(txt)) / 2, y0 + BAR_Y + 1, 0xFFF4E6C0, true);
     }
 
-    /**
-     * Seules les quetes qui touchent cette ville. S'il n'y en a aucune, la colonne
-     * reste vide : une ville sans affaire en cours n'a rien a dire.
-     */
-    private List<String[]> list() {
-        List<String[]> out = new ArrayList<>();
-        // la quete principale commence dans les mines naines des Monts de Fer
-        if (key.equals("montagne_solitaire") && ClientLore.quest < 1)
-            out.add(new String[]{"L'Anneau de Cendre", "D8CCA8"});
-        // tant que ce peuple-ci ne vous compte pas parmi ses amis, c'est une affaire locale
-        int rep = ClientLore.rep[who.ordinal()];
-        if (rep < 15) out.add(new String[]{"Amitié des " + court() + " (" + rep + "/15)", "D8CCA8"});
-        return out;
-    }
-
-    /** la colonne est etroite : « Semi-hommes » n'y tient pas, « Hobbits » si */
-    private String court() {
-        return switch (who) {
-            case HUMAN -> "Hommes";
-            case ELF -> "Elfes";
-            case DWARF -> "Nains";
-            case HALFLING -> "Hobbits";
-        };
+    @Override
+    public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+        if (mx >= x0 + QUEST_X - 2 && mx <= x0 + QUEST_X + QUEST_W + 6
+                && my >= y0 + QUEST_Y - 10 && my <= y0 + BAS + 10) {
+            defil = Math.max(0, defil - (int) Math.signum(dy));
+            return true;
+        }
+        return super.mouseScrolled(mx, my, dx, dy);
     }
 
     @Override
